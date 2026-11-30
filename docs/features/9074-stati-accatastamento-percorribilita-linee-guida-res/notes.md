@@ -6,7 +6,11 @@
 
 ## Modifiche ai requisiti
 
-*(nessuna finora)*
+- **Niente comando di riallineamento dei sentieri già importati.** L'overview lo elencava fra i
+  moduli toccati e il piano ne faceva il Task 5; è stato scritto, testato e poi tolto su decisione
+  del dev. Il riallineamento resta affidato all'import, che rilegge il tid da Drupal — su dev e
+  UAT il `--reset` lo fa a ogni giro. Il rischio «lo spostamento non ha un comando inverso» è
+  stato riscritto di conseguenza.
 
 ## Divergenze dal piano
 
@@ -64,9 +68,11 @@
   portando a mano un `sort_order` a 9: 1 failed. Ripristinato, → 2 passed.
 - Task 4 — completo: le due mappe dei tid e il ramo dell'import.
   `pest --filter=ValidationStatus` → 33 passed, `--filter=WalkabilityImport` compreso.
-- Task 5 — completo: `AlignTrailStatusToGuidelinesCommand` e i suoi undici test.
-  `pest --filter=AlignTrailStatus` → 11 passed; provato che siano reti vere portando `REGISTERED`
-  a `validation-status-5`: 5 failed.
+- Task 5 — **annullato dopo l'esecuzione**: `AlignTrailStatusToGuidelinesCommand` e i suoi tredici
+  test erano scritti e verdi, ma il dev ha deciso di toglierli — i sentieri già importati si
+  sistemano con l'import, che rilegge il tid da Drupal, e su dev e UAT il `--reset` rifà comunque
+  il database. Comando e test rimossi, insieme ai riferimenti nei commenti di
+  `ConfigureTaxonomyTermsCommand` e `MoveWalkabilityFromValidationCommand`.
 - Task 7 — completo (fatto prima del 6, perché i test del Task 5 l'avevano già messo in rosso):
   `VALIDATED_STATES` e `UNKNOWN_WALKABILITY` sulle chiavi nuove, più il caso degli accatastamenti
   bassi. `pest --filter=MissingWalkability` → 11 passed.
@@ -95,7 +101,8 @@ Revisore indipendente su tutto il diff, dopo il nono task. Rilievi **risolti**:
   citava ancora `validation-status-unverified`, ritirato: con una colonna `stato_validazione` a
   «percorribile» il comando moriva su una chiave indefinita. Test nuovo, visto fallire con
   «Undefined array key "validation-status-unverified"», poi corretto in `validation-status-0`.
-- **`align-trail-status` promuoveva a 6 chiunque avesse una percorribilità.** La percorribilità
+- **`align-trail-status` promuoveva a 6 chiunque avesse una percorribilità** (rilievo chiuso da
+  sé: il comando è stato poi tolto). La percorribilità
   non viene solo da Drupal: un operatore la inserisce dal tab Stato di Nova, e l'anomalia
   «percorribilità mancante» serve proprio a chiedergliela. Ora promuove **solo** chi è rimasto a
   `validation-status-0`, che è la firma dei sentieri lasciati lì da oc:8989, e sul ramo di
