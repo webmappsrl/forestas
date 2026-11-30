@@ -1,5 +1,5 @@
 > Ticket: oc:9063
-> Stato: approvata il 2026-11-30
+> Stato: chiusa il 2026-11-30 · approvata il 2026-11-30
 
 # Le cinque fotografie nella pagina delle API del canale SUS
 
@@ -11,7 +11,7 @@ fotografie in `photo_1` … `photo_5` — sta nel package:
 
 La pagina delle API del canale SUS smette di descrivere una collection `photos` che accetta da una
 a cinque immagini, e descrive cinque collection a file singolo, `photo_1` … `photo_5`, di cui solo
-la prima è obbligatoria. Dice anche, dove oggi dice il contrario, che **una fotografia si sostituisce
+la prima è obbligatoria. Dice anche, dove prima diceva il contrario, che **una fotografia si sostituisce
 rimandandola sulla sua collection**, come ogni altro allegato.
 
 Il modulo di prova della pagina — il pulsante «Carica gli allegati obbligatori» — carica la
@@ -53,17 +53,23 @@ dopo, perché le quattro fotografie in più sono facoltative, ma la frase va ril
 - <a id="r1"></a>**R1** — La pagina delle API elenca le cinque collection delle fotografie, dice
   quale è obbligatoria, e dice che un allegato si sostituisce rimandandolo sulla sua collection:
   in tutti i punti in cui la pagina lo scrive, non solo nella tabella.
+  - Verifica: [config/scramble.php](../../../config/scramble.php) › `Documentazione fotografica`
+  - Verifica: a mano — Claude, 2026-11-30: scaricata la specifica pubblicata da `/docs/api/sus.json` (HTTP 200); `photo_1` … `photo_5` compaiono, `photos` solo nelle due righe che ne annunciano la rimozione
 
 - <a id="r2"></a>**R2** — Il modulo di prova della pagina carica una domanda completa con le
   collection nuove, così chi lo usa verifica il canale vero e non una forma superata.
+  - Verifica: [docs.blade.php](../../../resources/views/vendor/scramble/docs.blade.php) › `REQUIRED_ATTACHMENTS`
 
 - <a id="r3"></a>**R3** — La pagina non nomina il ticket né i numeri interni: il motivo del
   cambiamento si legge per esteso.
+  - Verifica: a mano — Claude, 2026-11-30: `grep 'oc:' config/scramble.php` dà due sole occorrenze, in commenti PHP che Scramble non pubblica
 
 ## Rischi
 
-Nessuno. L'aggiornamento della pagina è il lavoro stesso: Engineering sta riscrivendo
-l'integrazione leggendo questa pagina, e vi trova i nomi nuovi.
+Nessuno. Quello che l'overview approvata elencava — «il vecchio nome resta nei loro appunti» — era
+una preoccupazione sul modo di scrivere la pagina, non un rischio del lavoro: il cambiamento non è
+una riga in mezzo a una tabella, è un paragrafo a sé che dice che `photos` non esiste più e cosa
+risponde il canale a chi lo usa ancora.
 
 ## Out of scope
 
@@ -75,13 +81,13 @@ package.
 
 ## Moduli toccati
 
-Previsti, tutti in `forestas`:
+Quelli toccati davvero, da `git diff --name-only` sul branch del ticket:
 
-- `config/scramble.php` — la riga del campo 70 nella tabella degli allegati, la prosa sulla
-  sostituzione subito sotto, le due frasi sui «quattro allegati» (righe 337-338 e 677-678) e
-  l'esempio `curl` della riga 661
-- `resources/views/vendor/scramble/docs.blade.php` — l'elenco `REQUIRED_ATTACHMENTS` del modulo di
-  prova
-- il puntatore del submodule `wm-package`, in un commit a sé
+- `config/scramble.php` — la riga del campo 70 nella tabella, la regola sulla sostituzione valida
+  ora per tutti gli allegati, il paragrafo sulla `collection` `photos` che non esiste più,
+  l'esempio `curl` e le due descrizioni dei passi guidati
+- `resources/views/vendor/scramble/docs.blade.php` — `REQUIRED_ATTACHMENTS` del modulo di prova
+- il puntatore del submodule `wm-package`, nel suo commit a sé
 
-Il lavoro va sul branch del ticket, che nasce da `feature/sus-2026-seconda-revisione` e vi torna.
+Il lavoro sta sul branch `feature/oc-9063-le-cinque-fotografie-diventano-cinque-allegati-distinti`,
+nato da `feature/sus-2026-seconda-revisione`, dove torna con la PR.

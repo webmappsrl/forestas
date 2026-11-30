@@ -1,5 +1,5 @@
 > Ticket: oc:9063
-> Stato: approvato il 2026-11-30
+> Stato: seguito senza divergenze
 
 # Le cinque fotografie nella pagina delle API — piano (forestas)
 
