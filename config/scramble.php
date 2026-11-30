@@ -335,8 +335,9 @@ return [
         2. **Scarica il tracciato di prova (GPX)** — e' il file usato al passo 1: cade in un settore del
            catasto, quindi la creazione lo accetta. Serve anche per le vostre prove interne.
         3. **Carica gli allegati obbligatori** — carica un file di prova per ciascuno dei quattro
-           allegati che servono a trasmettere: relazione, tabella dati, una fotografia, piano di
-           manutenzione (chiamata 2, ripetuta quattro volte).
+           allegati che servono a trasmettere: relazione (`report`), tabella dati
+           (`trail_data_sheet`), la prima fotografia (`photo_1`) e il piano di manutenzione
+           (`maintenance_plan`) — chiamata 2, ripetuta quattro volte.
         4. **Trasmetti** — chiude la compilazione (chiamata 3). Senza il passo 3 risponde `422` con
            l'elenco di cio' che manca: e' un buon modo per vedere quell'errore.
 
@@ -364,13 +365,20 @@ return [
         | 67 — Relazione descrittiva | `report` | solo PDF | si' |
         | 68 — Traccia GPS | — (si manda con la creazione, in `geometry`). Per le prove: [tracciato-di-prova.gpx]({APP_URL}/docs/sus/tracciato-di-prova.gpx) | GPX o GeoJSON | si' |
         | 69 — Tabella dati sentiero | `trail_data_sheet` | solo ZIP | si' |
-        | 70 — Documentazione fotografica | `photos` | immagini, da 1 a 5 | si', almeno una |
+        | 70 — Documentazione fotografica | `photo_1`, `photo_2`, `photo_3`, `photo_4`, `photo_5` | immagini, una per `collection` | si' per `photo_1`, no per le altre quattro |
         | 71 — Eventuali autorizzazioni | `authorizations` | PDF oppure ZIP | no |
         | 72 — Piano di manutenzione | `maintenance_plan` | PDF oppure ZIP | si' |
 
-        Il limite del format e' di 5 MB per file. Un documento caricato di nuovo nella stessa
-        `collection` sostituisce il precedente; le fotografie invece si sommano, fino a cinque, e una
-        fotografia identica a una gia' caricata non viene contata due volte.
+        Il limite del format e' di 5 MB per file. Un allegato caricato di nuovo nella stessa
+        `collection` sostituisce il precedente: vale per tutti, fotografie comprese. Se una
+        fotografia e' venuta male e va rifatta, si rimanda sulla sua `collection` — per cambiare la
+        terza, `collection=photo_3` — e prende il posto di quella di prima, senza toccare le altre.
+
+        **La `collection` `photos` non esiste piu'.** Le fotografie del campo 70 erano un gruppo
+        unico che si poteva solo riempire: una fotografia gia' caricata non si poteva sostituire.
+        Ora sono cinque `collection` distinte, una per fotografia, cosi' ciascuna si rimanda come
+        ogni altro allegato. Una chiamata con `collection=photos` riceve `422`. Le fotografie
+        restano al massimo cinque, perche' cinque sono le `collection`.
 
         **I formati e il limite di 5 MB il Catasto oggi non li controlla ancora**: accetta qualunque
         file. Vanno rispettati comunque, perche' il controllo verra' aggiunto e da quel momento un file
@@ -658,7 +666,7 @@ return [
           -F collection=trail_data_sheet -F file=@tabella-dati.zip
         curl -X POST "$BASE_URL/trail-applications/42/attachments" \
           -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' \
-          -F collection=photos -F file=@foto-1.jpg
+          -F collection=photo_1 -F file=@foto-1.jpg
         curl -X POST "$BASE_URL/trail-applications/42/attachments" \
           -H "Authorization: Bearer $TOKEN" -H 'Accept: application/json' \
           -F collection=maintenance_plan -F file=@piano-manutenzione.pdf
@@ -675,7 +683,8 @@ return [
         `42` sta per l'`id` restituito dalla creazione. Gli stessi passi si fanno dai pulsanti in alto
         a destra in questa pagina: «Prova una domanda completa» esegue la creazione con questi valori e
         mette l'`id` nel campo sotto, «Carica gli allegati obbligatori» carica un file di prova per
-        ciascuno dei quattro allegati che servono a trasmettere, «Trasmetti» chiude la compilazione.
+        ciascuno dei quattro allegati che servono a trasmettere — `report`, `trail_data_sheet`,
+        `photo_1` e `maintenance_plan` — «Trasmetti» chiude la compilazione.
 
         **La specifica completa in formato OpenAPI** e' qui: [{APP_URL}/docs/api/sus.json]({APP_URL}/docs/api/sus.json). Si importa
         in Postman o Insomnia per avere tutte le chiamate pronte, oppure si usa per generare il codice
