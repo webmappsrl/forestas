@@ -1,5 +1,5 @@
 > Ticket: oc:9062
-> Stato: approvata il 2026-11-30
+> Stato: chiusa il 2026-11-30 · approvata il 2026-11-30
 
 # Annullamento dell'istanza dal canale SUS — la parte di Forestas
 
@@ -10,9 +10,9 @@ Engineering legge.
 
 ## Cosa cambia
 
-Il canale SUS espone una sesta rotta, l'annullamento della domanda, accanto alle cinque che ha
-oggi. E la pagina delle API racconta la chiamata nuova, il valore nuovo dello stato, e il fatto
-che la motivazione di chiusura cambia nome: il campo che oggi si chiama `rejection_reason` diventa
+Il canale SUS espone una sesta rotta, l'annullamento della domanda, accanto alle cinque che aveva.
+E la pagina delle API racconta la chiamata nuova, il valore nuovo dello stato, e il fatto che la
+motivazione di chiusura ha cambiato nome: il campo che si chiamava `rejection_reason` è diventato
 `closure_reason` e serve sia il rigetto sia l'annullamento.
 
 ## Perché
@@ -57,38 +57,38 @@ decidere una domanda senza aspettare Forestas: nomina `rejection_reason` e segue
 - <a id="r1"></a>**R1** — La chiamata di annullamento è raggiungibile dal client SUS alle stesse
   condizioni delle altre cinque: autenticazione, ruolo `Sus`, log della richiesta e lo stesso
   limite di frequenza. Il commento che spiega il conto del throttle resta vero dopo l'aggiunta.
+  - Verifica: [SusApplicationRoutesTest.php](../../../tests/Feature/Sus/SusApplicationRoutesTest.php) › `espone le sei rotte sotto il prefisso del canale`, `non lascia passare chi non e il client del canale`, `limita la frequenza delle chiamate su tutte e sei le rotte`
 
 - <a id="r2"></a>**R2** — Nella rotta di collaudo della decisione la motivazione cambia nome in
   entrambe le direzioni: è `closure_reason` sia nel corpo che il SUS manda sia nella risposta.
   Resta obbligatoria, come oggi.
+  - Verifica: [SusTestDecisionTest.php](../../../tests/Feature/Sus/SusTestDecisionTest.php) › `respinge una domanda in istruttoria e salva il motivo`, `rifiuta il nome vecchio del campo della motivazione`
 
 - <a id="r3"></a>**R3** — La pagina delle API descrive la chiamata di annullamento, elenca il
   valore nuovo fra quelli che la lettura può restituire, dice che da quello stato non si torna
   indietro, e avverte che il riferimento della pratica resta legato alla domanda annullata.
+  - Verifica: [SusApiDocumentationTest.php](../../../tests/Feature/Sus/SusApiDocumentationTest.php) › `descrive l annullamento della domanda e il suo stato terminale`, `avverte che il riferimento resta legato a una domanda annullata`
 
 - <a id="r4"></a>**R4** — La pagina delle API dice, in modo che chi integra non possa non vederlo,
   che il campo della motivazione di chiusura ha cambiato nome, che vale ora per entrambi gli esiti,
   e che nella rotta di collaudo il nome cambia anche in ingresso.
+  - Verifica: [SusApiDocumentationTest.php](../../../tests/Feature/Sus/SusApiDocumentationTest.php) › `dice che il campo della motivazione ha cambiato nome, anche in ingresso`, `non usa piu rejection_reason come nome corrente del campo`
 
 ## Rischi
 
-**Il cambio di nome del campo è l'unica cosa di questo lavoro che può rompere qualcosa fuori da
-qui, e rompe in due modi diversi.** In lettura, chi legge `rejection_reason` nella risposta della
-`GET` troverebbe `null`: un campo che smette di esistere senza errore. Nella rotta di collaudo della
-decisione è peggio, perché lì è un campo **di input obbligatorio**
-(`SusTestDecisionController`: `'rejection_reason' => ['required', 'string', 'max:2000']`): chi non
-aggiorna la propria chiamata riceve un `422` e il collaudo si ferma. Engineering ha un client sul
-collaudo dal 10/11/2026; non è verificato cosa usino già. Mitigazione: lo si scrive nella pagina
-delle API, che è il canale concordato, e lo si fa adesso — siamo nella seconda revisione, prima del
-go-live, ed è il momento in cui costa meno.
+**Il cambio di nome del campo resta l'unica cosa che può rompere qualcosa fuori da qui, e il
+rischio è verso Engineering, non verso il codice.** In lettura chi usa ancora `rejection_reason`
+trova `null`; nella rotta di collaudo della decisione, dove il campo è di input e obbligatorio,
+riceve `422` e il collaudo si ferma. È stato scritto nella pagina delle API, che è il canale
+concordato, con una sezione che dice che il nome cambia **anche in ingresso**. Resta da vedere
+quando Engineering la leggerà: non c'è modo di saperlo da qui.
 
-**Il throttle è condiviso**, ma il caso peggiore non cresce: una domanda o si conferma o si
-annulla, mai tutte e due, quindi la ventina di chiamate del conto resta quella. Il commento va
-riletto perché resti vero, non perché il limite vada rivisto.
+**L'allineamento del database su dev.forestas e UAT è ancora da fare**, e il gate di CI non lo
+segnalerà: lo statement e il motivo sono nell'[overview del package](../../../wm-package/docs/features/9062-annullamento-dell-istanza-dal-canale-sus/overview.md),
+il follow-up è nelle note di questa cartella.
 
-**L'allineamento del database è un passo a mano, e va fatto anche qui.** Lo statement è
-nell'overview del package: senza, su dev.forestas e UAT l'annullamento è rifiutato dal `CHECK` e la
-rotta di collaudo della decisione va in errore.
+Il rischio sul throttle non è più aperto, ed era mal posto: il caso peggiore non cresce, perché una
+domanda o si conferma o si annulla. Il commento è stato aggiornato e un test lo fissa.
 
 ## Out of scope
 
@@ -100,14 +100,14 @@ chiude.
 
 ## Moduli toccati
 
-Previsti:
+Toccati davvero, da `git diff --name-only` sul branch del ticket:
 
-- `routes/sus.php` — la rotta nuova e il commento del throttle
-- `config/scramble.php` — la chiamata nuova nella prosa del canale, il valore nuovo dello stato, il
-  cambio di nome della motivazione
-- `app/Http/Controllers/Api/Sus/SusTestDecisionController.php` — la motivazione rinominata
-- `tests/Feature/Sus/` — la rotta nuova in `SusApplicationRoutesTest`, la documentazione in
-  `SusApiDocumentationTest`, la decisione di collaudo in `SusTestDecisionTest`
+- `routes/sus.php` — la rotta `applications.cancel` e il commento del throttle
+- `config/scramble.php` — la riga «4b. Annullamento» nella tabella dei passi, il diagramma, la riga della lettura, e due sezioni nuove in prosa: la chiusura prima della trasmissione e il campo rinominato
+- `app/Http/Controllers/Api/Sus/SusTestDecisionController.php` — `closure_reason` in ingresso e in uscita
+- `database/migrations/2026_09_10_073030_zz_2026_09_09_000001_create_trail_applications_table.php` — la copia pubblicata, riallineata allo stub: non era prevista, vedi le note
+- `tests/Feature/Sus/` — `SusApplicationRoutesTest`, `SusTestDecisionTest`, `SusApiDocumentationTest`
+- il puntatore del submodule `wm-package`
 
-Il lavoro va su un branch del ticket aperto da `feature/sus-2026-seconda-revisione`, con la PR
-verso quel branch e non verso `develop`.
+Il lavoro sta sul branch `feature/oc-9062-annullamento-dell-istanza-dal-canale-sus`, aperto da
+`feature/sus-2026-seconda-revisione`, con la PR verso quel branch e non verso `develop`.
