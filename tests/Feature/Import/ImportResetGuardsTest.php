@@ -140,9 +140,9 @@ it('il reset cancella le relazioni dei termini di tracce e POI e ricrea la tasso
     Artisan::call('sardegnasentieri:import', ['--reset' => true]);
 
     expect(DB::table('taxonomy_termables')->where('termable_type', EcTrack::class)->count())->toBe(0)
-        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['walkability-status', 'primary-activity'])->count())->toBe(12)
+        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['primary-activity'])->count())->toBe(13)
         ->and(TaxonomyTerm::where('identifier', 'not like', 'walkability-status%')
-            ->where('identifier', 'not like', 'primary-activity%')->count())->toBe(55);
+            ->where('identifier', 'not like', 'primary-activity%')->count())->toBe(57);
 });
 
 it('il reset non cancella le relazioni dei termini di altri modelli', function () {
@@ -168,7 +168,7 @@ it('il reset non cancella le relazioni dei termini di altri modelli', function (
 
     expect(DB::table('taxonomy_termables')->where('termable_type', Layer::class)->count())->toBe(1)
         ->and(TaxonomyTerm::where('identifier', 'not like', 'walkability-status%')
-            ->where('identifier', 'not like', 'primary-activity%')->count())->toBe(55);
+            ->where('identifier', 'not like', 'primary-activity%')->count())->toBe(57);
 });
 
 it('l import orario allinea i termini senza azzerarli', function () {

@@ -457,6 +457,51 @@ return [
 
         Con `curl`: `-F themes='["spirituality","waters"]'`.
 
+        ## Gli stati del sentiero: accatastamento e percorribilita'
+
+        Ogni sentiero del Catasto porta due classificazioni distinte: lo **stato di
+        accatastamento**, da 0 a 6, dice a che punto e' la pratica catastale; il **livello di
+        percorribilita'**, da 0 a 5, dice in che stato e' il terreno. Sono indipendenti: un
+        sentiero puo' essere pienamente accatastato e temporaneamente non percorribile.
+
+        Le due scale sono quelle dell'**Allegato I al Regolamento tecnico regionale** — *Modalita'
+        semplificate di inserimento di un cammino nel Catasto regionale sentieri. Linee guida
+        regionali e procedure di validazione* — allegato alla **Delib.G.R. n. 40/40 del 29 luglio
+        2026**, paragrafi **5.1.1** (rispetto alla validazione catastale) e **5.1.2** (rispetto
+        alla percorribilita'). Il documento:
+        https://delibere.regione.sardegna.it/api/assets/d532a985-946e-4625-95aa-eec7608e3857
+
+        Nelle risposte di queste API i due stati viaggiano come **identificativo**, per esempio
+        `validation-status-6`: l'identificativo termina con il valore-indicatore della delibera,
+        quindi il numero si legge direttamente dalla sua ultima parte. Le descrizioni qui sotto
+        sono la forma breve di quelle del documento, che resta il testo di riferimento.
+
+        ### Stato di accatastamento — paragrafo 5.1.1
+
+        | Valore | Identificativo | Descrizione |
+        |---|---|---|
+        | `0` | `validation-status-0` | Non ancora catalogato: non e' ancora recensito come cammino o sentiero |
+        | `1` | `validation-status-1` | In fase di accreditamento, primo accatastamento: ha ottenuto un riconoscimento, ma la trasmissione degli allegati non e' completa |
+        | `2` | `validation-status-2` | In validazione o in revisione: l'iter e' avviato con la documentazione minima, oppure uno stato precedente ha subito un *downgrade* |
+        | `3` | `validation-status-3` | Incompleta percorribilita': solo tratti del percorso soddisfano i requisiti minimi di qualita' |
+        | `4` | `validation-status-4` | Iter di accatastamento completato: tutti i requisiti di pre-accatastamento sono soddisfatti e il cammino e' inserito nel catasto regionale |
+        | `5` | `validation-status-5` | Tracciato validato tappa per tappa, con un roadbook ben definito anche nei punti tappa |
+        | `6` | `validation-status-6` | Tracciato completo e gestito: gestione consolidata, soggetto gestore e piano manutenzioni operativo, percorribile in tutte le tappe |
+
+        ### Livello di percorribilita' — paragrafo 5.1.2
+
+        | Valore | Identificativo | Descrizione |
+        |---|---|---|
+        | `0` | `walkability-status-0` | Sconosciuta o non verificata: il percorso non e' stato rilevato sul campo, ma ha una traccia storica nota |
+        | `1` | `walkability-status-1` | Non percorribile: traccia nota, ma indisponibilita' temporanea o tracciato non percorribile |
+        | `2` | `walkability-status-2` | In revisione: sono in corso le prime verifiche di percorribilita', o sono subentrate modifiche progettuali |
+        | `3` | `walkability-status-3` | Parzialmente percorribile o in manutenzione: nessuno o solo alcuni tratti soddisfano i requisiti minimi, o sono in corso verifiche per problemi di manutenzione o eventi straordinari |
+        | `4` | `walkability-status-4` | Tracciato percorribile: ha superato la fase di accatastamento ed e' percorribile, con la segnaletica in opera |
+        | `5` | `walkability-status-5` | Tracciato controllato, con un roadbook ben definito anche nei punti tappa: i dati sono conformi allo standard e verificati di recente dal soggetto gestore |
+
+        I valori che un sentiero non ha ancora ricevuto restano vuoti: lo stato di accatastamento
+        e' sempre valorizzato, la percorribilita' solo dove e' stata dichiarata.
+
         ## I soggetti del sentiero
 
         Il format chiede chi gestisce, chi rileva, chi manutiene e chi fa da custode del sentiero.

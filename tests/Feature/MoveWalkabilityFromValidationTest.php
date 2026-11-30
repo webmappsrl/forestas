@@ -76,8 +76,8 @@ it('porta un sentiero percorribile nella nuova famiglia e segna la validazione c
 
     $this->artisan('sardegnasentieri:move-walkability')->assertSuccessful();
 
-    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-walkable')
-        ->and(validationOf($track->fresh()))->toBe('validation-status-unverified');
+    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-4')
+        ->and(validationOf($track->fresh()))->toBe('validation-status-0');
 });
 
 it('porta un sentiero non percorribile nella nuova famiglia', function () {
@@ -85,17 +85,17 @@ it('porta un sentiero non percorribile nella nuova famiglia', function () {
 
     $this->artisan('sardegnasentieri:move-walkability')->assertSuccessful();
 
-    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-not-walkable')
-        ->and(validationOf($track->fresh()))->toBe('validation-status-unverified');
+    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-1')
+        ->and(validationOf($track->fresh()))->toBe('validation-status-0');
 });
 
 it('dà percorribilità sconosciuta agli altri, senza toccarne la validazione', function () {
-    $track = moveWalkabilityTrack('validation-status-validated');
+    $track = moveWalkabilityTrack('validation-status-5');
 
     $this->artisan('sardegnasentieri:move-walkability')->assertSuccessful();
 
-    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-unknown')
-        ->and(validationOf($track->fresh()))->toBe('validation-status-validated');
+    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-0')
+        ->and(validationOf($track->fresh()))->toBe('validation-status-5');
 });
 
 it('registra l_evento con provenienza migrazione e senza autore', function () {

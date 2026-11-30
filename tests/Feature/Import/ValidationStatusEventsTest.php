@@ -22,7 +22,7 @@ it('registra un evento quando lo stato di validazione cambia', function () {
     app(TrailStatusService::class)->set(
         $this->validationTrack,
         'validation-status',
-        'validation-status-validated',
+        'validation-status-5',
         null,
         null,
         TrailStatusEventSource::Import,
@@ -31,7 +31,7 @@ it('registra un evento quando lo stato di validazione cambia', function () {
     $event = TrailStatusEvent::query()->where('ec_track_id', $this->validationTrack->id)->sole();
 
     expect($event->source)->toBe(TrailStatusEventSource::Import)
-        ->and($event->toTerm->identifier)->toBe('validation-status-validated');
+        ->and($event->toTerm->identifier)->toBe('validation-status-5');
 });
 
 it('non scrive un evento se lo stato non cambia', function () {
@@ -39,7 +39,7 @@ it('non scrive un evento se lo stato non cambia', function () {
         app(TrailStatusService::class)->set(
             $this->validationTrack,
             'validation-status',
-            'validation-status-validated',
+            'validation-status-5',
             null,
             null,
             TrailStatusEventSource::Import,
@@ -64,7 +64,7 @@ it('non offre fra gli stati i due termini di terreno rimasti in tabella', functi
     $identifiers = ForestasEcTrack::validationStatusTerms()->pluck('identifier')->all();
 
     expect($identifiers)->not->toContain('validation-status-not-walkable')
-        ->and($identifiers)->toContain('validation-status-validated');
+        ->and($identifiers)->toContain('validation-status-5');
 });
 
 it('toglie un termine ritirato che non usa più nessuno', function () {

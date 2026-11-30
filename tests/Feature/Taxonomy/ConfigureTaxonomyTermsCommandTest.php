@@ -13,17 +13,17 @@ uses(RefreshDatabase::class);
 it('crea le dodici tassonomie e i loro termini', function () {
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['walkability-status', 'primary-activity'])->count())->toBe(12)
+    expect(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['primary-activity'])->count())->toBe(13)
         // Le avvertenze: la tassonomia nasce qui, i termini li porta l'import (oc:8910).
         ->and(TaxonomyTerm::where('identifier', 'warnings')->first()->children)->toHaveCount(0)
         // Stato di validazione (oc:8932): sette termini, uno solo per percorso.
         ->and(TaxonomyTerm::where('identifier', 'validation-status')->first()->single_choice)->toBeTrue()
         ->and(TaxonomyTerm::where('identifier', 'validation-status')->first()->children->pluck('identifier')->all())->toBe([
-            'validation-status-unverified', 'validation-status-under-review',
-            'validation-status-pre-registration', 'validation-status-validated',
-            'validation-status-certified',
+            'validation-status-0', 'validation-status-1', 'validation-status-2',
+            'validation-status-3', 'validation-status-4', 'validation-status-5',
+            'validation-status-6',
         ])
-        ->and(TaxonomyTerm::where('identifier', 'validation-status-pre-registration')->first()->getTranslation('name', 'it'))->toBe('In pre-accatastamento o manutenzione')
+        ->and(TaxonomyTerm::where('identifier', 'validation-status-3')->first()->getTranslation('name', 'it'))->toBe('Incompleta percorribilità')
         ->and(TaxonomyTerm::where('identifier', 'warnings')->first()->icon)->toBe('txn-alert')
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-difficulty')->first()->single_choice)->toBeTrue()
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities')->first()->single_choice)->toBeFalse()
@@ -61,15 +61,12 @@ it('con --fresh riparte da vuoto', function () {
     $this->artisan('sardegnasentieri:configure-taxonomy-terms --fresh')->assertSuccessful();
 
     expect(TaxonomyTerm::find($custom->id))->toBeNull()
-        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['walkability-status', 'primary-activity'])->count())->toBe(12);
+        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['primary-activity'])->count())->toBe(13);
 });
 
 it('con --dry-run non scrive niente', function () {
     $this->artisan('sardegnasentieri:configure-taxonomy-terms --dry-run')->assertSuccessful();
-    // La famiglia della percorribilità e i suoi quattro termini li crea la
-    // migration del dominio, non questo comando: restano anche con --dry-run.
-    expect(TaxonomyTerm::where('identifier', 'not like', 'walkability-status%')
-        ->where('identifier', 'not like', 'primary-activity%')->count())->toBe(0);
+    expect(TaxonomyTerm::where('identifier', 'not like', 'primary-activity%')->count())->toBe(0);
 });
 
 it('riallinea l\'icona delle tassonomie già create senza duplicare', function () {
@@ -109,7 +106,7 @@ it('rinomina una chiave cambiata invece di creare un doppione', function () {
     expect(TaxonomyTerm::where('identifier', 'educational-trail-difficulty')->count())->toBe(0)
         // Stessa riga, non una nuova: le relazioni dei suoi termini restano dove sono.
         ->and(TaxonomyTerm::where('identifier', 'educational-trails-difficulty')->value('id'))->toBe($before->id)
-        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['walkability-status', 'primary-activity'])->count())->toBe(12);
+        ->and(TaxonomyTerm::taxonomies()->whereNotIn('identifier', ['primary-activity'])->count())->toBe(13);
 });
 
 it('rinomina ogni termine che portava la chiave di Drupal, tenendosi le relazioni', function () {
@@ -171,11 +168,11 @@ it('accende le tassonomie sulle sole EC Track, non sui POI (oc:8910)', function 
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertExitCode(0);
 
-    $ambiti = $app->fresh()->taxonomies()->get()
+    $scopes = $app->fresh()->taxonomies()->get()
         ->mapWithKeys(fn ($t) => [$t->identifier => json_decode((string) $t->pivot->models, true)]);
 
-    expect($ambiti)->toHaveCount(12)
-        ->and($ambiti->unique()->values()->all())->toBe([['EcTrack']]);
+    expect($scopes)->toHaveCount(13)
+        ->and($scopes->unique()->values()->all())->toBe([['EcTrack']]);
 });
 
 it('non riscrive l\'ambito scelto dalla scheda dell\'app (oc:8910)', function () {
@@ -193,4 +190,148 @@ it('non riscrive l\'ambito scelto dalla scheda dell\'app (oc:8910)', function ()
         ->firstWhere('identifier', 'warnings')->pivot->models;
 
     expect($models)->toBeNull();
+});
+
+it('dichiara i sette stati di accatastamento della delibera', function () {
+    // §5.1.1 dell'Allegato I: il sort_order e' il valore-indicatore, e l'identifier lo rispecchia.
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    $terms = TaxonomyTerm::query()
+        ->whereHas('parent', fn ($query) => $query->where('identifier', 'validation-status'))
+        ->orderBy('sort_order')
+        ->pluck('sort_order', 'identifier');
+
+    expect($terms->all())->toBe([
+        'validation-status-0' => 0,
+        'validation-status-1' => 1,
+        'validation-status-2' => 2,
+        'validation-status-3' => 3,
+        'validation-status-4' => 4,
+        'validation-status-5' => 5,
+        'validation-status-6' => 6,
+    ]);
+});
+
+it('porta gli identifier vecchi dell\'accatastamento sui nuovi senza staccare i sentieri', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    // Un database di un ambiente gia' in esercizio: le chiavi sono quelle di prima.
+    $legacy = [
+        'validation-status-0' => 'validation-status-unverified',
+        'validation-status-2' => 'validation-status-under-review',
+        'validation-status-5' => 'validation-status-validated',
+        'validation-status-6' => 'validation-status-certified',
+    ];
+
+    $ids = [];
+    foreach ($legacy as $current => $old) {
+        $term = TaxonomyTerm::where('identifier', $current)->firstOrFail();
+        $ids[$current] = $term->id;
+        $term->forceFill(['identifier' => $old])->saveQuietly();
+    }
+
+    $track = EcTrack::factory()->createQuietly([
+        'properties' => ['ref' => 'TEST'],
+        'geometry' => DB::raw("ST_GeomFromText('MULTILINESTRING Z((9.1 40.5 0, 9.2 40.5 0))', 4326)"),
+    ]);
+    $track->taxonomyTerms()->attach($ids['validation-status-5']);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    foreach ($legacy as $current => $old) {
+        expect(TaxonomyTerm::where('identifier', $old)->count())->toBe(0, "{$old} e' rimasto")
+            ->and(TaxonomyTerm::where('identifier', $current)->value('id'))->toBe($ids[$current], "{$current} e' una riga nuova");
+    }
+
+    expect($track->fresh()->taxonomyTerms()->pluck('taxonomy_terms.id')->all())->toBe([$ids['validation-status-5']]);
+});
+
+it('toglie il termine di pre-accatastamento, che la delibera non ha', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+    TaxonomyTerm::create([
+        'parent_id' => TaxonomyTerm::where('identifier', 'validation-status')->value('id'),
+        'identifier' => 'validation-status-pre-registration',
+        'name' => ['it' => 'In pre-accatastamento o manutenzione'],
+    ]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect(TaxonomyTerm::where('identifier', 'validation-status-pre-registration')->exists())->toBeFalse();
+});
+
+it('e\' rilanciabile sugli stati senza avvisare di chiavi da unire', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')
+        ->doesntExpectOutputToContain('vanno unite a mano')
+        ->assertSuccessful();
+
+    expect(TaxonomyTerm::where('identifier', 'like', 'validation-status-%')->count())->toBe(7);
+});
+
+it('dichiara i sei stati di percorribilità della delibera', function () {
+    // §5.1.2 dell'Allegato I. La scala generica a quattro valori resta nel package, per gli
+    // altri shard: qui vale quella della Regione Sardegna.
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    $terms = TaxonomyTerm::query()
+        ->whereHas('parent', fn ($query) => $query->where('identifier', 'walkability-status'))
+        ->orderBy('sort_order')
+        ->pluck('sort_order', 'identifier');
+
+    expect($terms->all())->toBe([
+        'walkability-status-0' => 0,
+        'walkability-status-1' => 1,
+        'walkability-status-2' => 2,
+        'walkability-status-3' => 3,
+        'walkability-status-4' => 4,
+        'walkability-status-5' => 5,
+    ])->and(TaxonomyTerm::where('identifier', 'walkability-status')->first()->single_choice)->toBeTrue();
+});
+
+it('scrive le descrizioni della percorribilità in italiano e in inglese', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    $term = TaxonomyTerm::where('identifier', 'walkability-status-4')->first();
+
+    expect($term->getTranslation('name', 'it', false))->toBe('Tracciato percorribile')
+        ->and($term->getTranslation('name', 'en', false))->toBe('Walkable trail');
+});
+
+it('porta i quattro termini del package sui valori della delibera', function () {
+    // Il database di uno shard gia' in esercizio: i termini sono quelli che installava il
+    // package, con il sort_order pari alla posizione e non al valore-indicatore.
+    TaxonomyTerm::where('identifier', 'like', 'walkability-status%')->delete();
+    $family = TaxonomyTerm::create(['identifier' => 'walkability-status', 'name' => ['it' => 'Percorribilità']]);
+    $legacy = [
+        'walkability-status-0' => ['walkability-status-unknown', 0],
+        'walkability-status-1' => ['walkability-status-not-walkable', 1],
+        'walkability-status-3' => ['walkability-status-partially-walkable', 2],
+        'walkability-status-4' => ['walkability-status-walkable', 3],
+    ];
+    $ids = [];
+    foreach ($legacy as $current => [$old, $order]) {
+        $ids[$current] = TaxonomyTerm::create([
+            'parent_id' => $family->id,
+            'identifier' => $old,
+            'name' => ['it' => $old],
+            'sort_order' => $order,
+        ])->id;
+    }
+
+    $track = EcTrack::factory()->createQuietly([
+        'properties' => ['ref' => 'TEST'],
+        'geometry' => DB::raw("ST_GeomFromText('MULTILINESTRING Z((9.1 40.5 0, 9.2 40.5 0))', 4326)"),
+    ]);
+    $track->taxonomyTerms()->attach($ids['walkability-status-4']);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    foreach ($legacy as $current => [$old, $order]) {
+        expect(TaxonomyTerm::where('identifier', $old)->count())->toBe(0, "{$old} e' rimasto")
+            ->and(TaxonomyTerm::where('identifier', $current)->value('id'))->toBe($ids[$current], "{$current} e' una riga nuova");
+    }
+
+    expect(TaxonomyTerm::where('identifier', 'walkability-status-4')->value('sort_order'))->toBe(4)
+        ->and($track->fresh()->taxonomyTerms()->pluck('taxonomy_terms.id')->all())->toBe([$ids['walkability-status-4']]);
 });

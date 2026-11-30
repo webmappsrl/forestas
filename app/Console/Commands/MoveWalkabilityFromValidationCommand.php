@@ -45,13 +45,17 @@ class MoveWalkabilityFromValidationCommand extends Command
      * @var array<string, string>
      */
     private const MOVED = [
-        'validation-status-walkable' => 'walkability-status-walkable',
-        'validation-status-not-walkable' => 'walkability-status-not-walkable',
+        // Gli identifier di arrivo sono quelli della delibera (oc:9074): il comando e' gia'
+        // passato ovunque, ma se ripartisse su un database vecchio deve trovare i termini che
+        // esistono adesso. Dove quei sentieri vadano a finire come **accatastamento** lo decide
+        // poi `sardegnasentieri:align-trail-status`, che li porta al valore 6.
+        'validation-status-walkable' => 'walkability-status-4',
+        'validation-status-not-walkable' => 'walkability-status-1',
     ];
 
-    private const UNKNOWN = 'walkability-status-unknown';
+    private const UNKNOWN = 'walkability-status-0';
 
-    private const UNVERIFIED = 'validation-status-unverified';
+    private const UNVERIFIED = 'validation-status-0';
 
     public function handle(WalkabilityService $walkability): int
     {

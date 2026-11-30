@@ -27,13 +27,18 @@ use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
  */
 class WalkabilityInconsistencyService
 {
-    /** Gli stati della pratica che presuppongono di aver percorso il sentiero. */
+    /**
+     * Gli stati della pratica che presuppongono di aver percorso il sentiero: i due piu' alti
+     * della scala del §5.1.1 dell'Allegato I (oc:9074), «Tracciato validato tappa per tappa» e
+     * «Tracciato completo e gestito».
+     */
     private const VALIDATED_STATES = [
-        'validation-status-validated',
-        'validation-status-certified',
+        'validation-status-5',
+        'validation-status-6',
     ];
 
-    private const UNKNOWN_WALKABILITY = 'walkability-status-unknown';
+    /** «Sconosciuta / non verificato», il valore 0 del §5.1.2. */
+    private const UNKNOWN_WALKABILITY = 'walkability-status-0';
 
     public function recalculate(): void
     {
