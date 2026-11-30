@@ -162,7 +162,7 @@ it('parte per il tipo di percorso, non per le altre tassonomie', function () {
     $track = cardTrack();
     relate($track, cardTrack());
 
-    $track->taxonomyTerms()->attach(TaxonomyTerm::where('identifier', 'validation-status-walkable')->value('id'));
+    $track->taxonomyTerms()->attach(TaxonomyTerm::where('identifier', 'validation-status-6')->value('id'));
     Bus::assertNotDispatched(RefreshRelatedTrackCardsJob::class);
 
     $track->taxonomyTerms()->attach(TaxonomyTerm::where('identifier', 'route-type-trail')->value('id'));

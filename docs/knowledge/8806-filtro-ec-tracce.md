@@ -37,9 +37,9 @@ quel filtro non filtra più.
   `wm-package.features.trail_registry.enabled`, e l'identifier si legge da
   `wm-package.features.trail_registry.walkability_taxonomy`, la stessa config che usano l'import e
   il dominio. A dominio spento la tassonomia non esiste e il filtro non avrebbe opzioni.
-- **Lo «Stato validazione» del filtro propone tutti i termini della famiglia**, anche
-  `validation-status-walkable` e `-not-walkable`, ritirati da oc:8989, finché esistono: servono a
-  trovare le tracce che li hanno ancora. Il campo «Stato» del form propone invece solo i termini
+- **Lo «Stato validazione» del filtro propone tutti i termini della famiglia**, anche quelli
+  ritirati finché esistono in tabella — `validation-status-walkable` e `-not-walkable` da oc:8989,
+  `-pre-registration` da oc:9074: servono a trovare le tracce che li hanno ancora. Il campo «Stato» del form propone invece solo i termini
   dichiarati (`EcTrack::validationStatusTerms()`). I ritirati restano in tabella se lo storico dei
   cambi di stato li nomina, e scelti nel filtro danno zero tracce, perché l'import non li scrive più.
 - **Le attività stanno ancora in `taxonomy_activities`**, non in `taxonomy_terms`: per questo il

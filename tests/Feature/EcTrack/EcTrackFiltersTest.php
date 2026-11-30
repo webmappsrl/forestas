@@ -338,20 +338,20 @@ it('il filtro Stato validazione restituisce le tracce con quel valore', function
     // Uno dei cinque stati della pratica catastale: «Percorribile» e «Non percorribile» sono
     // usciti da questa famiglia e vivono in `walkability-status` (oc:8989).
     configuraTermini();
-    $validata = conTermini(traccia(9.2, 9.4), 'validation-status-validated');
-    conTermini(traccia(9.5, 9.6), 'validation-status-under-review');
+    $validated = conTermini(traccia(9.2, 9.4), 'validation-status-5');
+    conTermini(traccia(9.5, 9.6), 'validation-status-2');
     traccia(9.7, 9.8);
 
-    expect(idFiltrati($this, [VALIDATION_KEY => 'validation-status-validated']))->toBe([$validata->id]);
+    expect(idFiltrati($this, [VALIDATION_KEY => 'validation-status-5']))->toBe([$validated->id]);
 });
 
 it('il filtro Percorribilità restituisce le tracce con quel valore', function () {
     configuraTermini();
-    $percorribile = conTermini(traccia(9.2, 9.4), 'walkability-status-walkable');
-    conTermini(traccia(9.5, 9.6), 'walkability-status-not-walkable');
+    $walkable = conTermini(traccia(9.2, 9.4), 'walkability-status-4');
+    conTermini(traccia(9.5, 9.6), 'walkability-status-1');
     traccia(9.7, 9.8);
 
-    expect(idFiltrati($this, [WALKABILITY_KEY => 'walkability-status-walkable']))->toBe([$percorribile->id]);
+    expect(idFiltrati($this, [WALKABILITY_KEY => 'walkability-status-4']))->toBe([$walkable->id]);
 });
 
 it('con i filtri tassonomici si ricostruiscono i quattro layer di tipologia', function () {
