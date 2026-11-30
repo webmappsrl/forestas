@@ -55,8 +55,8 @@ class SusTestDecisionController extends Controller
     public function reject(Request $request, int $application, TrailRegistryService $service): JsonResponse
     {
         $reason = $request->validate([
-            'rejection_reason' => ['required', 'string', 'max:2000'],
-        ])['rejection_reason'];
+            'closure_reason' => ['required', 'string', 'max:2000'],
+        ])['closure_reason'];
 
         $found = $this->find($application);
 
@@ -73,7 +73,7 @@ class SusTestDecisionController extends Controller
         return response()->json([
             'id' => $found->id,
             'status' => $found->status->value,
-            'rejection_reason' => $found->rejection_reason,
+            'closure_reason' => $found->closure_reason,
         ]);
     }
 

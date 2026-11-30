@@ -226,3 +226,37 @@ it('l apertura pubblica i suoi tre campi e nessuno del modulo', function () {
 it('la modifica non pretende niente: i campi si consegnano quando ci sono', function () {
     expect(corpoDellaModifica())->not->toHaveKey('required');
 });
+
+it('descrive l annullamento della domanda e il suo stato terminale', function () {
+    $prose = (string) config('scramble.info.description');
+
+    expect($prose)->toContain('/cancel')
+        ->and($prose)->toContain('cancelled');
+});
+
+it('avverte che il riferimento resta legato a una domanda annullata', function () {
+    // È l'unico punto dell'API in cui il 422 del riferimento già usato porta
+    // l'id di una domanda su cui non si può più fare niente (oc:9062).
+    $prose = (string) config('scramble.info.description');
+
+    $section = substr($prose, strpos($prose, 'annull'));
+
+    expect($section)->toContain('reference');
+});
+
+it('dice che il campo della motivazione ha cambiato nome, anche in ingresso', function () {
+    $prose = (string) config('scramble.info.description');
+
+    expect($prose)->toContain('closure_reason')
+        ->and($prose)->toContain('rejection_reason');
+});
+
+it('non usa piu rejection_reason come nome corrente del campo', function () {
+    // Può comparire solo nell'avviso del cambio di nome, non come campo della
+    // risposta o della rotta di collaudo.
+    $prose = (string) config('scramble.info.description');
+
+    $occurrences = substr_count($prose, 'rejection_reason');
+
+    expect($occurrences)->toBe(1);
+});

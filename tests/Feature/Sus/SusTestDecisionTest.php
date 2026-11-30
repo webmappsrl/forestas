@@ -41,7 +41,7 @@ it('dove lo strumento e spento risponde 404', function () {
     $application = apiApplication(TrailApplicationStatus::UnderReview);
 
     $this->withHeader('Authorization', testToolsClient())
-        ->postJson(route('sus.test.reject', ['application' => $application->id]), ['rejection_reason' => 'x'])
+        ->postJson(route('sus.test.reject', ['application' => $application->id]), ['closure_reason' => 'x'])
         ->assertNotFound();
     expect($application->fresh()->status)->toBe(TrailApplicationStatus::UnderReview);
 });
@@ -66,13 +66,13 @@ it('respinge una domanda in istruttoria e salva il motivo', function () {
 
     $this->withHeader('Authorization', testToolsClient())
         ->postJson(route('sus.test.reject', ['application' => $application->id]), [
-            'rejection_reason' => 'Tracciato sovrapposto al sentiero 105',
+            'closure_reason' => 'Tracciato sovrapposto al sentiero 105',
         ])
         ->assertOk()
         ->assertExactJson([
             'id' => $application->id,
             'status' => 'rejected',
-            'rejection_reason' => 'Tracciato sovrapposto al sentiero 105',
+            'closure_reason' => 'Tracciato sovrapposto al sentiero 105',
         ]);
 
     expect($application->fresh()->status)->toBe(TrailApplicationStatus::Rejected);
@@ -84,7 +84,7 @@ it('per respingere chiede il motivo', function () {
     $this->withHeader('Authorization', testToolsClient())
         ->postJson(route('sus.test.reject', ['application' => $application->id]), [])
         ->assertUnprocessable()
-        ->assertJsonValidationErrors('rejection_reason');
+        ->assertJsonValidationErrors('closure_reason');
 });
 
 it('decide solo una domanda in istruttoria: le altre rispondono 409 con lo stato', function (TrailApplicationStatus $status) {
@@ -103,7 +103,7 @@ it('non tocca le domande create d ufficio in Nova', function () {
     $application = TrailApplication::factory()->create(['source' => 'office', 'status' => TrailApplicationStatus::UnderReview]);
 
     $this->withHeader('Authorization', testToolsClient())
-        ->postJson(route('sus.test.reject', ['application' => $application->id]), ['rejection_reason' => 'x'])
+        ->postJson(route('sus.test.reject', ['application' => $application->id]), ['closure_reason' => 'x'])
         ->assertNotFound()
         ->assertExactJson(['error' => __('Application not found.')]);
 });
@@ -220,4 +220,20 @@ it('risponde 422 e non 500 se la proposta non si puo scrivere, e la domanda rest
 
     expect(EcTrack::count())->toBe($before)
         ->and($application->fresh()->status)->toBe(TrailApplicationStatus::UnderReview);
+});
+
+it('rifiuta il nome vecchio del campo della motivazione', function () {
+    // Il campo si chiama `closure_reason` anche in ingresso: chi manda ancora
+    // `rejection_reason` non deve ottenere un respingimento con motivazione
+    // vuota, ma un errore che dice cosa manca (oc:9062).
+    $application = apiApplication(TrailApplicationStatus::UnderReview);
+
+    $this->withHeader('Authorization', testToolsClient())
+        ->postJson(route('sus.test.reject', ['application' => $application->id]), [
+            'rejection_reason' => 'Tracciato sovrapposto al sentiero 105',
+        ])
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('closure_reason');
+
+    expect($application->fresh()->status)->toBe(TrailApplicationStatus::UnderReview);
 });

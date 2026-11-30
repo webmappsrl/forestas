@@ -153,7 +153,7 @@ return [
             Note over SUS,API: Fase 6 - lettura dello stato, ripetibile
             loop finché serve seguire la domanda
                 SUS->>API: GET /trail-applications/id
-                API-->>SUS: 200 submitted_data, approved_data solo se approvata, attachments, status, dem_data, code solo se approvata, rejection_reason solo se respinta
+                API-->>SUS: 200 submitted_data, approved_data solo se approvata, attachments, status, dem_data, code solo se approvata, closure_reason se respinta o annullata
             end
         ```
 
@@ -164,8 +164,54 @@ return [
         | 2. Compilazione | `POST /trail-applications/{id}` con `_method=PATCH` e i campi che cambiano, quante volte serve | `200` con `id` e `dem_status`. Con un campo non valido, `422` con gli errori campo per campo e **nessuna scrittura**, nemmeno dei campi corretti della stessa chiamata. Dopo la trasmissione, `409` |
         | 3. Allegati | `POST /trail-applications/{id}/attachments`, un file per chiamata | `201` con la `collection` e quanti file contiene. Un documento caricato di nuovo sostituisce il precedente. Dopo la trasmissione, `409` |
         | 4. Trasmissione | `POST /trail-applications/{id}/confirm` | `200` con `status` `under_review`. Se il fascicolo non si puo' chiudere, `422` con `missing` (cosa manca) e `invalid` (cosa c'e' ma non va bene), e la domanda resta in compilazione. Ripetuta su una domanda gia' trasmessa risponde di nuovo `200`, con `already_confirmed` a `true` |
+        | 4b. Annullamento | `POST /trail-applications/{id}/cancel`, al posto della trasmissione | `200` con `status` `cancelled`: la pratica si e' chiusa dalla vostra parte e non arrivera' mai all'istruttoria. Il numero del registro che la domanda aveva prenotato torna libero. Ripetuta su una domanda gia' annullata risponde di nuovo `200`, con `already_cancelled` a `true`. Su una domanda gia' trasmessa o decisa, `409` |
         | 5. Istruttoria | — | L'istruttore Forestas approva o respinge la domanda nel Catasto: non passa da queste API |
-        | 6. Lettura | `GET /trail-applications/{id}`, quante volte serve | `200` con i dati dichiarati come il Catasto li ha registrati (`submitted_data`), le scelte di Forestas in istruttoria (`approved_data`, `null` finche' la domanda non e' approvata), quanti allegati ci sono per `collection` (`attachments`), lo `status`, i dati tecnici, il numero del sentiero (`code`) solo a domanda approvata e il motivo (`rejection_reason`) solo a domanda respinta |
+        | 6. Lettura | `GET /trail-applications/{id}`, quante volte serve | `200` con i dati dichiarati come il Catasto li ha registrati (`submitted_data`), le scelte di Forestas in istruttoria (`approved_data`, `null` finche' la domanda non e' approvata), quanti allegati ci sono per `collection` (`attachments`), lo `status`, i dati tecnici, il numero del sentiero (`code`) solo a domanda approvata e il motivo della chiusura (`closure_reason`) a domanda respinta o annullata |
+
+        ### La domanda si puo' chiudere prima di trasmetterla
+
+        Una pratica puo' chiudersi dalla parte di chi l'ha presentata senza mai
+        arrivare all'istruttoria: il richiedente la ritira, viene dichiarata non
+        procedibile, oppure l'istruttoria dello sportello da' esito negativo. In
+        quei casi la domanda aperta nel Catasto resterebbe per sempre in
+        compilazione, e con lei resterebbe prenotato il numero del registro.
+
+        `POST /trail-applications/{id}/cancel` la chiude: lo `status` passa a
+        **`cancelled`**, il numero torna disponibile, e da quel momento la
+        domanda non accetta piu' modifiche, allegati ne' la trasmissione. Resta
+        leggibile con la chiamata 6, come traccia di quello che e' successo.
+
+        Si annulla **solo prima della trasmissione**. Dopo la conferma la
+        domanda e' nello spazio di Forestas, e da li' la chiudono
+        l'approvazione o il respingimento: una chiamata su una domanda gia'
+        trasmessa, approvata o respinta risponde `409` e non scrive nulla.
+
+        Il corpo puo' portare `closure_reason`, il motivo, ed e' **facoltativo**:
+        a differenza del respingimento di Forestas, che deve dire al richiedente
+        cosa correggere, qui la pratica e' chiusa anche dalla vostra parte.
+
+        **Da `cancelled` non si torna indietro**, e non c'e' una riapertura: il
+        numero e' gia' tornato disponibile e puo' essere stato preso da
+        un'altra domanda.
+
+        **Il `reference` resta legato alla domanda annullata**, perche' e'
+        univoco. Una creazione con quel riferimento continuera' quindi a
+        rispondere `422` con l'`id` di questa domanda, su cui pero' non si puo'
+        piu' fare niente: il testo dell'errore lo dice, e una pratica nuova
+        nasce con un riferimento nuovo.
+
+        ### Il motivo della chiusura si chiama ora `closure_reason`
+
+        Il campo che portava il motivo del respingimento si chiamava
+        `rejection_reason`: ora si chiama **`closure_reason`** e vale per
+        entrambe le chiusure, il respingimento deciso da Forestas e
+        l'annullamento deciso da voi. Chi ha deciso lo dice gia' lo `status`,
+        quindi il campo e' uno solo.
+
+        Il nome nuovo vale **in lettura e in ingresso**: nella chiamata di
+        collaudo con cui si fa respingere una domanda, il campo del corpo si
+        chiama anch'esso `closure_reason`, ed e' obbligatorio come prima. Una
+        chiamata che manda ancora il nome vecchio riceve `422`.
 
         ### La domanda si apre con poco e si completa in piu' riprese
 
