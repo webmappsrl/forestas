@@ -290,7 +290,7 @@
             const REQUIRED_ATTACHMENTS = [
                 ['report', () => pdf('Relazione descrittiva'), 'relazione-di-prova.pdf'],
                 ['trail_data_sheet', emptyZip, 'tabella-dati-di-prova.zip'],
-                ['photos', jpeg, 'foto-di-prova.jpg'],
+                ['photo_1', jpeg, 'foto-di-prova.jpg'],
                 ['maintenance_plan', () => pdf('Piano di manutenzione'), 'piano-manutenzione-di-prova.pdf'],
             ];
 
