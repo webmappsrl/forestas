@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Sus\SusPingController;
 use App\Http\Middleware\LogSusRequest;
 use Illuminate\Support\Facades\Route;
 use Spatie\Permission\Middleware\RoleMiddleware;
+use Wm\WmPackage\Http\Controllers\Api\TrailRegistry\CancelApplicationController;
 use Wm\WmPackage\Http\Controllers\Api\TrailRegistry\ConfirmApplicationController;
 use Wm\WmPackage\Http\Controllers\Api\TrailRegistry\PatchApplicationController;
 use Wm\WmPackage\Http\Controllers\Api\TrailRegistry\ShowApplicationController;
@@ -41,7 +42,8 @@ Route::middleware(['auth:api', LogSusRequest::class, RoleMiddleware::class.':Sus
     // Il peggio ragionevole resta pero' sotto: un'apertura, i campi del
     // modulo spalmati su cinque o sei consegne, nove allegati — quattro
     // documenti e cinque fotografie — e una conferma fanno una ventina di
-    // chiamate, e il limite ne lascia passare 30. Una domanda al minuto
+    // chiamate, e il limite ne lascia passare 30. L'annullamento non alza
+    // quel conto: una domanda o si conferma o si annulla, mai tutte e due. Una domanda al minuto
     // contro le dieci al giorno stimate, con il margine per qualche
     // correzione.
     //
@@ -69,5 +71,10 @@ Route::middleware(['auth:api', LogSusRequest::class, RoleMiddleware::class.':Sus
             ->name('applications.attachments.store');
         Route::post('/trail-applications/{application}/confirm', ConfirmApplicationController::class)
             ->name('applications.confirm');
+        // L'altro esito possibile della compilazione: lo sportello chiude una
+        // pratica che non arrivera' mai all'istruttoria, e il numero del
+        // registro che la domanda aveva prenotato torna libero.
+        Route::post('/trail-applications/{application}/cancel', CancelApplicationController::class)
+            ->name('applications.cancel');
     });
 });
