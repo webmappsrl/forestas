@@ -48,7 +48,7 @@ class MoveWalkabilityFromValidationCommand extends Command
         // Gli identifier di arrivo sono quelli della delibera (oc:9074): il comando e' gia'
         // passato ovunque, ma se ripartisse su un database vecchio deve trovare i termini che
         // esistono adesso. Dove quei sentieri vadano a finire come **accatastamento** lo decide
-        // poi `sardegnasentieri:align-trail-status`, che li porta al valore 6.
+        // poi l'import, che rilegge il tid da Drupal e li porta al valore 6 (oc:9074).
         'validation-status-walkable' => 'walkability-status-4',
         'validation-status-not-walkable' => 'walkability-status-1',
     ];

@@ -123,9 +123,9 @@ le due scale a mano, con totali 5 e 4, e già oggi non coincide con il database:
   sentieri, che con [R4](#r4) passano all'accatastamento 6; il termine resta in tabella, ritirato,
   senza sentieri agganciati. Nella delibera il valore 3 è «Incompleta percorribilità», che è
   un'altra cosa, quindi quell'identifier non viene riusato.
-- **Lo spostamento di [R4](#r4) non ha un comando inverso** e scrive un evento di storia per ogni
-  sentiero, con chiavi esterne senza cascade. Si torna indietro solo con un reimport da Drupal:
-  una rete che esiste finché Drupal esiste.
+- **I sentieri già importati si sistemano solo con l'import.** Non esiste un comando che li
+  riallinei a database fermo: chi ha ancora la classificazione vecchia la cambia quando l'import
+  rilegge il suo tid da Drupal, cosa che il `--reset` su dev e UAT fa comunque da sé.
 - **Se il codice arriva su un ambiente e il comando di allineamento non viene lanciato**, le scale
   restano quelle vecchie senza alcun errore: la scheda stampa totali sbagliati e la pagina delle
   API descrive valori che il database non ha. Si accorge solo chi guarda. Su dev e UAT il rilancio
@@ -156,6 +156,4 @@ Previsti, tutti in **forestas** (il package non si tocca):
 - `lang/it.json`, `lang/en.json` — le chiavi delle etichette usate dalla scheda PDF
 - `database/migrations/2026_11_16_160916_zz_2026_11_17_000002_install_walkability_taxonomy.php` —
   la migration esistente che oggi installa la scala del package
-- un comando una tantum per lo spostamento di [R4](#r4), sul modello di
-  `MoveWalkabilityFromValidationCommand`
 - i test che citano gli identifier e le scale

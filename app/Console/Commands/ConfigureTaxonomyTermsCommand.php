@@ -230,8 +230,9 @@ class ConfigureTaxonomyTermsCommand extends Command
         'validation-status-not-walkable',
         // «In pre-accatastamento o manutenzione» non ha un posto nella scala della delibera: al
         // valore 3 il §5.1.1 mette «Incompleta percorribilità», che e' un'altra cosa. Per questo
-        // non viene rinominato ma ritirato; i sentieri che lo portavano li sposta prima
-        // `sardegnasentieri:align-trail-status`.
+        // non viene rinominato ma ritirato. I sentieri che lo portavano li riporta sulle scale
+        // nuove l'import, che rilegge il tid da Drupal: il termine resta in tabella finche'
+        // qualcuno lo usa, e `removeRetiredTerms()` lo toglie quando non lo usa piu' nessuno.
         'validation-status-pre-registration',
     ];
 

@@ -370,64 +370,11 @@ non è più forzato a `unverified` quando il tid porta una percorribilità: si l
 
 ---
 
-### Task 5: Il comando che riallinea i sentieri già importati
+### Task 5: ~~Il comando che riallinea i sentieri già importati~~ — tolto
 
-**File:**
-- Crea: `app/Console/Commands/AlignTrailStatusToGuidelinesCommand.php`
-- Test: `tests/Feature/AlignTrailStatusToGuidelinesTest.php`
-
-**Interfacce:**
-- Consuma: `WalkabilityService::set(EcTrack $track, string $identifier, ?string $note, ?Carbon
-  $at, TrailStatusEventSource $source)`, come fa `MoveWalkabilityFromValidationCommand`.
-- Produce: il comando `sardegnasentieri:align-trail-status`.
-
-Serve solo dove il database non viene rifatto: su dev e UAT il rilancio dell'import con `--reset`
-produce lo stesso risultato passando dal Task 4. Il comando è la strada per un ambiente in cui
-quel reset non gira, e deve essere rilanciabile senza effetti.
-
-- [ ] **Step 1: scrivi i test che falliscono**
-
-```php
-it('porta a 6 i sentieri con una percorribilità', function (string $walkability) {
-    $track = trackWith('validation-status-0', $walkability);
-    $this->artisan('sardegnasentieri:align-trail-status')->assertSuccessful();
-    expect(validationStatusOf($track->fresh()))->toBe(['validation-status-6']);
-})->with(['walkability-status-1', 'walkability-status-3', 'walkability-status-4']);
-
-it('porta i sentieri di pre-accatastamento a 6 con percorribilità 3', function () {
-    $track = trackWith('validation-status-pre-registration', null);
-    $this->artisan('sardegnasentieri:align-trail-status')->assertSuccessful();
-    expect(validationStatusOf($track->fresh()))->toBe(['validation-status-6'])
-        ->and(walkabilityOf($track->fresh()))->toBe('walkability-status-3');
-});
-
-it('non tocca chi è già a posto e si può rilanciare', function () {
-    $track = trackWith('validation-status-2', null);
-    $this->artisan('sardegnasentieri:align-trail-status')->assertSuccessful();
-    $this->artisan('sardegnasentieri:align-trail-status')->assertSuccessful();
-    expect(validationStatusOf($track->fresh()))->toBe(['validation-status-2'])
-        ->and(walkabilityOf($track->fresh()))->toBeNull();
-});
-```
-
-- [ ] **Step 2: lancia i test e verifica che falliscano**
-
-`docker exec -it php-forestas vendor/bin/pest --filter=AlignTrailStatus`
-
-- [ ] **Step 3: scrivi il comando**
-
-Firma: `sardegnasentieri:align-trail-status {--dry-run}`. Tre regole, nell'ordine: un sentiero con
-una percorribilità diversa da `walkability-status-0` riceve l'accatastamento
-`validation-status-6`; un sentiero su `validation-status-pre-registration` riceve
-`validation-status-6` e la percorribilità `walkability-status-3`; gli altri non si toccano. La
-percorribilità si scrive con `WalkabilityService::set(..., TrailStatusEventSource::Migration)`,
-mai attaccando il termine a mano, perché è il service che registra l'evento di storia. A fine
-esecuzione il comando stampa i conteggi e avverte che serve un reindex, come fa
-`MoveWalkabilityFromValidationCommand`.
-
-- [ ] **Step 4: lancia i test e verifica che passino**
-
-`docker exec -it php-forestas vendor/bin/pest --filter=AlignTrailStatus`
+Era `sardegnasentieri:align-trail-status`. Scritto, testato e poi rimosso su decisione del dev: i
+sentieri già importati li sistema l'import, che rilegge il tid da Drupal, e su dev e UAT il
+`--reset` rifà comunque il database da zero. Vedi [notes.md](notes.md).
 
 ---
 
