@@ -473,8 +473,13 @@ return [
 
         Nelle risposte di queste API i due stati viaggiano come **identificativo**, per esempio
         `validation-status-6`: l'identificativo termina con il valore-indicatore della delibera,
-        quindi il numero si legge direttamente dalla sua ultima parte. Le descrizioni qui sotto
-        sono la forma breve di quelle del documento, che resta il testo di riferimento.
+        quindi il numero si legge direttamente dalla sua ultima parte.
+
+        Le descrizioni qui sotto sono quelle che l'Agenzia Forestas ha fissato il 30 novembre 2026
+        rileggendo il documento: dove si discostano dal testo della delibera — i valori 2, 3 e 4
+        dell'accatastamento, e i valori 0, 1 e 2 della percorribilita', dove lo **0 e' «non
+        percorribile»** e il **non verificato e' l'1** — vale questa lettura, che e' quella del
+        Catasto.
 
         ### Stato di accatastamento — paragrafo 5.1.1
 
@@ -482,8 +487,8 @@ return [
         |---|---|---|
         | `0` | `validation-status-0` | Non ancora catalogato: non e' ancora recensito come cammino o sentiero |
         | `1` | `validation-status-1` | In fase di accreditamento, primo accatastamento: ha ottenuto un riconoscimento, ma la trasmissione degli allegati non e' completa |
-        | `2` | `validation-status-2` | In validazione o in revisione: l'iter e' avviato con la documentazione minima, oppure uno stato precedente ha subito un *downgrade* |
-        | `3` | `validation-status-3` | Incompleta percorribilita': solo tratti del percorso soddisfano i requisiti minimi di qualita' |
+        | `2` | `validation-status-2` | In fase di controllo, prima validazione o revisione: l'iter e' avviato con la documentazione minima, oppure uno stato precedente ha subito un *downgrade* |
+        | `3` | `validation-status-3` | Accreditamento parziale: le verifiche documentali sono state fatte solo in parte |
         | `4` | `validation-status-4` | Iter di accatastamento completato: tutti i requisiti di pre-accatastamento sono soddisfatti e il cammino e' inserito nel catasto regionale |
         | `5` | `validation-status-5` | Tracciato validato tappa per tappa, con un roadbook ben definito anche nei punti tappa |
         | `6` | `validation-status-6` | Tracciato completo e gestito: gestione consolidata, soggetto gestore e piano manutenzioni operativo, percorribile in tutte le tappe |
@@ -492,15 +497,16 @@ return [
 
         | Valore | Identificativo | Descrizione |
         |---|---|---|
-        | `0` | `walkability-status-0` | Sconosciuta o non verificata: il percorso non e' stato rilevato sul campo, ma ha una traccia storica nota |
-        | `1` | `walkability-status-1` | Non percorribile: traccia nota, ma indisponibilita' temporanea o tracciato non percorribile |
-        | `2` | `walkability-status-2` | In revisione: sono in corso le prime verifiche di percorribilita', o sono subentrate modifiche progettuali |
+        | `0` | `walkability-status-0` | Non percorribile: traccia nota, ma indisponibilita' temporanea o tracciato non percorribile |
+        | `1` | `walkability-status-1` | Non verificato: la percorribilita' e' sconosciuta o non attestabile, il percorso non e' stato rilevato sul campo |
+        | `2` | `walkability-status-2` | Verifiche necessarie o in corso: sono in corso le prime verifiche di percorribilita', o sono subentrate modifiche progettuali |
         | `3` | `walkability-status-3` | Parzialmente percorribile o in manutenzione: nessuno o solo alcuni tratti soddisfano i requisiti minimi, o sono in corso verifiche per problemi di manutenzione o eventi straordinari |
         | `4` | `walkability-status-4` | Tracciato percorribile: ha superato la fase di accatastamento ed e' percorribile, con la segnaletica in opera |
         | `5` | `walkability-status-5` | Tracciato controllato, con un roadbook ben definito anche nei punti tappa: i dati sono conformi allo standard e verificati di recente dal soggetto gestore |
 
-        I valori che un sentiero non ha ancora ricevuto restano vuoti: lo stato di accatastamento
-        e' sempre valorizzato, la percorribilita' solo dove e' stata dichiarata.
+        Un sentiero importato dal portale riceve sempre tutt'e due gli stati; un sentiero creato
+        altrove puo' non avere ancora la percorribilita', e in quel caso il valore e' vuoto — che
+        non e' lo stesso dello `0`, che dichiara il sentiero non percorribile.
 
         ## I soggetti del sentiero
 

@@ -117,33 +117,34 @@ class SardegnaSentieriImportService
     ];
 
     /**
-     * Stato di validazione: tid del termine Drupal => identifier del termine della famiglia
-     * `validation-status` (oc:8932). È il contratto con la sorgente, lo stesso che prima stava in
+     * Stato di accatastamento: tid del termine Drupal => identifier del termine della famiglia
+     * `validation-status` (oc:8932). E' il contratto con la sorgente, lo stesso che prima stava in
      * `StatoValidazione::fromApiId()`: i termini li dichiara `ConfigureTaxonomyTermsCommand`.
+     *
+     * La corrispondenza e' quella corretta da Forestas il 30 novembre 2026 (oc:9077), con il
+     * criterio dichiarato nella stessa risposta: non attribuire d'ufficio i valori piu' alti
+     * della scala nuova, che una revisione editoriale successiva potra' alzare caso per caso.
+     * Solo «Certificato» arriva al 6.
      */
     public const VALIDATION_STATUS_TERMS = [
         '4871' => 'validation-status-0',
+        '4870' => 'validation-status-0',
         '4869' => 'validation-status-2',
-        // I quattro tid qui sotto descrivono sentieri **gia' a catasto**, quindi valore 6
-        // «Tracciato completo e gestito» (oc:9074): tre di essi dicono in piu' qualcosa sullo
-        // stato del terreno, e portano anche la percorribilita' — vedi
-        // `WALKABILITY_STATUS_TERMS`.
-        '4868' => 'validation-status-6',
-        '4188' => 'validation-status-6',
+        '4868' => 'validation-status-2',
+        '4187' => 'validation-status-3',
+        '4188' => 'validation-status-4',
         '4189' => 'validation-status-6',
-        '4870' => 'validation-status-6',
-        '4187' => 'validation-status-6',
     ];
 
     /**
-     * I tre tid che in Drupal parlano del **terreno** e non solo della pratica catastale
-     * (oc:8989, rivisto in oc:9074): oltre all'accatastamento portano un valore nella famiglia
-     * della percorribilita', sulla scala del §5.1.2 dell'Allegato I.
+     * Livello di percorribilita': tid del termine Drupal => identifier della famiglia
+     * `walkability-status`, sulla scala del §5.1.2 dell'Allegato I come l'ha letta Forestas
+     * (oc:9077).
      *
-     * Non sono un'alternativa a `VALIDATION_STATUS_TERMS`: un sentiero con uno di questi tid
-     * riceve **entrambe** le classificazioni. Prima di oc:9074 il loro accatastamento veniva
-     * forzato a «Non verificato», perche' si leggeva quel tid come un dato che non diceva nulla
-     * sulla pratica; sono invece sentieri gia' a catasto.
+     * Non e' un'alternativa a `VALIDATION_STATUS_TERMS`: ogni tid riceve **entrambe** le
+     * classificazioni, perche' ciascuno degli stati del portale dice qualcosa sia sulla pratica
+     * catastale sia sul terreno. Dopo l'import nessun sentiero importato resta senza
+     * percorribilita'.
      *
      * Le chiavi sono i tid di Drupal: scritte come stringhe per leggerle come arrivano dalla
      * sorgente, PHP le converte comunque in interi.
@@ -151,9 +152,13 @@ class SardegnaSentieriImportService
      * @var array<int, string>
      */
     public const WALKABILITY_STATUS_TERMS = [
-        '4870' => 'walkability-status-1',
-        '4868' => 'walkability-status-3',
+        '4871' => 'walkability-status-1',
+        '4870' => 'walkability-status-0',
+        '4869' => 'walkability-status-2',
+        '4868' => 'walkability-status-2',
         '4187' => 'walkability-status-4',
+        '4188' => 'walkability-status-4',
+        '4189' => 'walkability-status-5',
     ];
 
     /** Prefisso dell'`identifier` dei termini che vengono da `categorie_fruibilita_sentieri` (oc:8910). */

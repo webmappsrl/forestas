@@ -85,16 +85,17 @@ it('porta un sentiero non percorribile nella nuova famiglia', function () {
 
     $this->artisan('sardegnasentieri:move-walkability')->assertSuccessful();
 
-    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-1')
+    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-0')
         ->and(validationOf($track->fresh()))->toBe('validation-status-0');
 });
 
-it('dà percorribilità sconosciuta agli altri, senza toccarne la validazione', function () {
+it('dà percorribilità non verificata agli altri, senza toccarne la validazione', function () {
+    // «Non verificato» è il valore 1 dopo l'inversione dei due estremi (oc:9077).
     $track = moveWalkabilityTrack('validation-status-5');
 
     $this->artisan('sardegnasentieri:move-walkability')->assertSuccessful();
 
-    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-0')
+    expect(walkabilityOf($track->fresh()))->toBe('walkability-status-1')
         ->and(validationOf($track->fresh()))->toBe('validation-status-5');
 });
 
