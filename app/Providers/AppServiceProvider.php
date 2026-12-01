@@ -107,6 +107,16 @@ class AppServiceProvider extends ServiceProvider
         // famiglia a parte rispetto alle anomalie — quelle riguardano il codice
         // e si correggono alla fonte, queste si risolvono qui inserendo il dato
         // che manca.
+        // Le due classificazioni del sentiero che la lettura della domanda restituisce al SUS in
+        // `approved_data` (oc:9084). Stanno qui perche' dipendono dal Catasto e non dal package:
+        // `validation-status` e' una famiglia dichiarata da forestas, e la percorribilita' la
+        // installa il package ma il suo identifier resta configurabile. Le chiavi sono quelle
+        // della risposta.
+        config(['wm-package.features.trail_registry.api.track_taxonomies' => [
+            'validation_status' => EcTrack::VALIDATION_STATUS_TAXONOMY,
+            'walkability_status' => (string) config('wm-package.features.trail_registry.walkability_taxonomy', 'walkability-status'),
+        ]]);
+
         config(['wm-package.features.trail_registry.inconsistency_types' => array_merge(
             (array) config('wm-package.features.trail_registry.inconsistency_types', []),
             [
