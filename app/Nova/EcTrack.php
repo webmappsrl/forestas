@@ -135,37 +135,6 @@ class EcTrack extends WmNovaEcTrack
     }
 
     /**
-     * Le tassonomie storiche, senza le righe che attività non sono (oc:8910).
-     *
-     * `trail`, `itinerary` e `walk` dicono che tipo di percorso è, non
-     * cosa ci si fa: la stessa informazione sta nella tassonomia «Tipo percorso», e Alessio in
-     * call il 3/11 ha confermato che sono due cose ortogonali.
-     *
-     * Si nascondono e non si cancellano: i layer «Sentieri», «Itinerari» e «Cammini di Sardegna»
-     * associano le tracce proprio con quelle attività (`Layer`, fallback su
-     * `whereHas('taxonomyActivities')`), e toglierle dal database li spegnerebbe. La
-     * cancellazione vera richiede prima di spostare quei layer su un altro criterio.
-     *
-     * @return array<int, array<string, mixed>>
-     */
-    protected function legacyTaxonomies(): array
-    {
-        return array_map(function (array $taxonomy) {
-            if (($taxonomy['key'] ?? null) !== 'activities') {
-                return $taxonomy;
-            }
-
-            $taxonomy['hidden'] = [
-                SardegnaSentieriImportService::TYPE_ACTIVITIES['sentiero'],
-                SardegnaSentieriImportService::TYPE_ACTIVITIES['itinerario'],
-                SardegnaSentieriImportService::CAMMINO_ACTIVITY_IDENTIFIER,
-            ];
-
-            return $taxonomy;
-        }, parent::legacyTaxonomies());
-    }
-
-    /**
      * Lo stato di validazione apre il tab «Validazione» delle classificazioni (oc:8932,
      * oc:8989).
      *

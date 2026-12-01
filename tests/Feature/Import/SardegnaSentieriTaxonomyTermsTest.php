@@ -58,7 +58,7 @@ beforeEach(function () {
  * @param  list<int>  $tids
  * @param  array<int, int>  $parents  tid => tid del padre (0 per una radice); i tid non indicati hanno la radice vera
  */
-function importWithUsability(array $tids, array $parents = [], int $nid = 75, ?SardegnaSentieriImportService $service = null, string $bundle = 'sentiero', array $tipologiaItinerari = []): EcTrack
+function importWithUsability(array $tids, array $parents = [], int $nid = 75, ?SardegnaSentieriImportService $service = null, string $bundle = 'sentiero', array $tipologiaItinerari = [], array $tipologiaSentieri = []): EcTrack
 {
     // La gerarchia vera della tassonomia.
     $hierarchy = [
@@ -88,6 +88,7 @@ function importWithUsability(array $tids, array $parents = [], int $nid = 75, ?S
             'updated_at' => '2026-10-01T10:00:00',
             'taxonomies' => [
                 'tipologia_itinerari' => array_map('strval', $tipologiaItinerari),
+                'tipologia_sentieri' => array_map('strval', array_keys($tipologiaSentieri)),
                 'categorie_fruibilita_sentieri' => array_map('strval', $tids),
                 'fruibilita_padri' => $resolvedParents,
             ],
@@ -96,7 +97,10 @@ function importWithUsability(array $tids, array $parents = [], int $nid = 75, ?S
 
     $client = Mockery::mock(SardegnaSentieriClient::class.', '.SardegnaSentieriSource::class);
     $client->shouldReceive('getTrackDetail')->andReturn($feature);
-    $client->shouldReceive('getTaxonomy', 'getTaxonomyWarnings')->andReturn([]);
+    $client->shouldReceive('getTaxonomyWarnings')->andReturn([]);
+    $client->shouldReceive('getTaxonomy')->andReturnUsing(fn (string $vocabulary) => $vocabulary === 'tipologia_sentieri'
+        ? array_map(fn (string $identifier) => ['geohub_identifier' => $identifier, 'name' => $identifier], $tipologiaSentieri)
+        : []);
 
     $media = Mockery::mock(SardegnaSentieriMediaSyncService::class);
     $media->shouldIgnoreMissing();
@@ -164,13 +168,17 @@ it('accoglie più categorie di disabilità con lo stesso grado senza segnalare n
 });
 
 it('ignora una relazione verso una radice: nessun grado e nessuna attività in più', function () {
-    // Le attività vengono da field_tipologia_sentiero e dal tipo del nodo: la radice non le tocca.
-    $withoutRows = importWithUsability([], nid: 75)->fresh()->taxonomyActivities->pluck('identifier')->sort()->values()->all();
+    // Le attività vengono da field_tipologia_sentiero (qui `hiking`): la radice non le tocca.
+    // L'import collega le attività che esistono già. Le attività le crea solo l'import, dal
+    // vocabolario Drupal `tipologia_sentieri`: il comando dei termini non ne crea
+    // (`alignActivityNames()` salta la riga se manca), quindi qui `hiking` si prepara a mano.
+    TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create(['identifier' => 'hiking', 'name' => 'Escursionismo']));
+    $withoutRows = importWithUsability([], nid: 75, tipologiaSentieri: [111 => 'hiking'])->fresh()->taxonomyActivities->pluck('identifier')->sort()->values()->all();
 
     // Le radici di tutti i modi di fruizione, sentiero didattico e mobilità dolce compresi.
-    $track = importWithUsability([4064, 4061, 4065, 4062, 4060, 4059], nid: 75);
+    $track = importWithUsability([4064, 4061, 4065, 4062, 4060, 4059], nid: 75, tipologiaSentieri: [111 => 'hiking']);
 
-    expect($withoutRows)->toBe(['trail'])
+    expect($withoutRows)->toBe(['hiking'])
         ->and(identifiersOf($track, 'mtb-difficulty'))->toBeEmpty()->and($track->fresh()->taxonomyTerms)->toHaveCount(1)
         ->and($track->fresh()->properties['forestas'] ?? [])->not->toHaveKey(SardegnaSentieriImportService::CLASSIFICATION_ANOMALIES_KEY)
         ->and($track->fresh()->taxonomyActivities->pluck('identifier')->sort()->values()->all())->toBe($withoutRows)

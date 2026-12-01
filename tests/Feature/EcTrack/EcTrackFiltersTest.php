@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Laravel\Nova\Http\Requests\NovaRequest;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\Models\Layer;
@@ -445,7 +446,7 @@ it('lo stesso menu filtra le tracce di un ente nella sua detail view', function 
 
 it('il filtro Attività elenca le attività con l identifier come valore', function () {
     attivita('mtb', 'Mountain Bike');
-    attivita('hiking', 'Alte vie');
+    attivita('hiking', 'Escursionismo');
     app()->setLocale('it');
 
     $filtro = definizioneFiltro($this, EcTrackActivityFilter::class);
@@ -453,8 +454,27 @@ it('il filtro Attività elenca le attività con l identifier come valore', funct
     expect($filtro['currentValue'])->toBe([])
         ->and($filtro['options'])->toBe([
             ['label' => 'Mountain Bike', 'value' => 'mtb'],
-            ['label' => 'Alte vie', 'value' => 'hiking'],
+            ['label' => 'Escursionismo', 'value' => 'hiking'],
         ]);
+});
+
+it('non propone le attività del tipo di percorso fra le opzioni del filtro (oc:9086)', function () {
+    // le tre righe esistono prima, come nei database già importati; il comando le toglie
+    attivita('trail', 'Sentiero');
+    attivita('itinerary', 'Itinerario');
+    attivita('walk', 'Cammino');
+    attivita('mtb', 'Mountain Bike');
+    expect(collect((new EcTrackActivityFilter)->options(NovaRequest::create('/')))->pluck('value')->all())
+        ->toContain('trail', 'itinerary', 'walk');
+
+    configuraTermini();
+
+    $values = collect((new EcTrackActivityFilter)->options(NovaRequest::create('/')))
+        ->pluck('value')->all();
+    expect($values)->not->toContain('trail')
+        ->and($values)->not->toContain('itinerary')
+        ->and($values)->not->toContain('walk')
+        ->and($values)->toContain('mtb');
 });
 
 it('più attività scelte valgono in OR e si combinano in AND con il tipo percorso', function () {

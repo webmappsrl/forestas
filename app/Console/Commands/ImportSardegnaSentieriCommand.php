@@ -188,11 +188,11 @@ class ImportSardegnaSentieriCommand extends Command
         }
 
         // La tassonomia delle classificazioni non viene da Drupal: la crea
-        // il comando dei termini. Con `--reset` si riparte da zero (le relazioni
-        // sono gia' state svuotate da resetData); nell'import orario, che
-        // non ricarica tutti i sentieri, azzerare i termini romperebbe le
-        // relazioni di quelli non reimportati: li' ci si limita ad allinearlo
-        // (oc:8910).
+        // il comando dei termini, che gira a ogni import (come `configure-layers`, qui sotto).
+        // La distinzione fra `--reset` e import orario riguarda solo cosa resta delle relazioni:
+        // con `--reset` si riparte da zero (sono gia' state svuotate da resetData); nell'import
+        // orario, che non ricarica tutti i sentieri, azzerare i termini romperebbe le relazioni
+        // di quelli non reimportati: li' ci si limita ad allinearlo (oc:8910).
         // Mai `--fresh`, nemmeno con `--reset`: svuota `taxonomy_terms`, e il pivot
         // `taxonomy_termables` cade in cascata portando via anche le relazioni dei layer, che con
         // l'import non c'entrano. I termini rinascerebbero con id nuovi e ogni notte i layer
@@ -202,15 +202,17 @@ class ImportSardegnaSentieriCommand extends Command
         // deve invece portare via, le cancella `resetData()` per morph type (oc:8910).
         $this->call('sardegnasentieri:configure-taxonomy-terms');
 
-        // Dopo il reset i layer vanno riconfigurati: con `RESTART IDENTITY` i contenuti rinascono
-        // e un layer nuovo di zecca non ha filtri. È idempotente, e qui gira prima del batch
-        // perché le sue relazioni non dipendono dalle tracce; il ricalcolo lo fa la catena di fine
-        // batch, quindi `--no-recalc`. Non si chiama nell'import orario: lì niente è stato
-        // azzerato, e un `sync()` a ogni ora sovrascriverebbe ogni modifica fatta in Nova
-        // (oc:8910).
-        if ($this->option('reset')) {
-            $this->call('sardegnasentieri:configure-layers', ['--no-recalc' => true]);
-        }
+        // I layer di tipologia si riallineano ai termini a ogni import, non solo dopo il reset: con
+        // `--reset` perché i contenuti rinascono con `RESTART IDENTITY` e un layer nuovo di zecca
+        // non ha filtri; nell'import orario perché le attività del tipo di percorso (`trail`,
+        // `itinerary`, `walk`) non esistono più, e un layer rimasto agganciato a loro
+        // filtrerebbe su un id inesistente e resterebbe vuoto in silenzio, senza errori né log,
+        // con l'import orario che gira senza nessuno a guardare. Prima non si chiamava qui, perché
+        // un `sync()` a ogni ora sovrascrive ogni modifica fatta in Nova (oc:8910): oc:9086 ha
+        // superato quella regola, perché su questi filtri comanda il codice, come sui nomi delle
+        // attività. È idempotente, e gira prima del batch perché le sue relazioni non dipendono
+        // dalle tracce; il ricalcolo lo fa la catena di fine batch, quindi `--no-recalc`.
+        $this->call('sardegnasentieri:configure-layers', ['--no-recalc' => true]);
 
         // Prima dei job: con `--reset` le tracce sono già state troncate e i layer nuovi nascono
         // senza job per riga; li riempie la catena di fine batch (oc:9001).

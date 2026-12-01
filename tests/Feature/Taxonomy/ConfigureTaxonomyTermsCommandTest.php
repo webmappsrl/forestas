@@ -151,14 +151,14 @@ it('rinomina ogni termine che portava la chiave di Drupal, tenendosi le relazion
         ->toBe(collect($ids)->sort()->values()->all());
 });
 
-it('dà alle attività il nome italiano, senza toccare quelle che ne hanno già uno', function () {
+it('dà alle attività il nome italiano, anche a quelle che ne hanno già uno', function () {
     $horse = TaxonomyActivity::create(['identifier' => 'horse', 'name' => ['it' => 'horse']]);
     $custom = TaxonomyActivity::create(['identifier' => 'mtb', 'name' => ['it' => 'La mia bici']]);
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($horse->fresh()->getTranslation('name', 'it', false))->toBe('Ippovia')
-        ->and($custom->fresh()->getTranslation('name', 'it', false))->toBe('La mia bici');
+    expect($horse->fresh()->getTranslation('name', 'it', false))->toBe('Equitazione')
+        ->and($custom->fresh()->getTranslation('name', 'it', false))->toBe('Mountain bike');
 });
 
 it('accende le tassonomie sulle sole EC Track, non sui POI (oc:8910)', function () {
