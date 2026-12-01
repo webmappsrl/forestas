@@ -31,7 +31,7 @@ beforeEach(function () {
 it('accende le tassonomie dello shard in tutte le sue app, senza spegnerne altre', function () {
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($this->app1->taxonomies()->count())->toBe(12);
+    expect($this->app1->taxonomies()->count())->toBe(13);
 });
 
 it('una tassonomia custom nasce spenta e non compare in un\'app che non l\'ha accesa', function () {
@@ -58,7 +58,7 @@ it('una tassonomia di sistema si accende da sé in un\'app creata dopo', functio
     $new = App::factory()->createQuietly();
     (new AppObserver)->created($new);
 
-    expect($new->taxonomies()->where('identifier', '!=', 'walkability-status')->pluck('identifier')->all())->toBe(['dal-package']);
+    expect($new->taxonomies()->whereNotIn('identifier', ['walkability-status', 'primary-activity'])->pluck('identifier')->all())->toBe(['dal-package']);
 });
 
 it('la scheda del sentiero mostra solo le tassonomie accese nella sua app', function () {

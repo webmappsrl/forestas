@@ -42,11 +42,14 @@ class MoveValidationStatusToTermsCommand extends Command
      * @var array<string, string>
      */
     private const LEGACY_VALUES = [
-        'non_verificato' => 'validation-status-unverified',
-        'in_revisione_validazione' => 'validation-status-under-review',
-        'in_pre_accatastamento' => 'validation-status-pre-registration',
-        'validato' => 'validation-status-validated',
-        'certificato' => 'validation-status-certified',
+        // Gli identifier di arrivo sono quelli della delibera (oc:9074): il comando e' gia'
+        // passato ovunque, ma se ripartisse su un database vecchio deve trovare i termini che
+        // esistono adesso, non quelli di allora.
+        'non_verificato' => 'validation-status-0',
+        'in_revisione_validazione' => 'validation-status-2',
+        'in_pre_accatastamento' => 'validation-status-6',
+        'validato' => 'validation-status-6',
+        'certificato' => 'validation-status-6',
     ];
 
     /**
@@ -60,8 +63,10 @@ class MoveValidationStatusToTermsCommand extends Command
      * @var array<string, string>
      */
     private const TERRAIN_VALUES = [
-        'percorribile' => 'walkability-status-walkable',
-        'non_percorribile' => 'walkability-status-not-walkable',
+        'percorribile' => 'walkability-status-4',
+        // Lo 0, non l'1: i due estremi della scala sono invertiti rispetto al testo della
+        // delibera dalla correzione di Forestas (oc:9077).
+        'non_percorribile' => 'walkability-status-0',
     ];
 
     public function handle(): int
@@ -93,7 +98,7 @@ class MoveValidationStatusToTermsCommand extends Command
         foreach ($rows as $row) {
             $walkability = self::TERRAIN_VALUES[$row->stato_validazione] ?? null;
             $identifier = $walkability !== null
-                ? 'validation-status-unverified'
+                ? 'validation-status-0'
                 : (self::LEGACY_VALUES[$row->stato_validazione] ?? null);
             if ($identifier === null) {
                 $unknown[$row->stato_validazione] = ($unknown[$row->stato_validazione] ?? 0) + 1;

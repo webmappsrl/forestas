@@ -25,6 +25,15 @@ ticket del package, è il primo passo per farne uno standard. (oc:8492)
   succede, perché il database parte vuoto; sui database che hanno già la tabella la colonna va
   aggiunta a mano con un `ALTER`, come per `rejection_reason`. Il dettaglio è nel package,
   sezione «Migration» di `wm-package/docs/resources/TrailRegistry.md`. (oc:8567)
+- **Con una colonna rinominata o un `CHECK` allargato il prezzo è più alto, e due posti in più
+  vanno allineati a mano.** Una colonna che manca lascia a `null` un campo; una colonna rinominata
+  fa fallire **ogni scrittura** che la nomina, quindi rompe anche ciò che prima funzionava. E non
+  basta modificare lo stub nel package: va riallineata la **copia pubblicata** in
+  `database/migrations/`, perché è da quella che `RefreshDatabase` rimigra — senza, i test
+  ricreano lo schema vecchio e falliscono — e va eseguito l'`ALTER` anche su **`forestas_testing`**,
+  che la tabella ce l'ha come gli altri database. I `CHECK` poi sfuggono al gate del tutto: estrae
+  le colonne dichiarate con `Schema::create`/`Schema::table` e non legge i `DB::statement` che
+  aggiungono i vincoli. (oc:9062)
 
 ## Cosa ha richiesto accenderlo
 

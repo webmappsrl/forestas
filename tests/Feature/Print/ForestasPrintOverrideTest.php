@@ -378,12 +378,16 @@ describe('scheda del sentiero', function () {
 
         expect(printOverrideRender($track))->toContain($scale)->toContain('\ForestasValore{'.$value.'}');
     })->with([
-        'senza stato' => [null, '\ForestasScala{ink-3}{0}{5}', '0 su 5 · Non verificato'],
-        'non verificato' => ['validation-status-unverified', '\ForestasScala{ink-3}{0}{5}', '0 su 5 · Non verificato'],
-        'in revisione' => ['validation-status-under-review', '\ForestasScala{st-2}{2}{5}', '2 su 5 · In revisione-validazione'],
-        'pre-accatastamento' => ['validation-status-pre-registration', '\ForestasScala{st-3}{3}{5}', '3 su 5 · In pre-accatastamento o manutenzione'],
-        'validato' => ['validation-status-validated', '\ForestasScala{st-4}{4}{5}', '4 su 5 · Validato'],
-        'certificato' => ['validation-status-certified', '\ForestasScala{st-4}{5}{5}', '5 su 5 · Certificato'],
+        'senza stato' => [null, '\ForestasScala{ink-3}{0}{6}', '0 su 6 · Non ancora catalogato'],
+        'non ancora catalogato' => ['validation-status-0', '\ForestasScala{ink-3}{0}{6}', '0 su 6 · Non ancora catalogato'],
+        'accreditamento' => ['validation-status-1', '\ForestasScala{st-1}{1}{6}', '1 su 6 · In fase di accreditamento — primo accatastamento'],
+        'in validazione' => ['validation-status-2', '\ForestasScala{st-3}{2}{6}', '2 su 6 · In fase di controllo, prima validazione o revisione'],
+        'accreditamento parziale' => ['validation-status-3', '\ForestasScala{st-3}{3}{6}', '3 su 6 · Accreditamento parziale (verifiche documentali parziali)'],
+        'iter completato' => ['validation-status-4', '\ForestasScala{st-4}{4}{6}', '4 su 6 · Iter di accatastamento completato (inserito nel catasto regionale)'],
+        'validato tappa per tappa' => ['validation-status-5', '\ForestasScala{st-4}{5}{6}', '5 su 6 · Tracciato validato tappa per tappa'],
+        'completo e gestito' => ['validation-status-6', '\ForestasScala{st-4}{6}{6}', '6 su 6 · Tracciato completo e gestito'],
+        // Un identifier rimasto da prima dell'allineamento: livello di assenza, nessun errore.
+        'identifier fuori scala' => ['validation-status-pre-registration', '\ForestasScala{ink-3}{0}{6}', '0 su 6 · Nome del termine'],
     ]);
 
     it('usa nell\'occhiello della testata il nome della scheda coerente con il tipo', function (?string $routeType, string $label) {
@@ -425,9 +429,9 @@ describe('scheda del sentiero', function () {
 
     it('mette lo stato di validazione nel badge della testata, con numero ed etichetta', function () {
         $track = printOverrideTrack();
-        printOverrideTerm($track, 'validation-status', 'validation-status-pre-registration', 'x');
+        printOverrideTerm($track, 'validation-status', 'validation-status-3', 'x');
 
-        expect(printOverrideRender($track))->toContain('\ForestasBadgeStato{st-3}{3 · In pre-accatastamento o manutenzione}');
+        expect(printOverrideRender($track))->toContain('\ForestasBadgeStato{st-3}{3 · Accreditamento parziale (verifiche documentali parziali)}');
     });
 
     it('mostra la scala della percorribilità come il sito', function (?string $suffix, string $scale, string $value) {
@@ -438,22 +442,36 @@ describe('scheda del sentiero', function () {
 
         expect(printOverrideRender($track))->toContain($scale)->toContain('\ForestasValore{'.$value.'}');
     })->with([
-        // Senza stato, come sul sito: solo «Dato non ancora disponibile», senza «0 su 4».
-        'senza stato' => [null, '\ForestasScala{ink-3}{0}{4}', 'Dato non ancora disponibile'],
-        'sconosciuta' => ['unknown', '\ForestasScala{ink-3}{0}{4}', '0 su 4 · Stato unknown'],
-        'non percorribile' => ['not-walkable', '\ForestasScala{st-1}{2}{4}', '2 su 4 · Stato not-walkable'],
-        'parzialmente' => ['partially-walkable', '\ForestasScala{st-3}{3}{4}', '3 su 4 · Stato partially-walkable'],
-        'percorribile' => ['walkable', '\ForestasScala{st-4}{4}{4}', '4 su 4 · Stato walkable'],
+        // Senza stato, come sul sito: solo «Dato non ancora disponibile», senza «0 su 5».
+        'senza stato' => [null, '\ForestasScala{ink-3}{0}{5}', 'Dato non ancora disponibile'],
+        // Lo 0 e' «Non percorribile», un giudizio dichiarato: rosso come l'1 dell'accatastamento,
+        // non il grigio del dato che manca (oc:9077).
+        'non percorribile' => ['0', '\ForestasScala{st-1}{0}{5}', '0 su 5 · Stato 0'],
+        'non verificato' => ['1', '\ForestasScala{st-1}{1}{5}', '1 su 5 · Stato 1'],
+        'verifiche in corso' => ['2', '\ForestasScala{st-3}{2}{5}', '2 su 5 · Stato 2'],
+        'parzialmente' => ['3', '\ForestasScala{st-3}{3}{5}', '3 su 5 · Stato 3'],
+        'percorribile' => ['4', '\ForestasScala{st-4}{4}{5}', '4 su 5 · Stato 4'],
+        'controllato' => ['5', '\ForestasScala{st-4}{5}{5}', '5 su 5 · Stato 5'],
     ]);
 
     it('scrive nella fascia della percorribilità lo stato o «Dato non ancora disponibile»', function () {
         $without = printOverrideRender(printOverrideTrack());
         $track = printOverrideTrack();
-        printOverrideTerm($track, 'walkability-status', 'walkability-status-walkable', 'Percorribile');
+        printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Percorribile');
         $with = printOverrideRender($track);
 
         expect($without)->toMatch('/\\\\ForestasFasciaPercorribilita\{ink-3\}\{[^\n]*Dato non ancora disponibile/')
             ->and($with)->toMatch('/\\\\ForestasFasciaPercorribilita\{st-4\}\{[^\n]*Percorribile/');
+    });
+
+    it('nella fascia della percorribilità «Non percorribile» è uno stato, non un dato mancante', function () {
+        // Il valore 0 della scala e' un giudizio dichiarato (oc:9077): la fascia porta il nome
+        // del termine, non «Dato non ancora disponibile».
+        $track = printOverrideTrack();
+        printOverrideTerm($track, 'walkability-status', 'walkability-status-0', 'Non percorribile');
+
+        expect(printOverrideRender($track))
+            ->toMatch('/\\\\ForestasFasciaPercorribilita\{st-1\}\{[^\n]*Non percorribile/');
     });
 
     it('mostra la scala dell\'accessibilità e le tre tipologie di disabilità come il sito', function () {
@@ -504,7 +522,7 @@ describe('scheda del sentiero', function () {
             ['from' => ['it' => 'Oliena'], 'roundtrip' => false, 'distance' => 6.6],
         );
         printOverrideTerm($track, 'hiking-difficulty', 'hiking-difficulty-e', 'E');
-        printOverrideTerm($track, 'validation-status', 'validation-status-validated', 'Validato');
+        printOverrideTerm($track, 'validation-status', 'validation-status-5', 'Validato');
         $tex = printOverrideBody(printOverrideRender($track));
 
         expect($tex)->toContain('\ForestasDato{Partenza}{Oliena}')
@@ -608,7 +626,7 @@ describe('scheda del sentiero', function () {
             'not_accessible_updated_at' => '2026-11-17T10:50:02+00:00',
         ]);
         $neutral = printOverrideRender($on);
-        printOverrideTerm($on, 'walkability-status', 'walkability-status-not-walkable', 'Non percorribile');
+        printOverrideTerm($on, 'walkability-status', 'walkability-status-1', 'Non percorribile');
 
         expect($off)->not->toContain('Testo nascosto')
             ->and($neutral)->toContain('Sentiero chiuso per frana')
@@ -631,7 +649,7 @@ describe('scheda del sentiero', function () {
                 'taxonomy_where' => ['R1' => ['it' => 'Comune '.$evil, '_admin_level' => 8]],
             ],
         );
-        printOverrideTerm($track, 'walkability-status', 'walkability-status-walkable', 'Stato '.$evil);
+        printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Stato '.$evil);
 
         $tex = printOverrideRender($track);
 
@@ -752,8 +770,8 @@ it('compila la scheda della traccia e del POI con il preambolo vero', function (
         'config_detail' => [['box_type' => 'info', 'items' => [['title' => ['it' => 'Tappa 1'], 'content' => ['it' => '<p>Si sale.</p>']]]]],
         'forestas' => ['url' => 'https://www.example.test/sentieri/monte-corrasi'],
     ]);
-    printOverrideTerm($track, 'walkability-status', 'walkability-status-walkable', 'Percorribile');
-    printOverrideTerm($track, 'validation-status', 'validation-status-pre-registration', 'In pre-accatastamento');
+    printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Percorribile');
+    printOverrideTerm($track, 'validation-status', 'validation-status-3', 'Accreditamento parziale');
     printOverrideTerm($track, 'inclusivity-difficulty', 'inclusivity-difficulty-ae', 'AE');
     printOverrideTerm($track, 'inclusivity-disabilities', 'inclusivity-disabilities-physical', 'Motoria');
     printOverrideTerm($track, 'hiking-difficulty', 'hiking-difficulty-e', 'E');
@@ -787,8 +805,8 @@ it('compila un foglio di due facciate: i dati in pagina 1, anche quando sono tan
             'R7' => ['it' => 'Gairo', '_admin_level' => 8], 'R8' => ['it' => 'Cardedu', '_admin_level' => 8],
         ],
     ]);
-    printOverrideTerm($track, 'validation-status', 'validation-status-validated', 'Validato');
-    printOverrideTerm($track, 'walkability-status', 'walkability-status-walkable', 'Percorribile');
+    printOverrideTerm($track, 'validation-status', 'validation-status-5', 'Validato');
+    printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Percorribile');
     printOverrideTerm($track, 'inclusivity-difficulty', 'inclusivity-difficulty-ae', 'AE');
     printOverrideTerm($track, 'inclusivity-disabilities', 'inclusivity-disabilities-physical', 'Motoria');
     printOverrideTerm($track, 'hiking-difficulty', 'hiking-difficulty-e', 'E');

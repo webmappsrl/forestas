@@ -142,23 +142,52 @@ fallirebbe al deploy. Nel dettaglio pubblico della traccia escono dentro `proper
 ## Lo stato di validazione è la famiglia `validation-status`
 
 Era la colonna `ec_tracks.stato_validazione` con l'enum `StatoValidazione`; con oc:8932 è una
-famiglia a scelta singola del modello unico, con sette termini (`validation-status-unverified`,
-`-not-walkable`, `-under-review`, `-pre-registration`, `-walkable`, `-validated`, `-certified`) e i
-nomi italiani di prima. Enum e colonna non esistono più.
+famiglia a scelta singola del modello unico. Enum e colonna non esistono più.
+
+Da oc:9074 i suoi termini sono i **sette stati del §5.1.1 dell'Allegato I alla Delib.G.R. n. 40/40
+del 29.7.2026** (Linee guida regionali per la R.E.S.), e l'identifier è il nome della famiglia più
+il valore-indicatore: `validation-status-0` «Non ancora catalogato», `-1` «In fase di
+accreditamento», `-2` «In fase di controllo, prima validazione o revisione», `-3` «Accreditamento
+parziale (verifiche documentali parziali)», `-4` «Iter di accatastamento completato (inserito nel
+catasto regionale)», `-5` «Tracciato validato tappa per tappa», `-6` «Tracciato completo e
+gestito». Il `sort_order` del termine *è* quel numero, e
+`tests/Feature/Taxonomy/StatusScalesTest.php` verifica che i due non divergano. Gli identifier
+parlanti di prima (`-unverified`, `-under-review`, `-validated`, `-certified`) sono rinominati da
+`RENAMED`; `-pre-registration` è invece ritirato, perché il 3 vuol dire un'altra cosa.
+
+**Le etichette dei valori 2, 3 e 4 non sono quelle della delibera** ma quelle che l'Agenzia
+Forestas ha fissato il 30 novembre 2026 rileggendo il documento (oc:9077): sul 3 la parola
+percorribilità sparisce dall'accatastamento, che parla solo di documentazione. Dove le due fonti
+divergono vale Forestas.
+
+## La percorribilità è la famiglia `walkability-status`
+
+Sei termini, `walkability-status-0`…`-5`, dichiarati da forestas e non dal package (oc:9074). **I
+due estremi sono invertiti rispetto al testo della delibera**, per la stessa risposta del 30
+novembre 2026: lo `0` è «Non percorribile» e l'`1` è «Non verificato (percorribilità sconosciuta o
+non attestabile)»; seguono `-2` «Verifiche necessarie o in corso», `-3` «Parzialmente percorribile
+/ in manutenzione», `-4` «Tracciato percorribile», `-5` «Tracciato controllato».
+
+Ne discende una trappola: **lo 0 non è l'assenza del dato**, è un giudizio negativo dichiarato.
+Chi cerca «non si sa» deve puntare all'1 — è quello che fa `WalkabilityInconsistencyService` per
+l'anomalia «percorribilità mancante» — e la scheda PDF colora lo 0 di rosso come gli altri stati,
+non di grigio.
 
 - **Come si legge**: `$track->term('validation-status')` (identifier e nome del termine), oppure
   `terms['validation-status']` nell'indice Elasticsearch del percorso; nell'indice compare solo
   se la famiglia è accesa nell'app, e lo fa `configure-taxonomy-terms`; nel dettaglio della
   traccia è in `properties.taxonomies['validation-status']` (oc:8959).
-- **Chi lo legge come percorribilità**: la pagina di ricerca del sito WordPress (oc:8952) ne ricava il filtro
-  «Percorribilità» per fasce di identifier: Percorribili = `-walkable`, `-validated`, `-certified` (livelli 4–6),
-  In revisione o parzialmente percorribili = `-under-review`, `-pre-registration` (2–3), Non percorribili =
-  `-not-walkable` (1). È la regola di Forestas finché non fornisce la percorribilità separata (scala 0–5,
-  oc:8783 e oc:8932): il valore unico di Drupal si copia tal quale anche sulla percorribilità, verde da 4 in su
-  (Google Doc «Osservazioni finali a CANVAS CLAUDE fase 2»). Rinominare un identifier o spostare un livello cambia
-  quel filtro: le fasce stanno in `forestas_search_track_facets()` del child di `wp-forestas`.
+- **Chi li legge sul sito WordPress**: il child di `wp-forestas` dichiara il proprio registro degli
+  stati in `themes/forestas-child/inc/statuses.php` e `inc/search.php`, **con gli identifier scritti
+  a mano**, e da lì costruisce le faccette «Validazione catastale» e «Percorribilità», che
+  interrogano Elasticsearch su quei valori. Rinominare un identifier qui svuota quelle faccette, e
+  lo stesso vale per i badge colorati di `style.css`. Dopo oc:9074 il registro del child è rimasto
+  sugli identifier vecchi: finché non viene allineato, i due filtri del sito non trovano nulla.
 - **Import**: i tid Drupal (4871, 4870, 4869, 4868, 4187, 4188, 4189) restano il contratto con la
-  sorgente e stanno in `SardegnaSentieriImportService::VALIDATION_STATUS_TERMS`. La famiglia non
+  sorgente e stanno in `SardegnaSentieriImportService::VALIDATION_STATUS_TERMS`, con la
+  corrispondenza che Forestas ha fissato il 30 novembre 2026 (oc:9077): ogni tid porta anche una
+  percorribilità (`WALKABILITY_STATUS_TERMS`), e sull'accatastamento solo «Certificato» (4189)
+  arriva al 6 — il criterio dichiarato è non attribuire d'ufficio i valori più alti della scala. La famiglia non
   è fra quelle sostituite sempre: se Drupal non dice nessuno stato, quello già scritto resta; un
   tid fuori mappa svuota la famiglia e finisce fra le anomalie come `missing_term`.
 - **Nova**: campo `Select` in cima alla scheda e colonna in lista (`EcTrack::validationStatusField()`,

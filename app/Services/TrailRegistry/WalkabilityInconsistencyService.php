@@ -27,13 +27,23 @@ use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
  */
 class WalkabilityInconsistencyService
 {
-    /** Gli stati della pratica che presuppongono di aver percorso il sentiero. */
+    /**
+     * Gli stati della pratica che presuppongono di aver percorso il sentiero: i due piu' alti
+     * della scala del §5.1.1 dell'Allegato I (oc:9074), «Tracciato validato tappa per tappa» e
+     * «Tracciato completo e gestito».
+     */
     private const VALIDATED_STATES = [
-        'validation-status-validated',
-        'validation-status-certified',
+        'validation-status-5',
+        'validation-status-6',
     ];
 
-    private const UNKNOWN_WALKABILITY = 'walkability-status-unknown';
+    /**
+     * «Non verificato (percorribilita' sconosciuta o non attestabile)»: e' il valore **1** della
+     * scala, non lo 0, perche' Forestas ha invertito i due estremi rispetto al testo della
+     * delibera (oc:9077). Lo 0 e' «Non percorribile», che e' un'informazione dichiarata e quindi
+     * non fa anomalia.
+     */
+    private const UNKNOWN_WALKABILITY = 'walkability-status-1';
 
     public function recalculate(): void
     {

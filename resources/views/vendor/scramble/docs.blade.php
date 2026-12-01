@@ -125,7 +125,7 @@
 
             // --- prova del caso completo -----------------------------------
             //
-            // La creazione ha 17 campi obbligatori: compilarli a mano nel Try
+            // La creazione ha quindici campi obbligatori: compilarli a mano nel Try
             // It ad ogni giro, solo per vedere se il canale risponde, non e'
             // ragionevole. Questo bottone manda un modulo gia' pieno — gli
             // stessi valori del `curl` nella descrizione dell'endpoint — con un
@@ -133,8 +133,17 @@
             //
             // I dati sono palesemente di prova e la domanda che nasce e' una
             // domanda vera: va usato solo su ambienti di prova.
-            const SAMPLE = {
+            // L'apertura chiede tre cose. Il riferimento deve essere diverso a
+            // ogni prova: con uno gia' usato la chiamata risponde 422 e
+            // restituisce l'id della domanda di prima, che e' proprio il
+            // comportamento da mostrare — ma impedirebbe di aprirne una nuova.
+            const SAMPLE_OPEN = () => ({
+                reference: 'PROVA/' + new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14),
                 name: 'Sentiero del Monte Arcosu',
+            });
+
+            // Il resto del modulo, che viaggia con le modifiche.
+            const SAMPLE = {
                 from: 'Case Marganai',
                 to: 'Punta Perda Liana',
                 distance: '12.5',
@@ -143,13 +152,11 @@
                 duration_backward: '200',
                 activities: '["hiking","mtb"]',
                 difficulty: '{"hiking":"EE"}',
+                primary_activity: 'hiking',
                 existing_signage: 'good_condition',
-                proposed_managing_municipalities: '["Domusnovas"]',
-                municipality_email: 'protocollo@comune.example.it',
-                soggetto_gestore: 'forestas',
-                soggetto_rilevatore: 'applicant',
-                soggetto_manutentore: 'forestas',
-                soggetto_custode_presente: 'false',
+                managing_subjects: '[{"name":"Comune di Domusnovas","email":"protocollo@comune.example.it","subject":"organization"}]',
+                surveying_subjects: '[{"subject":"person"}]',
+                maintaining_subjects: '[{"name":"Forestas","email":"protocollo@forestas.example.it","subject":"organization"}]',
                 last_survey_date: '2026-10-20',
                 maintenance_frequency_months: '12',
             };
@@ -174,7 +181,7 @@
 
             const run = document.createElement('button');
             run.type = 'button';
-            run.textContent = 'Prova una domanda completa';
+            run.textContent = 'Apri una domanda e compilala';
             run.style.cssText = [
                 'padding:6px 12px', 'border:1px solid #1f6feb', 'border-radius:5px',
                 'background:#1f6feb', 'color:#fff', 'cursor:pointer',
@@ -199,7 +206,7 @@
                 outcome.textContent = 'Invio in corso…';
 
                 const form = new FormData();
-                Object.entries(SAMPLE).forEach(([key, value]) => form.append(key, value));
+                Object.entries(SAMPLE_OPEN()).forEach(([key, value]) => form.append(key, value));
                 try {
                     const gpx = await (await window.fetch(SAMPLE_GPX_URL)).blob();
                     form.append('geometry', new Blob([gpx], { type: 'application/gpx+xml' }), 'tracciato-di-prova.gpx');
@@ -217,8 +224,26 @@
                     });
                     const body = await response.json();
                     if (response.ok && body.id) { idInput.value = body.id; }
+
+                    // Aperta la domanda, il modulo si consegna con una
+                    // modifica: e' il ciclo che il SUS seguira'.
+                    let fill = '';
+                    if (response.ok && body.id) {
+                        const patch = new FormData();
+                        patch.append('_method', 'PATCH');
+                        Object.entries(SAMPLE).forEach(([key, value]) => patch.append(key, value));
+                        const patched = await window.fetch(SUS_PATH + 'trail-applications/' + body.id, {
+                            method: 'POST',
+                            headers: { Accept: 'application/json' },
+                            body: patch,
+                        });
+                        fill = '\n\nModifica con il resto del modulo: ' + patched.status + ' '
+                            + JSON.stringify(await patched.json());
+                    }
+
                     outcome.textContent = response.status + ' ' + response.statusText + '\n'
                         + JSON.stringify(body, null, 2)
+                        + fill
                         + (response.ok && body.id
                             ? '\n\nL\'id ' + body.id + ' e\' gia\' nel campo qui sotto: ora carica gli allegati obbligatori e trasmetti.'
                             : '');
@@ -265,7 +290,7 @@
             const REQUIRED_ATTACHMENTS = [
                 ['report', () => pdf('Relazione descrittiva'), 'relazione-di-prova.pdf'],
                 ['trail_data_sheet', emptyZip, 'tabella-dati-di-prova.zip'],
-                ['photos', jpeg, 'foto-di-prova.jpg'],
+                ['photo_1', jpeg, 'foto-di-prova.jpg'],
                 ['maintenance_plan', () => pdf('Piano di manutenzione'), 'piano-manutenzione-di-prova.pdf'],
             ];
 

@@ -18,7 +18,7 @@ use Wm\WmPackage\TrailRegistry\Services\WalkabilityService;
  * percorribile». Qui quei sentieri ricevono lo stato di percorribilita'
  * corrispondente, e la loro validazione diventa «Non verificato» — scritta, non
  * lasciata vuota, perche' un sentiero senza termine di validazione esce da ogni
- * filtro e dai conteggi. Tutti gli altri ricevono «Sconosciuta»: la
+ * filtro e dai conteggi. Tutti gli altri ricevono «Non verificato»: la
  * percorribilita' non si deduce dalla pratica.
  *
  * **Lavora per sentiero e non rinomina i termini.** I termini della nuova
@@ -45,13 +45,21 @@ class MoveWalkabilityFromValidationCommand extends Command
      * @var array<string, string>
      */
     private const MOVED = [
-        'validation-status-walkable' => 'walkability-status-walkable',
-        'validation-status-not-walkable' => 'walkability-status-not-walkable',
+        // Gli identifier di arrivo sono quelli della scala corretta da Forestas (oc:9077): il
+        // comando e' gia' passato ovunque, ma se ripartisse su un database vecchio deve trovare i
+        // termini che esistono adesso. Dove quei sentieri vadano a finire come
+        // **accatastamento** lo decide poi l'import, che rilegge il tid da Drupal.
+        'validation-status-walkable' => 'walkability-status-4',
+        'validation-status-not-walkable' => 'walkability-status-0',
     ];
 
-    private const UNKNOWN = 'walkability-status-unknown';
+    /**
+     * «Non verificato», per chi non portava nessuno dei due termini: e' il valore 1, non lo 0,
+     * dopo l'inversione dei due estremi della scala (oc:9077).
+     */
+    private const UNKNOWN = 'walkability-status-1';
 
-    private const UNVERIFIED = 'validation-status-unverified';
+    private const UNVERIFIED = 'validation-status-0';
 
     public function handle(WalkabilityService $walkability): int
     {
