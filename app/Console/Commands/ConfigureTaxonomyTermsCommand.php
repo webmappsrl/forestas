@@ -334,6 +334,14 @@ class ConfigureTaxonomyTermsCommand extends Command
     ];
 
     /**
+     * Le famiglie le cui etichette stanno su una scala numerata: il `sort_order` del termine e'
+     * il valore-indicatore, e l'etichetta lo porta davanti (oc:9077).
+     *
+     * @var array<int, string>
+     */
+    private const NUMBERED_SCALES = ['validation-status', 'walkability-status'];
+
+    /**
      * I nomi italiani delle attività (oc:8910).
      *
      * Le attività vivono in `taxonomy_activities`, tabella storica che l'import di Forestas non
@@ -383,13 +391,16 @@ class ConfigureTaxonomyTermsCommand extends Command
                 'properties' => $taxonomy['properties'] ?? null,
             ], $dry, $created, $updated);
 
+            $numbered = in_array($taxonomy['identifier'], self::NUMBERED_SCALES, true);
+
             foreach ($taxonomy['terms'] as $term) {
                 [$name, $identifier, $order] = $term;
                 $icon = $term[3] ?? null;
                 $drupalTid = $term[4] ?? null;
+                $nameEn = $taxonomy['terms_en'][$identifier] ?? null;
                 $this->align($identifier, $taxonomyId, [
-                    'name' => $name,
-                    'name_en' => $taxonomy['terms_en'][$identifier] ?? null,
+                    'name' => $numbered ? $this->numbered($order, $name) : $name,
+                    'name_en' => $numbered && $nameEn !== null ? $this->numbered($order, $nameEn) : $nameEn,
                     'single_choice' => false,
                     'sort_order' => $order,
                     'icon' => $icon,
@@ -616,6 +627,22 @@ class ConfigureTaxonomyTermsCommand extends Command
     /**
      * @param  array{name: string, name_en?: ?string, single_choice: bool, sort_order: int, icon: ?string, properties: ?array<string, mixed>}  $attrs
      */
+    /**
+     * L'etichetta di uno stato su una scala numerata: «0 — Non ancora catalogato».
+     *
+     * Il numero lo chiede Forestas, che legge gli stati come li scrive la delibera — «metti il
+     * numero dentro il label», call del 25 novembre 2026 — e li scrive cosi' anche nella tabella
+     * di correzioni del 30 novembre. Qui viene dal `sort_order`, che su queste due famiglie *e'*
+     * il valore-indicatore, quindi non puo' divergere dall'identifier.
+     *
+     * Chi mostra lo stato legge il nome e basta: il numero non si antepone una seconda volta a
+     * runtime, o comparirebbe doppio.
+     */
+    private function numbered(int $value, string $label): string
+    {
+        return $value.' — '.$label;
+    }
+
     private function align(string $identifier, ?int $parentId, array $attrs, bool $dry, int &$created, int &$updated): ?int
     {
         $existing = TaxonomyTerm::query()->where('identifier', $identifier)->first();

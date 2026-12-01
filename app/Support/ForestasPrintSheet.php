@@ -375,7 +375,7 @@ final class ForestasPrintSheet
         [$level, $key] = self::VALIDATION_LEVELS[$identifier] ?? [0, null];
         $name = $key !== null
             ? self::label($key, $locale)
-            : (($term === null ? null : self::termName($term, $locale)) ?? self::label('Validation: not catalogued', $locale));
+            : (($term === null ? null : self::scaleName(self::termName($term, $locale))) ?? self::label('Validation: not catalogued', $locale));
 
         return [
             'level' => $level,
@@ -410,7 +410,7 @@ final class ForestasPrintSheet
             $suffix = substr((string) $term->identifier, strlen(WalkabilityService::taxonomyIdentifier()) + 1);
             $level = self::WALKABILITY_LEVELS[$suffix] ?? 0;
             $color = self::WALKABILITY_COLORS[$level];
-            $name = self::termName($term, $locale) ?? $missing;
+            $name = self::scaleName(self::termName($term, $locale)) ?? $missing;
             $value = self::scaleValue($level, self::WALKABILITY_TOTAL, $name, $locale);
         }
 
@@ -752,6 +752,22 @@ final class ForestasPrintSheet
     private static function label(string $key, string $locale, array $replace = []): string
     {
         return LatexText::escape((string) __($key, $replace, $locale));
+    }
+
+    /**
+     * Il nome di uno stato delle due scale, senza il valore-indicatore che da oc:9077 l'etichetta
+     * porta davanti («0 — Non percorribile» diventa «Non percorribile»).
+     *
+     * La scheda il numero lo mostra per conto suo — «0 di 5 · …» nella scala, e nel badge dello
+     * stato di accatastamento — e senza questo taglio comparirebbe due volte di fila.
+     */
+    private static function scaleName(?string $name): ?string
+    {
+        if ($name === null) {
+            return null;
+        }
+
+        return (string) preg_replace('/^\d+\s+—\s+/u', '', $name);
     }
 
     private static function termName(TaxonomyTerm $term, string $locale, bool $capitalize = false): ?string

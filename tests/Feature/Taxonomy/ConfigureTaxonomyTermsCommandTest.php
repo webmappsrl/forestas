@@ -23,7 +23,7 @@ it('crea le dodici tassonomie e i loro termini', function () {
             'validation-status-3', 'validation-status-4', 'validation-status-5',
             'validation-status-6',
         ])
-        ->and(TaxonomyTerm::where('identifier', 'validation-status-3')->first()->getTranslation('name', 'it'))->toBe('Accreditamento parziale (verifiche documentali parziali)')
+        ->and(TaxonomyTerm::where('identifier', 'validation-status-3')->first()->getTranslation('name', 'it'))->toBe('3 — Accreditamento parziale (verifiche documentali parziali)')
         ->and(TaxonomyTerm::where('identifier', 'warnings')->first()->icon)->toBe('txn-alert')
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-difficulty')->first()->single_choice)->toBeTrue()
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities')->first()->single_choice)->toBeFalse()
@@ -294,8 +294,9 @@ it('scrive le descrizioni della percorribilità in italiano e in inglese', funct
 
     $term = TaxonomyTerm::where('identifier', 'walkability-status-4')->first();
 
-    expect($term->getTranslation('name', 'it', false))->toBe('Tracciato percorribile')
-        ->and($term->getTranslation('name', 'en', false))->toBe('Walkable trail');
+    // Il valore-indicatore sta nell'etichetta in tutte e due le lingue (oc:9083).
+    expect($term->getTranslation('name', 'it', false))->toBe('4 — Tracciato percorribile')
+        ->and($term->getTranslation('name', 'en', false))->toBe('4 — Walkable trail');
 });
 
 it('porta i quattro termini del package sui valori della delibera', function () {

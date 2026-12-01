@@ -4,9 +4,9 @@ namespace App\Nova\Dashboards;
 
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Models\EcTrack;
-use App\Nova\Cards\ScaleDistributionCard;
 use Laravel\Nova\Card;
 use Laravel\Nova\Dashboards\Main as Dashboard;
+use Wm\WmPackage\TrailRegistry\Nova\Cards\TaxonomyDistributionCard;
 use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
 
 class Main extends Dashboard
@@ -28,10 +28,9 @@ class Main extends Dashboard
             // La validazione prima: è l'asse della pratica catastale, quello su cui
             // Forestas lavora da anni. La percorribilità è il dato nuovo, e gli sta
             // accanto perché i due si leggono insieme (oc:8989).
-            // `ScaleDistributionCard` e non la card del package: davanti a ogni etichetta mette
-            // il valore-indicatore della scala, che e' il numero con cui Forestas chiama lo stato
-            // (oc:9077).
-            new ScaleDistributionCard(
+            // La card del package basta: da oc:9077 il valore-indicatore sta nell'etichetta del
+            // termine, quindi non c'e' piu' niente da anteporre qui.
+            new TaxonomyDistributionCard(
                 EcTrack::VALIDATION_STATUS_TAXONOMY,
                 __('Trail validation status'),
                 null,
@@ -45,7 +44,7 @@ class Main extends Dashboard
             // teneva fuori «non si sa» perche' era la maggioranza schiacciante, ma dopo oc:9077
             // ogni sentiero importato ha un valore dichiarato e il suo identifier non e' piu'
             // quello che l'esclusione cercava.
-            new ScaleDistributionCard(
+            new TaxonomyDistributionCard(
                 (string) config('wm-package.features.trail_registry.walkability_taxonomy', 'walkability-status'),
                 __('Trail walkability'),
             ),

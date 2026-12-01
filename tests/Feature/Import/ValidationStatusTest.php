@@ -172,14 +172,16 @@ function validationStatusField(): ?Field
 it('in Nova il campo ha le sette etichette dell’accatastamento, in ordine di valore', function () {
     $options = collect(validationStatusField()->jsonSerialize()['options'])->mapWithKeys(fn ($o) => [$o['value'] => $o['label']])->all();
 
+    // L'etichetta porta davanti il valore-indicatore: e' il numero con cui Forestas chiama lo
+    // stato, e da oc:9083 sta nel nome del termine invece di essere anteposto da chi lo mostra.
     expect($options)->toBe([
-        'validation-status-0' => 'Non ancora catalogato',
-        'validation-status-1' => 'In fase di accreditamento — primo accatastamento',
-        'validation-status-2' => 'In fase di controllo, prima validazione o revisione',
-        'validation-status-3' => 'Accreditamento parziale (verifiche documentali parziali)',
-        'validation-status-4' => 'Iter di accatastamento completato (inserito nel catasto regionale)',
-        'validation-status-5' => 'Tracciato validato tappa per tappa',
-        'validation-status-6' => 'Tracciato completo e gestito',
+        'validation-status-0' => '0 — Non ancora catalogato',
+        'validation-status-1' => '1 — In fase di accreditamento — primo accatastamento',
+        'validation-status-2' => '2 — In fase di controllo, prima validazione o revisione',
+        'validation-status-3' => '3 — Accreditamento parziale (verifiche documentali parziali)',
+        'validation-status-4' => '4 — Iter di accatastamento completato (inserito nel catasto regionale)',
+        'validation-status-5' => '5 — Tracciato validato tappa per tappa',
+        'validation-status-6' => '6 — Tracciato completo e gestito',
     ]);
 });
 
@@ -193,7 +195,7 @@ it('in Nova la scheda mostra l\'etichetta dello stato, non un trattino', functio
     $field = validationStatusField();
     $field->resolveForDisplay($track->fresh());
 
-    expect($field->jsonSerialize()['displayedAs'])->toBe('In fase di controllo, prima validazione o revisione');
+    expect($field->jsonSerialize()['displayedAs'])->toBe('2 — In fase di controllo, prima validazione o revisione');
 });
 
 it('in Nova lo stato apre il tab «Stato» delle classificazioni', function () {

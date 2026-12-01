@@ -380,6 +380,15 @@ return [
         ogni altro allegato. Una chiamata con `collection=photos` riceve `422`. Le fotografie
         restano al massimo cinque, perche' cinque sono le `collection`.
 
+        **Questa soluzione cambia quanto concordato a voce.** Nel confronto del 23 novembre 2026 era
+        stato detto che le fotografie si sarebbero potute solo aggiungere, e che la sostituzione di
+        una fotografia venuta male sarebbe rimasta a carico del sistema di origine, che avrebbe
+        inviato al Catasto solo materiale gia' filtrato. Il caso d'uso sollevato in quella sede —
+        l'istruttore che chiede di rifare una sola delle cinque fotografie — e' pero' concreto e
+        ricorrente, e scaricarlo a monte era un ripiego dovuto a un limite tecnico di queste API, non
+        una scelta. Il limite e' stato tolto: ciascuna fotografia si rimanda per conto suo, e il
+        materiale gia' trasmesso resta correggibile finche' la domanda e' in compilazione.
+
         **I formati e il limite di 5 MB il Catasto oggi non li controlla ancora**: accetta qualunque
         file. Vanno rispettati comunque, perche' il controllo verra' aggiunto e da quel momento un file
         fuori formato sara' rifiutato.
@@ -472,7 +481,7 @@ return [
         https://delibere.regione.sardegna.it/api/assets/d532a985-946e-4625-95aa-eec7608e3857
 
         Nelle risposte di queste API i due stati viaggiano come **identificativo**, per esempio
-        `validation-status-6`: l'identificativo termina con il valore-indicatore della delibera,
+        `validation-status-6`: l'identificativo termina con il valore-indicatore fissato da Forestas,
         quindi il numero si legge direttamente dalla sua ultima parte.
 
         Le descrizioni qui sotto sono quelle che l'Agenzia Forestas ha fissato il 30 novembre 2026
