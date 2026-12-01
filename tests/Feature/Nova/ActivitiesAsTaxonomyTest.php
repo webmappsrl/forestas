@@ -11,8 +11,8 @@ use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
 use Wm\WmPackage\Services\GeoJsonService;
-use Wm\WmPackage\TrailRegistry\Services\PrimaryActivityTaxonomyInstaller;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
+use Wm\WmPackage\TrailRegistry\Services\PrimaryActivityTaxonomyInstaller;
 
 uses(RefreshDatabase::class);
 
