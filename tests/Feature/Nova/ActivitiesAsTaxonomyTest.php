@@ -104,7 +104,7 @@ it('salva le attività scelte e conserva le durate del pivot', function () {
         ->and((int) $row->duration_forward)->toBe(120);
 });
 
-it('toglie un\'attività deselezionata', function () {
+it("toglie un'attività deselezionata", function () {
     $track = PackageEcTrack::factory()->createQuietly();
     $track->taxonomyActivities()->attach([$this->hiking->id, $this->bike->id]);
 
@@ -216,7 +216,7 @@ it('allinea il nome delle attività anche quando ne hanno già uno', function ()
     expect($hiking->getTranslation('name', 'en', false))->toBe('Hiking');
 });
 
-it('chiama equitazione l\'attività horse e la sua scala di difficoltà', function () {
+it("chiama equitazione l'attività horse e la sua scala di difficoltà", function () {
     TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
@@ -278,7 +278,7 @@ it('non scrive nulla al secondo giro', function () {
         ->assertSuccessful();
 });
 
-it('porta i nomi nuovi anche nei termini dell\'attività primaria', function () {
+it("porta i nomi nuovi anche nei termini dell'attività primaria", function () {
     TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
     app(PrimaryActivityTaxonomyInstaller::class)->install();
 
@@ -290,7 +290,7 @@ it('porta i nomi nuovi anche nei termini dell\'attività primaria', function () 
     expect($term()->getTranslation('name', 'it', false))->toBe('Equitazione');
 });
 
-it('in dry-run non tocca i termini dell\'attività primaria', function () {
+it("in dry-run non tocca i termini dell'attività primaria", function () {
     TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
     app(PrimaryActivityTaxonomyInstaller::class)->install();
 

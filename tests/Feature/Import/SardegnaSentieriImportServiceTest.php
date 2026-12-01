@@ -601,7 +601,7 @@ it('non accoda job dei layer quando l import scrive le attività (oc:8827)', fun
 // importTrackTaxonomies — il nome delle sette attività dichiarate (oc:9086)
 // ---------------------------------------------------------------------------
 
-it('non riscrive il nome di un\'attività dichiarata (oc:9086)', function () {
+it("non riscrive il nome di un'attività dichiarata (oc:9086)", function () {
     // hiking ha già il nome deciso da Forestas; l'import porta quello di Drupal e non deve vincere
     TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create([
         'identifier' => 'hiking',
@@ -637,7 +637,7 @@ it('una riga dichiarata nuova nasce con i nomi di Forestas e non con quelli di D
         ->and($hiking->getTranslation('name', 'en', false))->toBe('Hiking');
 });
 
-it('scrive il nome di un\'attività non dichiarata, in tutte le lingue (oc:9086)', function () {
+it("scrive il nome di un'attività non dichiarata, in tutte le lingue (oc:9086)", function () {
     $client = mockSardegnaSentieriSource();
     $client->shouldReceive('getTaxonomy')->andReturnUsing(fn (string $vocabulary) => $vocabulary === 'tipologia_sentieri'
         ? ['30' => ['geohub_identifier' => 'speleologia', 'name' => ['it' => 'Speleologia', 'en' => 'Caving']]]
@@ -681,7 +681,7 @@ it('il Command non marca come rimossi i POI presenti nella API', function () {
     expect($poi->properties['forestas']['deleted_from_source'] ?? false)->toBeFalse();
 });
 
-it('il Command marca come deleted_from_source i POI non più nell\'API (fix P5)', function () {
+it("il Command marca come deleted_from_source i POI non più nell'API (fix P5)", function () {
     $app = sardegnaSentieriApp();
 
     // POI nel DB con ID 99, non presente nell'API (lista vuota)
@@ -708,7 +708,7 @@ it('il Command marca come deleted_from_source i POI non più nell\'API (fix P5)'
     expect($poi->properties['forestas']['deleted_from_source'])->toBeTrue();
 });
 
-it('il Command marca come deleted_from_source i Track non più nell\'API (fix P5)', function () {
+it("il Command marca come deleted_from_source i Track non più nell'API (fix P5)", function () {
     $app = sardegnaSentieriApp();
 
     EcTrack::factory()->create([

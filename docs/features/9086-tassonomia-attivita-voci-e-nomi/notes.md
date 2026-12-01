@@ -5,7 +5,36 @@
 
 ## Modifiche ai requisiti
 
-Nessuna finora.
+### 2026-12-01 — [R5](overview.md#r5) copre anche la scheda PDF
+- **Requisito:** [R5](overview.md#r5)
+- **Effetto:** modificato
+- **Decide:** agente, dopo la review finale
+- **Perché:** la review finale ha trovato un quinto posto dove l'etichetta vive: `lang/it.json`,
+  la chiave `Horse riding` che `ForestasPrintSheet::ACTIVITY_TAXONOMIES` usa per la riga
+  «Difficoltà» della scheda PDF stampata per il pubblico. Senza quella correzione il database e le
+  API avrebbero detto «Equitazione» e il PDF «Ippovia», cioè proprio l'incoerenza che il ticket
+  esiste per chiudere, spostata di un posto.
+- **Scartato:** lasciarla com'era, sostenendo che quell'etichetta rispecchia di proposito il sito
+  WordPress (out of scope). Scartato perché le chiavi vicine erano già allineate ai nomi nuovi —
+  `"Hiking": "Escursionismo"` — quindi non c'era nessuna coerenza da difendere: era solo rimasta
+  indietro.
+- **Testo nuovo:**
+  > `horse` si chiama «Equitazione» in italiano e «Horse riding» in inglese, ovunque: in Nova, nei
+  > termini `primary-activity`, nella pagina delle API, nella scheda PDF e nel nome della sua scala
+  > di difficoltà, che diventa «Difficoltà equitazione».
+
+### 2026-12-01 — [R9](overview.md#r9) senza il numero di riga
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** modificato
+- **Decide:** agente, alla chiusura
+- **Perché:** il requisito citava `ApproveTrailApplication.php:263`, e un numero di riga invecchia
+  al primo commit che tocca il file sopra. I verbi passano al passato, perché alla chiusura quei
+  commenti non dicono più lo stato superato: lo dicono come storia.
+- **Testo nuovo:**
+  > I commenti e le fixture che descrivono lo stato superato sono corretti:
+  > `EcTrack::legacyTaxonomies()` e `RENAMED_ACTIVITIES` in forestas, che dichiaravano che i layer
+  > dipendono da quelle attività; `ApproveTrailApplication` nel package, che diceva che in forestas
+  > `hiking` è «Alte vie»; le fixture di `EcTrackFiltersTest.php`.
 
 ## Divergenze dal piano, task per task
 

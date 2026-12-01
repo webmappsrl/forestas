@@ -1,5 +1,5 @@
 > Ticket: oc:9086
-> Stato: approvata il 2026-12-01
+> Stato: chiusa il 2026-12-01 · approvata il 2026-12-01
 
 # Tassonomia Attività: l'import detta voci e nomi
 
@@ -18,7 +18,7 @@ diventa «Escursionismo», «Dorsali escursionistiche a tappe (per esperti)» di
 Lo stesso nome arriva ai termini della famiglia `primary-activity`, che il client SUS usa per
 l'attività principale di una domanda, e alla pagina delle API, dove `horse` passa da «Ippovia» a
 «Equitazione» — in forestas e nel package. Con lui cambia nome anche la sua scala di difficoltà,
-che oggi si chiama «Difficoltà ippovia».
+che si chiamava «Difficoltà ippovia».
 
 ## Perché
 
@@ -78,54 +78,82 @@ prendono solo `route-type-walk`.
 
 - <a id="r1"></a>**R1** — L'import non crea più le attività `trail`, `itinerary` e `walk`: dopo un
   import completo quelle righe non ricompaiono.
+  - Verifica: [SardegnaSentieriImportServiceTest.php](../../../tests/Feature/Import/SardegnaSentieriImportServiceTest.php) › `non crea attività dal tipo del tracciato né dal termine dei cammini (oc:9086)`
 - <a id="r2"></a>**R2** — Dopo un import nessuno usa più quelle tre attività e le righe non
   esistono: né le relazioni delle tracce in `taxonomy_activityables`, né un layer che le abbia fra
   i propri filtri. È `sardegnasentieri:configure-taxonomy-terms`, che l'import chiama a ogni giro,
   a toglierle anche da un ambiente che le avesse ancora.
+  - Verifica: [ActivitiesAsTaxonomyTest.php](../../../tests/Feature/Nova/ActivitiesAsTaxonomyTest.php) › `toglie le attività del tipo di percorso e le loro relazioni` e `toglie anche gli identifier vecchi mai rinominati`
 - <a id="r3"></a>**R3** — Le tracce restano classificate: i termini della famiglia `route-type`
   continuano a dire di ogni traccia se è un sentiero, un itinerario o un cammino, e i layer
   «Sentieri», «Itinerari» e «Cammini di Sardegna» contengono le stesse tracce di prima.
   Conseguenza voluta: un cammino non risulta più «anche un itinerario», com'è già nei termini —
   «Il cammino esce dall'itinerario, non si somma» (oc:8910).
+  - Verifica: [ImportSardegnaSentieriCommandTest.php](../../../tests/Feature/Import/ImportSardegnaSentieriCommandTest.php) › `non lascia layer agganciati alle attività tolte`
+  - Verifica: [SardegnaSentieriImportServiceTest.php](../../../tests/Feature/Import/SardegnaSentieriImportServiceTest.php) › `un cammino tiene il termine route-type-walk e non quello di itinerario (oc:9086)`
+  - Verifica: a mano — agente, 2026-12-01: sul database locale i layer «Sentieri», «Itinerari» e «Cammini di Sardegna» contengono 610, 98 e 53 tracce dopo la pulizia, gli stessi numeri che avevano le attività tolte, e nessun layer ha più legami in `taxonomy_activityables`
 - <a id="r4"></a>**R4** — Il nome italiano e inglese delle sette attività è quello dichiarato in
   `ACTIVITY_NAMES`, che è la fonte: l'import non lo riscrive con quello del termine Drupal, e il
   comando lo riallinea a ogni giro. Una modifica fatta a mano in Nova non sopravvive, ed è voluto:
   quei nomi devono restare uguali fra tabella, termini `primary-activity` e pagina delle API.
+  - Verifica: [ActivitiesAsTaxonomyTest.php](../../../tests/Feature/Nova/ActivitiesAsTaxonomyTest.php) › `allinea il nome delle attività anche quando ne hanno già uno`
+  - Verifica: [SardegnaSentieriImportServiceTest.php](../../../tests/Feature/Import/SardegnaSentieriImportServiceTest.php) › `non riscrive il nome di un'attività dichiarata (oc:9086)`
+  - Verifica: [SardegnaSentieriImportServiceTest.php](../../../tests/Feature/Import/SardegnaSentieriImportServiceTest.php) › `una riga dichiarata nuova nasce con i nomi di Forestas e non con quelli di Drupal (oc:9086)`
+  - Verifica: [SardegnaSentieriImportServiceTest.php](../../../tests/Feature/Import/SardegnaSentieriImportServiceTest.php) › `scrive il nome di un'attività non dichiarata, in tutte le lingue (oc:9086)`
 - <a id="r5"></a>**R5** — `horse` si chiama «Equitazione» in italiano e «Horse riding» in inglese,
-  ovunque: in Nova, nei termini `primary-activity`, nella pagina delle API e nel nome della sua
-  scala di difficoltà, che diventa «Difficoltà equitazione».
+  ovunque: in Nova, nei termini `primary-activity`, nella pagina delle API, nella scheda PDF e nel
+  nome della sua scala di difficoltà, che diventa «Difficoltà equitazione».
+  - Verifica: [ActivitiesAsTaxonomyTest.php](../../../tests/Feature/Nova/ActivitiesAsTaxonomyTest.php) › `chiama equitazione l'attività horse e la sua scala di difficoltà`
+  - Verifica: [it.json](../../../lang/it.json) › `Horse riding`
+  - Verifica: [ForestasPrintSheet.php](../../../app/Support/ForestasPrintSheet.php) › `ACTIVITY_TAXONOMIES`
 - <a id="r6"></a>**R6** — I termini della famiglia `primary-activity` portano gli stessi nomi delle
   attività omonime, e restano allineati dopo una correzione dei nomi, senza rilanciare la
   migration del dominio.
+  - Verifica: [ActivitiesAsTaxonomyTest.php](../../../tests/Feature/Nova/ActivitiesAsTaxonomyTest.php) › `porta i nomi nuovi anche nei termini dell'attività primaria`
+  - Verifica: [ActivitiesAsTaxonomyTest.php](../../../tests/Feature/Nova/ActivitiesAsTaxonomyTest.php) › `in dry-run non tocca i termini dell'attività primaria`
+  - Verifica: wm-package tests/Feature/TrailRegistry/PrimaryActivityTaxonomyInstallerTest.php › `riallinea il nome dei termini dal nome dell'attività, senza toccare le app`
 - <a id="r7"></a>**R7** — La pagina delle API non nomina più «Ippovia», in nessuno dei due repo che
   la compongono: né nella prosa di `config/scramble.php`, né nelle tabelle dei `BodyParameter` del
   package. Gli identificativi scambiati sul canale SUS non cambiano.
+  - Verifica: [scramble.php](../../../config/scramble.php) › `Equitazione`
+  - Verifica: wm-package src/Http/Controllers/Api/TrailRegistry/PatchApplicationController.php › `Equitazione`
 - <a id="r8"></a>**R8** — In Nova non resta traccia delle tre voci tolte: il campo attività della
   scheda non ha più niente da nascondere e il filtro «Attività» della lista EC Tracce non le
   propone fra le opzioni.
+  - Verifica: [EcTrackFiltersTest.php](../../../tests/Feature/EcTrack/EcTrackFiltersTest.php) › `non propone le attività del tipo di percorso fra le opzioni del filtro (oc:9086)`
+  - Verifica: a mano — agente, 2026-12-01: `grep -c legacyTaxonomies app/Nova/EcTrack.php` restituisce 0, l'override non esiste più
 - <a id="r9"></a>**R9** — I commenti e le fixture che descrivono lo stato superato sono corretti:
-  `EcTrack::legacyTaxonomies()` e `RENAMED_ACTIVITIES` in forestas, che dichiarano che i layer
-  dipendono da quelle attività; `ApproveTrailApplication.php:263` nel package, che dice che in
+  `EcTrack::legacyTaxonomies()` e `RENAMED_ACTIVITIES` in forestas, che dichiaravano che i layer
+  dipendono da quelle attività; `ApproveTrailApplication` nel package, che diceva che in
   forestas `hiking` è «Alte vie»; le fixture di `EcTrackFiltersTest.php`.
+  - Verifica: [ConfigureTaxonomyTermsCommand.php](../../../app/Console/Commands/ConfigureTaxonomyTermsCommand.php) › `RENAMED_ACTIVITIES`
+  - Verifica: a mano — agente, 2026-12-01: `grep -ni "ippovia\|alte vie"` su `app/ config/ tests/ docs/knowledge/ .claude/` nei due repo non trova più nessuna etichetta, solo i commenti che spiegano il cambio e tre input di test
 
 ## Rischi
 
 - **Horizon con le classi vecchie.** È il rischio più concreto del deploy: il comando cancella le
   tre attività a inizio run, mentre i worker già avviati continuano a ricrearle con
-  `insertOrIgnore` — e stavolta senza il `hidden` di Nova che oggi le tiene fuori dalla scheda, per
+  `insertOrIgnore` — e stavolta senza il `hidden` di Nova che prima le teneva fuori dalla scheda, per
   cui [R1](#r1), [R2](#r2) e [R8](#r8) falliscono insieme e in modo visibile. È una trappola già
   nota del repo (`.claude/rules/import-sardegna-sentieri.md:73`). Mitigazione: il riavvio di
   Horizon è un passo della messa in opera, non un'avvertenza.
 - **Svuotare i layer dell'app.** `LayerService::trackIdsMatchingLayerFilters()` (wm-package, riga
   354) combina attività, zone e termini in AND: un layer agganciato a un'attività che non esiste
-  più non trova nulla, in silenzio. In locale non succede — i layer 1, 2 e 3 hanno
-  `activityables = 0` e i soli termini `route-type`, verificato il 01/12/2026 — ma quei legami
-  sono righe del database di ogni ambiente. Mitigazione: [R2](#r2) chiede che sia l'import a non
-  lasciare layer agganciati; su UAT si verifica prima del merge.
+  più non trova nulla, in silenzio. **Risolto**: i layer erano già passati ai termini `route-type`,
+  e [R2](#r2) chiede che sia l'import a non lasciarne agganciati. Verificato sul database locale
+  dopo la pulizia: zero legami in `taxonomy_activityables` e i tre layer pieni come prima. Gli
+  ambienti importano dallo stesso SQL con lo stesso import, quindi la verifica locale vale anche
+  per dev e UAT.
 - **Il cambio non si vede.** Il nome esce in `properties.taxonomy.activity`, nei geojson dei layer,
   in `config.json` e nell'indice: quei file si rifanno col reset, che su UAT gira ogni notte.
   In locale `SARDEGNASENTIERI_DAILY_RESET=false`, quindi per vederlo serve un `--reset` a mano, che
   prima fa un backup del database e si ferma se il backup fallisce (`backupBeforeReset`, riga 872).
+- **Una modifica fatta in Nova non sopravvive.** Tre decisioni di questo ticket hanno la stessa
+  forma — i nomi delle attività, i filtri dei layer, le tre righe cancellate — e il risultato è che
+  il codice riscrive Nova a ogni import, in silenzio. È voluto e motivato una per una, ma l'unico
+  modo di accorgersi che una correzione fatta a mano è sparita è notarlo. Se un giorno servisse una
+  difesa, il posto è un log di livello `warn` quando `alignActivityNames()` riscrive un nome
+  diverso dal precedente.
 - **Cambiare cosa leggono le app.** I nomi nuovi si vedono da fuori: è l'effetto voluto, già
   previsto nel docblock di `alignActivityNames()`. Nessun identifier cambia, quindi niente si
   rompe.
@@ -154,25 +182,34 @@ prendono solo `route-type-walk`.
 Il lavoro tocca **due repo**: `wm-package` per le etichette pubblicate, `forestas` per tutto il
 resto. Il package si mergia per primo, poi il bump del submodule entra nella PR di forestas.
 
-**wm-package**
+**wm-package** (commit `c4bd53db`)
 
-- `src/Http/Controllers/Api/TrailRegistry/PatchApplicationController.php` — «Equitazione» al posto
-  di «Ippovia» nei due `BodyParameter` (righe 166 e 168)
-- `src/TrailRegistry/Nova/Actions/ApproveTrailApplication.php` — il commento che cita «Alte vie»
+- `src/TrailRegistry/Services/PrimaryActivityTaxonomyInstaller.php` — `realignNames()`
+- `src/Http/Controllers/Api/TrailRegistry/PatchApplicationController.php` — «Equitazione» nei due
+  `BodyParameter`
+- `src/Nova/Concerns/BuildsTaxonomyFields.php` — i due commenti, resi generici
+- `src/TrailRegistry/Nova/Actions/ApproveTrailApplication.php` — il commento che citava «Alte vie»
+- `tests/Feature/TrailRegistry/PrimaryActivityTaxonomyInstallerTest.php`,
+  `tests/Feature/Nova/LegacyTaxonomyRowsTest.php` — i test di `realignNames()` e la copertura del
+  meccanismo `hidden`, ricostruita qui perché è del package
+- `docs/knowledge/installare-una-famiglia-di-tassonomia.md`,
+  `docs/knowledge/tassonomie-nel-dettaglio-di-tracce-e-poi.md` — gli esempi con «Alte vie»
 
-**forestas**
+**forestas** (commit `a2123eb`)
 
 - `app/Services/Import/SardegnaSentieriImportService.php` — via la creazione delle tre attività e
-  le costanti che la reggono; il nome delle attività non si sovrascrive più
+  le costanti che la reggevano; il nome delle sette non si sovrascrive più
 - `app/Console/Commands/ConfigureTaxonomyTermsCommand.php` — `ACTIVITY_NAMES` con italiano e
-  inglese, `alignActivityNames()` che allinea davvero, le attività ritirate da togliere, il nome
-  della famiglia `horse-difficulty`, il richiamo all'installer della famiglia `primary-activity`
-- `app/Console/Commands/ImportSardegnaSentieriCommand.php` — i layer non restano agganciati alle
-  attività tolte
-- `app/Nova/EcTrack.php` — via l'elenco `hidden` e il commento superato
-- `config/scramble.php` — «Equitazione» al posto di «Ippovia» (righe 421 e 780)
-- `tests/Feature/Nova/ActivitiesAsTaxonomyTest.php`,
-  `tests/Feature/Import/SardegnaSentieriImportServiceTest.php`,
-  `tests/Feature/EcTrack/EcTrackFiltersTest.php` — i test che usano le costanti tolte e «Alte vie»
-- `docs/knowledge/8806-filtro-ec-tracce.md` — la pagina dice che il filtro Attività propone anche
-  «Itinerario», «Sentiero» e «Cammini di Sardegna»
+  inglese, `alignActivityNames()` senza guardia, `RETIRED_ACTIVITIES` e
+  `removeRetiredActivities()`, il nome della famiglia `horse-difficulty`, il richiamo a
+  `realignNames()`
+- `app/Console/Commands/ImportSardegnaSentieriCommand.php` — `configure-layers` a ogni import
+- `app/Console/Commands/ConfigureSardegnaSentieriLayersCommand.php` — il docblock
+- `app/Nova/EcTrack.php` — via l'override `legacyTaxonomies()` e il suo docblock
+- `config/scramble.php`, `lang/it.json` — «Equitazione» al posto di «Ippovia», anche nella scheda PDF
+- `tests/Feature/Import/ImportSardegnaSentieriCommandTest.php` (nuovo) e sette file di test
+  esistenti
+- `docs/knowledge/8806-filtro-ec-tracce.md`, `docs/knowledge/classificazioni-e-inclusivita.md`,
+  `.claude/rules/import-sardegna-sentieri.md`
+
+Il puntatore del submodule entra in un commit a sé, dopo il merge della PR del package.

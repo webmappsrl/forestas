@@ -1,5 +1,5 @@
 > Ticket: oc:9086
-> Stato: approvato il 2026-12-01
+> Stato: seguito, con 1 divergenza annotata in notes.md
 
 # Tassonomia Attività: l'import detta voci e nomi — piano
 
