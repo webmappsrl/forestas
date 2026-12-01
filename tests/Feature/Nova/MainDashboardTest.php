@@ -2,22 +2,23 @@
 
 declare(strict_types=1);
 
-use App\Nova\Cards\ScaleDistributionCard;
 use App\Nova\Dashboards\Main;
 use Laravel\Nova\Cards\Help;
 use Wm\WmPackage\Models\User;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
+use Wm\WmPackage\TrailRegistry\Nova\Cards\TaxonomyDistributionCard;
 use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
 
 /**
  * La dashboard di Nova mostra lo stato del Catasto al posto della pagina di
- * benvenuto (oc:8989). Le due distribuzioni sono `ScaleDistributionCard`, che da oc:9077 scrive
- * il valore-indicatore davanti all'etichetta; le incongruenze vengono dal package.
+ * benvenuto (oc:8989). Le due distribuzioni sono `TaxonomyDistributionCard`
+ * del package: da oc:9077 il valore-indicatore sta nell'etichetta del termine, quindi non serve
+ * piu' una card di forestas che lo anteponga. Le incongruenze vengono anch'esse dal package.
  */
 it('mostra le tre card del Catasto', function () {
     $cards = collect((new Main)->cards());
 
-    expect($cards->filter(fn ($card) => $card instanceof ScaleDistributionCard))->toHaveCount(2)
+    expect($cards->filter(fn ($card) => $card instanceof TaxonomyDistributionCard))->toHaveCount(2)
         ->and($cards->first(fn ($card) => $card instanceof TrailRegistryInconsistenciesCard))->not->toBeNull();
 });
 
