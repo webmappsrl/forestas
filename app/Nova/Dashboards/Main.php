@@ -4,11 +4,10 @@ namespace App\Nova\Dashboards;
 
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Models\EcTrack;
+use App\Nova\Cards\ScaleDistributionCard;
 use Laravel\Nova\Card;
 use Laravel\Nova\Dashboards\Main as Dashboard;
-use Wm\WmPackage\TrailRegistry\Nova\Cards\TaxonomyDistributionCard;
 use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
-use Wm\WmPackage\TrailRegistry\Nova\Cards\WalkabilityDistributionCard;
 
 class Main extends Dashboard
 {
@@ -29,7 +28,10 @@ class Main extends Dashboard
             // La validazione prima: è l'asse della pratica catastale, quello su cui
             // Forestas lavora da anni. La percorribilità è il dato nuovo, e gli sta
             // accanto perché i due si leggono insieme (oc:8989).
-            new TaxonomyDistributionCard(
+            // `ScaleDistributionCard` e non la card del package: davanti a ogni etichetta mette
+            // il valore-indicatore della scala, che e' il numero con cui Forestas chiama lo stato
+            // (oc:9077).
+            new ScaleDistributionCard(
                 EcTrack::VALIDATION_STATUS_TAXONOMY,
                 __('Trail validation status'),
                 null,
@@ -39,7 +41,14 @@ class Main extends Dashboard
                 // esterne degli eventi sono senza cascata. Qui comparirebbero a zero.
                 ConfigureTaxonomyTermsCommand::termIdentifiersOf(EcTrack::VALIDATION_STATUS_TAXONOMY),
             ),
-            new WalkabilityDistributionCard,
+            // La percorribilita' non esclude piu' nessuno stato dall'elenco: la card del package
+            // teneva fuori «non si sa» perche' era la maggioranza schiacciante, ma dopo oc:9077
+            // ogni sentiero importato ha un valore dichiarato e il suo identifier non e' piu'
+            // quello che l'esclusione cercava.
+            new ScaleDistributionCard(
+                (string) config('wm-package.features.trail_registry.walkability_taxonomy', 'walkability-status'),
+                __('Trail walkability'),
+            ),
             new TrailRegistryInconsistenciesCard,
         ];
     }

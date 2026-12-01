@@ -332,7 +332,7 @@ it('collega lo stato di validazione al termine della famiglia', function () {
 
     $track = (makeServiceWith($client))->importTrack(75);
 
-    expect($track->fresh()->term('validation-status')?->identifier)->toBe('validation-status-6');
+    expect($track->fresh()->term('validation-status')?->identifier)->toBe('validation-status-4');
 });
 
 it('aggiorna un EcTrack esistente senza duplicati', function () {

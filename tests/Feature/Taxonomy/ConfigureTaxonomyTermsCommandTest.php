@@ -23,7 +23,7 @@ it('crea le dodici tassonomie e i loro termini', function () {
             'validation-status-3', 'validation-status-4', 'validation-status-5',
             'validation-status-6',
         ])
-        ->and(TaxonomyTerm::where('identifier', 'validation-status-3')->first()->getTranslation('name', 'it'))->toBe('Incompleta percorribilità')
+        ->and(TaxonomyTerm::where('identifier', 'validation-status-3')->first()->getTranslation('name', 'it'))->toBe('Accreditamento parziale (verifiche documentali parziali)')
         ->and(TaxonomyTerm::where('identifier', 'warnings')->first()->icon)->toBe('txn-alert')
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-difficulty')->first()->single_choice)->toBeTrue()
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities')->first()->single_choice)->toBeFalse()
@@ -304,8 +304,8 @@ it('porta i quattro termini del package sui valori della delibera', function () 
     TaxonomyTerm::where('identifier', 'like', 'walkability-status%')->delete();
     $family = TaxonomyTerm::create(['identifier' => 'walkability-status', 'name' => ['it' => 'Percorribilità']]);
     $legacy = [
-        'walkability-status-0' => ['walkability-status-unknown', 0],
-        'walkability-status-1' => ['walkability-status-not-walkable', 1],
+        'walkability-status-1' => ['walkability-status-unknown', 0],
+        'walkability-status-0' => ['walkability-status-not-walkable', 1],
         'walkability-status-3' => ['walkability-status-partially-walkable', 2],
         'walkability-status-4' => ['walkability-status-walkable', 3],
     ];

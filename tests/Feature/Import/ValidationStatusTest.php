@@ -87,49 +87,44 @@ it('traduce ogni id Drupal nel termine giusto', function (string $tid, string $i
     expect(validationStatusOf(importWithValidationStatus($tid)))->toBe([$identifier]);
 })->with([
     'non verificato' => ['4871', 'validation-status-0'],
+    'non percorribile' => ['4870', 'validation-status-0'],
     'in revisione-validazione' => ['4869', 'validation-status-2'],
-    'in verifica o manutenzione' => ['4868', 'validation-status-6'],
-    'controllato e/o validato' => ['4188', 'validation-status-6'],
+    'in verifica o manutenzione' => ['4868', 'validation-status-2'],
+    'percorribile' => ['4187', 'validation-status-3'],
+    'controllato e/o validato' => ['4188', 'validation-status-4'],
     'certificato' => ['4189', 'validation-status-6'],
-    'non percorribile' => ['4870', 'validation-status-6'],
-    'percorribile' => ['4187', 'validation-status-6'],
 ]);
 
 /**
- * I tre tid che parlano del **terreno** portano in piu' la percorribilita' (oc:9074). Il loro
- * accatastamento non e' piu' «Non verificato» come in oc:8989: sono sentieri gia' a catasto, e
- * il §5.1.1 della delibera li mette al valore 6.
+ * Nella mappatura corretta da Forestas (oc:9077) ogni tid porta **anche** la percorribilita':
+ * dopo l'import nessun sentiero importato resta senza.
  */
-it('manda i tre tid di terreno anche alla percorribilità', function (string $tid, string $walkability) {
+it('manda tutti e sette i tid anche alla percorribilità', function (string $tid, string $walkability) {
     $track = importWithValidationStatus($tid);
 
-    expect(validationStatusOf($track))->toBe(['validation-status-6'])
-        ->and(app(WalkabilityService::class)->current($track)?->identifier)
-        ->toBe($walkability);
+    expect(app(WalkabilityService::class)->current($track)?->identifier)->toBe($walkability);
 })->with([
-    'non percorribile' => ['4870', 'walkability-status-1'],
-    'in verifica o manutenzione' => ['4868', 'walkability-status-3'],
+    'non verificato' => ['4871', 'walkability-status-1'],
+    'non percorribile' => ['4870', 'walkability-status-0'],
+    'in revisione-validazione' => ['4869', 'walkability-status-2'],
+    'in verifica o manutenzione' => ['4868', 'walkability-status-2'],
     'percorribile' => ['4187', 'walkability-status-4'],
+    'controllato e/o validato' => ['4188', 'walkability-status-4'],
+    'certificato' => ['4189', 'walkability-status-5'],
 ]);
-
-it('non dà percorribilità ai tid che parlano solo della pratica', function (string $tid) {
-    $track = importWithValidationStatus($tid);
-
-    expect(app(WalkabilityService::class)->current($track))->toBeNull();
-})->with(['4871', '4869', '4188', '4189']);
 
 it('tiene i sette id Drupal del vocabolario', function () {
     $terms = TaxonomyTerm::query()->whereNotNull('parent_id')->pluck('identifier');
 
     expect(array_keys(SardegnaSentieriImportService::VALIDATION_STATUS_TERMS))
-        ->toBe([4871, 4869, 4868, 4188, 4189, 4870, 4187])
+        ->toEqualCanonicalizing([4871, 4869, 4868, 4188, 4189, 4870, 4187])
         ->and(collect(SardegnaSentieriImportService::VALIDATION_STATUS_TERMS)->every(fn ($identifier) => $terms->contains($identifier)))->toBeTrue()
         ->and(collect(SardegnaSentieriImportService::WALKABILITY_STATUS_TERMS)->every(fn ($identifier) => $terms->contains($identifier)))->toBeTrue();
 });
 
 it('al reimport lo stato cambia e non si somma', function () {
     importWithValidationStatus('4871');
-    $track = importWithValidationStatus('4188');
+    $track = importWithValidationStatus('4189');
 
     expect(validationStatusOf($track))->toBe(['validation-status-6']);
 });
@@ -138,7 +133,7 @@ it('senza stato in Drupal il valore già scritto resta', function () {
     importWithValidationStatus('4188');
     $track = importWithValidationStatus(null);
 
-    expect(validationStatusOf($track))->toBe(['validation-status-6']);
+    expect(validationStatusOf($track))->toBe(['validation-status-4']);
 });
 
 it('un id sconosciuto svuota lo stato come faceva la colonna', function () {
@@ -174,15 +169,15 @@ function validationStatusField(): ?Field
     return $find((new EcTrackResource(new EcTrack))->fields(NovaRequest::create('/nova-api/ec-tracks', 'GET')));
 }
 
-it('in Nova il campo ha le sette etichette della delibera, in ordine di valore', function () {
+it('in Nova il campo ha le sette etichette dell’accatastamento, in ordine di valore', function () {
     $options = collect(validationStatusField()->jsonSerialize()['options'])->mapWithKeys(fn ($o) => [$o['value'] => $o['label']])->all();
 
     expect($options)->toBe([
         'validation-status-0' => 'Non ancora catalogato',
         'validation-status-1' => 'In fase di accreditamento — primo accatastamento',
-        'validation-status-2' => 'In validazione o in revisione',
-        'validation-status-3' => 'Incompleta percorribilità',
-        'validation-status-4' => 'Iter di accatastamento completato',
+        'validation-status-2' => 'In fase di controllo, prima validazione o revisione',
+        'validation-status-3' => 'Accreditamento parziale (verifiche documentali parziali)',
+        'validation-status-4' => 'Iter di accatastamento completato (inserito nel catasto regionale)',
         'validation-status-5' => 'Tracciato validato tappa per tappa',
         'validation-status-6' => 'Tracciato completo e gestito',
     ]);
@@ -198,7 +193,7 @@ it('in Nova la scheda mostra l\'etichetta dello stato, non un trattino', functio
     $field = validationStatusField();
     $field->resolveForDisplay($track->fresh());
 
-    expect($field->jsonSerialize()['displayedAs'])->toBe('In validazione o in revisione');
+    expect($field->jsonSerialize()['displayedAs'])->toBe('In fase di controllo, prima validazione o revisione');
 });
 
 it('in Nova lo stato apre il tab «Stato» delle classificazioni', function () {
@@ -267,7 +262,7 @@ it('sposta la colonna nei termini e poi la toglie', function () {
     $withoutLegacyValue = bareTrack();
     $withLegacyValue = bareTrack();
     $withOtherLegacyValue = bareTrack();
-    $withTermAlready = importWithValidationStatus('4188');
+    $withTermAlready = importWithValidationStatus('4189');
 
     restoreLegacyColumn();
     DB::table('ec_tracks')->where('id', $withLegacyValue->id)->update(['stato_validazione' => 'in_pre_accatastamento']);

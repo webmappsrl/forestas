@@ -90,7 +90,7 @@
     ":level of :total": ":level of :total",
     "status updated on": "status updated on",
     "Note:": "Note:",
-    "Validation: under review": "Under validation or review",
+    "Validation: under check": "Under check, first validation or review",
     "Accessible for tourists": "Accessible for tourists",
     "Accessible for hikers": "Accessible for hikers",
     "Accessible for expert hikers": "Accessible for expert hikers",
@@ -142,8 +142,8 @@
     "See the page on the website": "Find out more on the website",
     "Validation: not catalogued": "Not catalogued yet",
     "Validation: first registration": "Under accreditation — first registration",
-    "Validation: incomplete walkability": "Incomplete walkability",
-    "Validation: registration completed": "Registration process completed",
+    "Validation: partial accreditation": "Partial accreditation (partial documentary checks)",
+    "Validation: registration completed": "Registration completed (added to the regional register)",
     "Validation: validated stage by stage": "Validated stage by stage",
     "Validation: complete and managed": "Complete and managed trail"
 }

@@ -139,11 +139,14 @@ class ConfigureTaxonomyTermsCommand extends Command
                 // 29.7.2026 (Linee guida regionali per la R.E.S.). Il terzo elemento e' il
                 // `sort_order`, che qui *e'* il valore-indicatore del documento: l'identifier lo
                 // rispecchia, e `StatusScalesTest` verifica che i due numeri non divergano.
+                // Le etichette dei valori 2, 3 e 4 sono quelle corrette da Forestas il 30
+                // novembre 2026 (oc:9077), che su questo punto valgono piu' del testo della
+                // delibera: il 3 non parla piu' di percorribilita' ma di documentazione.
                 ['Non ancora catalogato', 'validation-status-0', 0],
                 ['In fase di accreditamento — primo accatastamento', 'validation-status-1', 1],
-                ['In validazione o in revisione', 'validation-status-2', 2],
-                ['Incompleta percorribilità', 'validation-status-3', 3],
-                ['Iter di accatastamento completato', 'validation-status-4', 4],
+                ['In fase di controllo, prima validazione o revisione', 'validation-status-2', 2],
+                ['Accreditamento parziale (verifiche documentali parziali)', 'validation-status-3', 3],
+                ['Iter di accatastamento completato (inserito nel catasto regionale)', 'validation-status-4', 4],
                 ['Tracciato validato tappa per tappa', 'validation-status-5', 5],
                 ['Tracciato completo e gestito', 'validation-status-6', 6],
             ]],
@@ -153,10 +156,15 @@ class ConfigureTaxonomyTermsCommand extends Command
             // scala generica a quattro valori di `WalkabilityTaxonomyInstaller`. Il nome della
             // famiglia deve restare quello di `wm-package.features.trail_registry.walkability_taxonomy`,
             // che e' come il dominio del Catasto la ritrova.
+            // I valori 0 e 1 sono invertiti rispetto al testo della delibera, dove lo 0 e'
+            // «sconosciuta o non verificata»: li ha scambiati Forestas nella risposta del 30
+            // novembre 2026 (oc:9077), e vale quella. Lo 0 e' quindi un giudizio negativo
+            // esplicito, non l'assenza di informazione: chi cerca «non verificato» deve puntare
+            // a `walkability-status-1`.
             ['identifier' => 'walkability-status', 'name' => 'Percorribilità', 'single_choice' => true, 'terms' => [
-                ['Sconosciuta / non verificato', 'walkability-status-0', 0, 'wm-icon-question'],
-                ['Non percorribile', 'walkability-status-1', 1, 'wm-icon-close'],
-                ['In revisione', 'walkability-status-2', 2],
+                ['Non percorribile', 'walkability-status-0', 0, 'wm-icon-close'],
+                ['Non verificato (percorribilità sconosciuta o non attestabile)', 'walkability-status-1', 1, 'wm-icon-question'],
+                ['Verifiche necessarie o in corso', 'walkability-status-2', 2],
                 ['Parzialmente percorribile / in manutenzione', 'walkability-status-3', 3, 'wm-icon-alert'],
                 ['Tracciato percorribile', 'walkability-status-4', 4, 'wm-icon-check'],
                 ['Tracciato controllato', 'walkability-status-5', 5],
@@ -164,9 +172,9 @@ class ConfigureTaxonomyTermsCommand extends Command
                 // L'inglese della percorribilita' lo scriveva l'installer del package, e senza
                 // questa mappa andrebbe perso al primo riallineamento: `align()` tocca solo le
                 // lingue che gli vengono passate.
-                'walkability-status-0' => 'Unknown / not verified',
-                'walkability-status-1' => 'Not walkable',
-                'walkability-status-2' => 'Under review',
+                'walkability-status-0' => 'Not walkable',
+                'walkability-status-1' => 'Not verified (walkability unknown or not attestable)',
+                'walkability-status-2' => 'Checks needed or in progress',
                 'walkability-status-3' => 'Partially walkable / under maintenance',
                 'walkability-status-4' => 'Walkable trail',
                 'walkability-status-5' => 'Checked trail',
@@ -228,8 +236,8 @@ class ConfigureTaxonomyTermsCommand extends Command
     private const RETIRED_TERMS = [
         'validation-status-walkable',
         'validation-status-not-walkable',
-        // «In pre-accatastamento o manutenzione» non ha un posto nella scala della delibera: al
-        // valore 3 il §5.1.1 mette «Incompleta percorribilità», che e' un'altra cosa. Per questo
+        // «In pre-accatastamento o manutenzione» non ha un posto nella scala nuova: al valore 3
+        // sta «Accreditamento parziale», che e' un'altra cosa. Per questo
         // non viene rinominato ma ritirato. I sentieri che lo portavano li riporta sulle scale
         // nuove l'import, che rilegge il tid da Drupal: il termine resta in tabella finche'
         // qualcuno lo usa, e `removeRetiredTerms()` lo toglie quando non lo usa piu' nessuno.
@@ -315,10 +323,12 @@ class ConfigureTaxonomyTermsCommand extends Command
         'validation-status-certified' => 'validation-status-6',
 
         // Stessa cosa per la percorribilita': i quattro termini che installava il package
-        // corrispondono ai valori 0, 1, 3 e 4 del §5.1.2, e il loro `sort_order` — che li' era
-        // la posizione — lo riporta al valore-indicatore `align()`.
-        'walkability-status-unknown' => 'walkability-status-0',
-        'walkability-status-not-walkable' => 'walkability-status-1',
+        // corrispondono ai valori 1, 0, 3 e 4 della scala, e il loro `sort_order` — che li' era
+        // la posizione — lo riporta al valore-indicatore `align()`. «Sconosciuta» finisce
+        // sull'1 e «non percorribile» sullo 0, perche' Forestas ha invertito i due estremi
+        // (oc:9077).
+        'walkability-status-unknown' => 'walkability-status-1',
+        'walkability-status-not-walkable' => 'walkability-status-0',
         'walkability-status-partially-walkable' => 'walkability-status-3',
         'walkability-status-walkable' => 'walkability-status-4',
     ];

@@ -100,7 +100,7 @@
     ":level of :total": ":level su :total",
     "status updated on": "stato aggiornato il",
     "Note:": "Nota:",
-    "Validation: under review": "In validazione o in revisione",
+    "Validation: under check": "In fase di controllo, prima validazione o revisione",
     "Accessible for tourists": "Accessibile Turistico",
     "Accessible for hikers": "Accessibile Escursionistico",
     "Accessible for expert hikers": "Accessibile Escursionistico per Esperti",
@@ -152,8 +152,8 @@
     "See the page on the website": "Scopri di più sul sito",
     "Validation: not catalogued": "Non ancora catalogato",
     "Validation: first registration": "In fase di accreditamento — primo accatastamento",
-    "Validation: incomplete walkability": "Incompleta percorribilità",
-    "Validation: registration completed": "Iter di accatastamento completato",
+    "Validation: partial accreditation": "Accreditamento parziale (verifiche documentali parziali)",
+    "Validation: registration completed": "Iter di accatastamento completato (inserito nel catasto regionale)",
     "Validation: validated stage by stage": "Tracciato validato tappa per tappa",
     "Validation: complete and managed": "Tracciato completo e gestito"
 }

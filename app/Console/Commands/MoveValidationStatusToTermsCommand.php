@@ -64,7 +64,9 @@ class MoveValidationStatusToTermsCommand extends Command
      */
     private const TERRAIN_VALUES = [
         'percorribile' => 'walkability-status-4',
-        'non_percorribile' => 'walkability-status-1',
+        // Lo 0, non l'1: i due estremi della scala sono invertiti rispetto al testo della
+        // delibera dalla correzione di Forestas (oc:9077).
+        'non_percorribile' => 'walkability-status-0',
     ];
 
     public function handle(): int

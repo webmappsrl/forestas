@@ -59,8 +59,8 @@ final class ForestasPrintSheet
     private const VALIDATION_LEVELS = [
         'validation-status-0' => [0, 'Validation: not catalogued'],
         'validation-status-1' => [1, 'Validation: first registration'],
-        'validation-status-2' => [2, 'Validation: under review'],
-        'validation-status-3' => [3, 'Validation: incomplete walkability'],
+        'validation-status-2' => [2, 'Validation: under check'],
+        'validation-status-3' => [3, 'Validation: partial accreditation'],
         'validation-status-4' => [4, 'Validation: registration completed'],
         'validation-status-5' => [5, 'Validation: validated stage by stage'],
         'validation-status-6' => [6, 'Validation: complete and managed'],
@@ -87,10 +87,17 @@ final class ForestasPrintSheet
     /**
      * Colore di stato del design system (`st-*`, «sempre con numero ed etichetta») per fasce,
      * uguali nelle due scale: la delibera colora i valori a gruppi, non uno per uno — rosso fino
-     * all'1, arancione sul 2 e sul 3, verde dal 4 in su. Il livello 0 resta `ink-3`, perche' li'
-     * la scheda dice che il dato non c'e'.
+     * all'1, arancione sul 2 e sul 3, verde dal 4 in su. Sull'accatastamento il livello 0 resta
+     * `ink-3`, perche' li' vuol dire «non ancora catalogato»; sulla percorribilita' no, vedi
+     * `WALKABILITY_COLORS`.
      */
     private const STATUS_COLORS = [1 => 'st-1', 2 => 'st-3', 3 => 'st-3', 4 => 'st-4', 5 => 'st-4', 6 => 'st-4'];
+
+    /**
+     * La percorribilita' colora anche lo 0, perche' li' non e' un dato mancante ma «Non
+     * percorribile» (oc:9077): il rosso e' lo stesso dell'1 dell'accatastamento.
+     */
+    private const WALKABILITY_COLORS = [0 => 'st-1'] + self::STATUS_COLORS;
 
     /** Gradi di accessibilità dell'Allegato H: sigla => [livello, chiave del nome esteso]. */
     private const ACCESSIBILITY_GRADES = [
@@ -402,13 +409,15 @@ final class ForestasPrintSheet
         if ($term !== null) {
             $suffix = substr((string) $term->identifier, strlen(WalkabilityService::taxonomyIdentifier()) + 1);
             $level = self::WALKABILITY_LEVELS[$suffix] ?? 0;
-            $color = self::STATUS_COLORS[$level] ?? null;
+            $color = self::WALKABILITY_COLORS[$level];
             $name = self::termName($term, $locale) ?? $missing;
             $value = self::scaleValue($level, self::WALKABILITY_TOTAL, $name, $locale);
         }
 
         $band = ['title' => self::label('Walkability', $locale), 'body' => $missing];
-        if ($level > 0) {
+        // La banda si riempie quando lo stato c'e', non quando il valore e' maggiore di zero: da
+        // oc:9077 lo 0 e' «Non percorribile», uno stato dichiarato come gli altri.
+        if ($term !== null) {
             $detail = app(WalkabilityDetailService::class)->forTrack($track);
             $date = self::date($detail['last_update'] ?? null);
             $note = self::text($detail['description'] ?? null);

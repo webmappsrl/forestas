@@ -37,8 +37,13 @@ class WalkabilityInconsistencyService
         'validation-status-6',
     ];
 
-    /** «Sconosciuta / non verificato», il valore 0 del §5.1.2. */
-    private const UNKNOWN_WALKABILITY = 'walkability-status-0';
+    /**
+     * «Non verificato (percorribilita' sconosciuta o non attestabile)»: e' il valore **1** della
+     * scala, non lo 0, perche' Forestas ha invertito i due estremi rispetto al testo della
+     * delibera (oc:9077). Lo 0 e' «Non percorribile», che e' un'informazione dichiarata e quindi
+     * non fa anomalia.
+     */
+    private const UNKNOWN_WALKABILITY = 'walkability-status-1';
 
     public function recalculate(): void
     {
