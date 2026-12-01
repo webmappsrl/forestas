@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Services\Import;
 
+use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Dto\Api\ApiPoiResponse;
 use App\Dto\Api\ApiTrackResponse;
 use App\Dto\Import\PoiPropertiesData;
@@ -43,25 +44,6 @@ class SardegnaSentieriImportService
 
     /** Forestas: una sola app nel progetto; tutti gli import usano questo id. */
     public const IMPORT_APP_ID = 1;
-
-    /** Identifier dell'attività che raggruppa i cammini (oc:8827). */
-    public const CAMMINO_ACTIVITY_IDENTIFIER = 'walk';
-
-    /**
-     * Tipo del tracciato in Drupal -> identifier dell'attività che ne nasce.
-     *
-     * L'identifier era `sardegnasentieri:type:<tipo>`: portava il nome della sorgente, che va
-     * dismessa, e una parola italiana. Il tipo alla fonte resta `sentiero` e `itinerario`, ed è
-     * questa mappa a tradurlo.
-     *
-     * @var array<string, string>
-     */
-    public const TYPE_ACTIVITIES = [
-        'sentiero' => 'trail',
-        'itinerario' => 'itinerary',
-    ];
-
-    public const CAMMINO_ACTIVITY_NAME = 'Cammini di Sardegna';
 
     /** Termine «Cammini di Sardegna» di `field_tipologia_itinerario` in Drupal (oc:8827). */
     public const CAMMINI_TERM_ID = '4728';
@@ -819,8 +801,9 @@ class SardegnaSentieriImportService
     }
 
     /**
-     * Scrive tutte le attività della traccia con un solo `sync()`: termini
-     * `tipologia_sentieri`, attività derivata dal tipo, attività dei cammini.
+     * Scrive tutte le attività della traccia con un solo `sync()`: sono quelle dei termini
+     * `tipologia_sentieri`. Il tipo di percorso (sentiero, itinerario, cammino) non è
+     * un'attività: vive nei termini di `route-type` (oc:9086).
      *
      * Il `sync()` gira senza eventi: l'observer del pivot accoda un job di
      * ricalcolo dei layer per ogni riga aggiunta o tolta, migliaia a ogni
@@ -836,74 +819,9 @@ class SardegnaSentieriImportService
             ->filter()
             ->all();
 
-        if ($response->type !== null && $response->type !== '') {
-            $identifier = self::TYPE_ACTIVITIES[$response->type] ?? null;
-
-            if ($identifier !== null) {
-                $ids[] = $this->resolveActivityByIdentifier($identifier, ucfirst($response->type))->id;
-            }
-        }
-
-        if (in_array(self::CAMMINI_TERM_ID, $response->taxonomies->tipologia_itinerari, true)) {
-            $ids[] = $this->resolveActivityByIdentifier(
-                self::CAMMINO_ACTIVITY_IDENTIFIER,
-                self::CAMMINO_ACTIVITY_NAME
-            )->id;
-        }
-
         $ids = array_values(array_unique($ids));
 
         TaxonomyActivityable::withoutEvents(fn () => $ecTrack->taxonomyActivities()->sync($ids));
-    }
-
-    /**
-     * L'attivita' con questo identifier, creandola se manca.
-     *
-     * I job di import girano a decine in parallelo e i tipi si ripetono:
-     * `sentiero` arriva da centinaia di tracciati. Un `firstOrNew` seguito da
-     * un `save` sono due passi distinti, quindi due job che leggono insieme
-     * non trovano nulla e inseriscono entrambi: il perdente riceve una
-     * violazione di unicita' su `identifier`, muore, e rientra in coda in
-     * fondo — dietro il post-processing accodato nel frattempo. Un solo job
-     * caduto cosi' tiene il batch aperto per ore, e il ricalcolo delle
-     * anomalie agganciato alla sua fine non parte (oc:8607).
-     *
-     * La corsa non si assorbe catturando l'eccezione: sotto una transazione
-     * Postgres la aborta, e ogni query successiva — la rilettura compresa —
-     * fallisce. Si evita a monte, con un inserimento che sul conflitto non
-     * fa nulla: chi arriva secondo rilegge la riga del primo, che e'
-     * esattamente quella che voleva scrivere.
-     */
-    private function resolveActivityByIdentifier(string $identifier, string $fallbackName): TaxonomyActivity
-    {
-        $existing = TaxonomyActivity::query()->where('identifier', $identifier)->first();
-
-        if ($existing !== null) {
-            if (empty($existing->getAttribute('icon'))) {
-                $existing->setAttribute('icon', $this->resolveIconNameByIdentifier($identifier));
-                $existing->saveQuietly();
-            }
-
-            return $existing;
-        }
-
-        $now = now();
-
-        TaxonomyActivity::query()->insertOrIgnore([
-            'identifier' => $identifier,
-            'name' => json_encode(['it' => $fallbackName], JSON_UNESCAPED_UNICODE),
-            'icon' => $this->resolveIconNameByIdentifier($identifier),
-            'created_at' => $now,
-            'updated_at' => $now,
-        ]);
-
-        $activity = TaxonomyActivity::query()->where('identifier', $identifier)->first();
-
-        if ($activity === null) {
-            throw new \RuntimeException("Impossibile risolvere l'attivita' {$identifier} dopo l'inserimento.");
-        }
-
-        return $activity;
     }
 
     /**
@@ -1999,10 +1917,30 @@ class SardegnaSentieriImportService
     }
 
     /**
+     * Scrive il nome del termine Drupal, in tutte le lingue che Drupal manda.
+     *
+     * Fanno eccezione le attività dichiarate in `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`
+     * (le sette di Forestas): il loro nome lo decide Forestas e l'import non lo tocca (oc:9086);
+     * solo se la riga è nuova le dà i nomi di Forestas, perché non può restare senza.
+     * Ogni altra riga, tipi di POI compresi, prende il nome dall'import come prima.
+     *
      * @param  array{name: string, names: array<string, string>}  $data
      */
     private function applyTaxonomyNames(TaxonomyPoiType|TaxonomyActivity $taxonomy, array $data): void
     {
+        if ($taxonomy instanceof TaxonomyActivity
+            && array_key_exists((string) $taxonomy->identifier, ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES)) {
+            // Una riga nuova non può nascere senza nome (colonna NOT NULL): se l'import arriva
+            // prima del comando di configurazione, le dà i nomi di Forestas, mai quelli di Drupal.
+            if (! $taxonomy->exists) {
+                foreach (ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES[$taxonomy->identifier] as $langcode => $value) {
+                    $taxonomy->setTranslation('name', $langcode, $value);
+                }
+            }
+
+            return;
+        }
+
         $taxonomy->setTranslation('name', 'it', $data['name']);
         foreach ($data['names'] as $langcode => $value) {
             if ($langcode !== 'it') {

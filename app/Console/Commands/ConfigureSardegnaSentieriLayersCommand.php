@@ -25,8 +25,9 @@ use Wm\WmPackage\Models\TaxonomyWhereable;
  * per questo il layer dei percorsi accessibili prende tutti e tre i termini della scala: dentro
  * la stessa tassonomia il filtro è in OR (oc:8910).
  *
- * Lo chiama l'import con `--reset`, quindi su collaudo gira ogni notte da solo: è idempotente e
- * non va più lanciato a mano dopo il reset.
+ * Lo chiama l'import a ogni giro, con o senza `--reset` (oc:9086), quindi su UAT gira da solo, ogni
+ * ora: è idempotente e non va lanciato a mano. Una modifica ai filtri dei layer fatta in Nova
+ * viene sovrascritta all'import successivo.
  *
  * **Questo comando è la definizione dei filtri di quei quattro layer**: quello che non è scritto
  * in `LAYER_TERMS` non deve stare sul layer. Un criterio in più non si somma, si moltiplica —

@@ -502,7 +502,7 @@ it('rimuove le TaxonomyActivity quando la API restituisce lista vuota (fix P1)',
             'gpx' => ['http://example.com/track.gpx'],
             'taxonomies' => [
                 'categorie_fruibilita_sentieri' => ['111'],
-                'tipologia_sentieri' => [],
+                'tipologia_sentieri' => ['111'],
             ],
         ]])
     );
@@ -510,7 +510,9 @@ it('rimuove le TaxonomyActivity quando la API restituisce lista vuota (fix P1)',
     $client->shouldReceive('getTaxonomy')->with('categorie_fruibilita_sentieri')->andReturn([
         '111' => ['geohub_identifier' => 'escursionismo', 'name' => 'Escursionismo'],
     ]);
-    $client->shouldReceive('getTaxonomy')->with('tipologia_sentieri')->andReturn([]);
+    $client->shouldReceive('getTaxonomy')->with('tipologia_sentieri')->andReturn([
+        '111' => ['geohub_identifier' => 'escursionismo', 'name' => 'Escursionismo'],
+    ]);
 
     (makeServiceWith($client))->importTrack(75);
 
@@ -522,15 +524,13 @@ it('rimuove le TaxonomyActivity quando la API restituisce lista vuota (fix P1)',
     $client2->shouldReceive('getTrackDetail')->andReturn(minimalTrackFeature(75));
     (makeServiceWith($client2))->importTrack(75);
 
-    // Resta solo l'activity derivata dal `type` del track, che syncTrackActivities()
-    // riaggancia sempre: quella importata dalle tassonomie deve sparire.
+    // Il tipo del tracciato non genera più attività (oc:9086): quella importata dalle
+    // tassonomie deve sparire e non resta niente.
     $identifiers = $track->fresh()->taxonomyActivities()->pluck('identifier')->all();
-    expect($identifiers)
-        ->not->toContain('escursionismo')
-        ->toBe(['trail']);
+    expect($identifiers)->toBe([]);
 });
 
-it('scrive l attività dei cammini sugli itinerari con il termine Cammini di Sardegna (oc:8827)', function () {
+it('non crea attività dal tipo del tracciato né dal termine dei cammini (oc:9086)', function () {
     $client = mockSardegnaSentieriSource();
     $client->shouldReceive('getTrackDetail')->andReturn(
         minimalTrackFeature(75, ['properties' => [
@@ -544,13 +544,14 @@ it('scrive l attività dei cammini sugli itinerari con il termine Cammini di Sar
 
     (makeServiceWith($client))->importTrack(75);
 
-    $identifiers = EcTrack::first()->taxonomyActivities()->pluck('identifier')->all();
-    expect($identifiers)->toHaveCount(2)
-        ->toContain('itinerary')
-        ->toContain(SardegnaSentieriImportService::CAMMINO_ACTIVITY_IDENTIFIER);
+    expect(TaxonomyActivity::query()->whereIn('identifier', ['trail', 'itinerary', 'walk'])->count())
+        ->toBe(0)
+        ->and(EcTrack::first()->taxonomyActivities()->count())->toBe(0);
 });
 
-it('toglie l attività dei cammini quando il termine sparisce (oc:8827)', function () {
+it('un cammino tiene il termine route-type-walk e non quello di itinerario (oc:9086)', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
     $client = mockSardegnaSentieriSource();
     $client->shouldReceive('getTrackDetail')->andReturn(
         minimalTrackFeature(75, ['properties' => [
@@ -561,43 +562,92 @@ it('toglie l attività dei cammini quando il termine sparisce (oc:8827)', functi
     );
     $client->shouldReceive('getGpxContent')->andReturn(gpxWithoutNamespace());
     $client->shouldReceive('getTaxonomy')->andReturn([]);
+
     (makeServiceWith($client))->importTrack(75);
 
-    $client2 = mockSardegnaSentieriSource();
-    $client2->shouldReceive('getTrackDetail')->andReturn(
-        minimalTrackFeature(75, ['properties' => [
-            'gpx' => ['http://example.com/track.gpx'],
-            'type' => 'itinerario',
-            'taxonomies' => ['tipologia_itinerari' => []],
-        ]])
-    );
-    $client2->shouldReceive('getGpxContent')->andReturn(gpxWithoutNamespace());
-    $client2->shouldReceive('getTaxonomy')->andReturn([]);
-    (makeServiceWith($client2))->importTrack(75);
-
-    expect(EcTrack::first()->taxonomyActivities()->pluck('identifier')->all())
-        ->toBe(['itinerary']);
+    $identifiers = EcTrack::first()->taxonomyTerms()->pluck('identifier')->all();
+    expect($identifiers)->toContain('route-type-walk');
+    expect($identifiers)->not->toContain('route-type-itinerary');
 });
 
 it('non accoda job dei layer quando l import scrive le attività (oc:8827)', function () {
     $activity = TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create([
-        'identifier' => 'trail',
-        'name' => 'Sentiero',
+        'identifier' => 'hiking',
+        'name' => 'Escursionismo',
     ]));
-    $layer = Layer::factory()->createQuietly(['name' => ['it' => 'Sentieri', 'en' => 'Sentieri'], 'properties' => []]);
+    $layer = Layer::factory()->createQuietly(['name' => ['it' => 'Escursionismo', 'en' => 'Hiking'], 'properties' => []]);
     $layer->taxonomyActivities()->attach($activity->id);
 
     Bus::fake();
 
     $client = mockSardegnaSentieriSource();
-    $client->shouldReceive('getTrackDetail')->andReturn(minimalTrackFeature(75, ['properties' => ['gpx' => ['http://example.com/track.gpx']]]));
+    $client->shouldReceive('getTrackDetail')->andReturn(minimalTrackFeature(75, ['properties' => [
+        'gpx' => ['http://example.com/track.gpx'],
+        'taxonomies' => ['tipologia_sentieri' => ['111']],
+    ]]));
     $client->shouldReceive('getGpxContent')->andReturn(gpxWithoutNamespace());
+    $client->shouldReceive('getTaxonomy')->with('tipologia_sentieri')->andReturn([
+        '111' => ['geohub_identifier' => 'hiking', 'name' => 'Escursionismo'],
+    ]);
     $client->shouldReceive('getTaxonomy')->andReturn([]);
     (makeServiceWith($client))->importTrack(75);
 
     expect(EcTrack::first()->taxonomyActivities()->pluck('identifier')->all())
-        ->toBe(['trail']);
+        ->toBe(['hiking']);
     Bus::assertNotDispatched(SyncAutoLayerAfterTrackTaxonomyChangeJob::class);
+});
+
+// ---------------------------------------------------------------------------
+// importTrackTaxonomies — il nome delle sette attività dichiarate (oc:9086)
+// ---------------------------------------------------------------------------
+
+it("non riscrive il nome di un'attività dichiarata (oc:9086)", function () {
+    // hiking ha già il nome deciso da Forestas; l'import porta quello di Drupal e non deve vincere
+    TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create([
+        'identifier' => 'hiking',
+        'name' => ['it' => 'Escursionismo', 'en' => 'Hiking'],
+    ]));
+
+    $client = mockSardegnaSentieriSource();
+    $client->shouldReceive('getTaxonomy')->andReturnUsing(fn (string $vocabulary) => $vocabulary === 'tipologia_sentieri'
+        ? ['20' => ['geohub_identifier' => 'hiking', 'name' => ['it' => 'Alte vie', 'en' => 'High routes']]]
+        : []);
+    $client->shouldReceive('getTaxonomyWarnings')->andReturn([]);
+    (makeServiceWith($client))->importAll();
+
+    $hiking = TaxonomyActivity::where('identifier', 'hiking')->firstOrFail();
+    expect($hiking->getTranslation('name', 'it', false))->toBe('Escursionismo')
+        ->and($hiking->getTranslation('name', 'en', false))->toBe('Hiking')
+        ->and($hiking->properties['source_id'])->toBe('20');
+});
+
+it('una riga dichiarata nuova nasce con i nomi di Forestas e non con quelli di Drupal (oc:9086)', function () {
+    // database vuoto: nessuna riga hiking preesistente; Drupal manda nomi diversi dai nostri
+    expect(TaxonomyActivity::where('identifier', 'hiking')->exists())->toBeFalse();
+
+    $client = mockSardegnaSentieriSource();
+    $client->shouldReceive('getTaxonomy')->andReturnUsing(fn (string $vocabulary) => $vocabulary === 'tipologia_sentieri'
+        ? ['20' => ['geohub_identifier' => 'hiking', 'name' => ['it' => 'Alte vie', 'en' => 'High routes']]]
+        : []);
+    $client->shouldReceive('getTaxonomyWarnings')->andReturn([]);
+    (makeServiceWith($client))->importAll();
+
+    $hiking = TaxonomyActivity::where('identifier', 'hiking')->firstOrFail();
+    expect($hiking->getTranslation('name', 'it', false))->toBe('Escursionismo')
+        ->and($hiking->getTranslation('name', 'en', false))->toBe('Hiking');
+});
+
+it("scrive il nome di un'attività non dichiarata, in tutte le lingue (oc:9086)", function () {
+    $client = mockSardegnaSentieriSource();
+    $client->shouldReceive('getTaxonomy')->andReturnUsing(fn (string $vocabulary) => $vocabulary === 'tipologia_sentieri'
+        ? ['30' => ['geohub_identifier' => 'speleologia', 'name' => ['it' => 'Speleologia', 'en' => 'Caving']]]
+        : []);
+    $client->shouldReceive('getTaxonomyWarnings')->andReturn([]);
+    (makeServiceWith($client))->importAll();
+
+    $new = TaxonomyActivity::where('identifier', 'speleologia')->firstOrFail();
+    expect($new->getTranslation('name', 'it', false))->toBe('Speleologia')
+        ->and($new->getTranslation('name', 'en', false))->toBe('Caving');
 });
 
 // ---------------------------------------------------------------------------
@@ -631,7 +681,7 @@ it('il Command non marca come rimossi i POI presenti nella API', function () {
     expect($poi->properties['forestas']['deleted_from_source'] ?? false)->toBeFalse();
 });
 
-it('il Command marca come deleted_from_source i POI non più nell\'API (fix P5)', function () {
+it("il Command marca come deleted_from_source i POI non più nell'API (fix P5)", function () {
     $app = sardegnaSentieriApp();
 
     // POI nel DB con ID 99, non presente nell'API (lista vuota)
@@ -658,7 +708,7 @@ it('il Command marca come deleted_from_source i POI non più nell\'API (fix P5)'
     expect($poi->properties['forestas']['deleted_from_source'])->toBeTrue();
 });
 
-it('il Command marca come deleted_from_source i Track non più nell\'API (fix P5)', function () {
+it("il Command marca come deleted_from_source i Track non più nell'API (fix P5)", function () {
     $app = sardegnaSentieriApp();
 
     EcTrack::factory()->create([
@@ -857,48 +907,4 @@ it('segnala nel messaggio quando la sorgente non pubblica alcun GPX', function (
 
     expect(fn () => makeServiceWith($client)->importTrack(76))
         ->toThrow(RuntimeException::class, 'the source published no GPX url');
-});
-
-it('assorbe la corsa di due job che creano insieme la stessa activity di tipo (oc:8607)', function () {
-    // Riproduce la corsa vera: fra il SELECT di firstOrNew e l'INSERT, un
-    // altro job scrive la stessa riga. Senza il fix l'INSERT viola l'unicita'
-    // e il job muore, rientrando in coda dietro il post-processing.
-    $raced = false;
-    DB::listen(function ($query) use (&$raced) {
-        if ($raced) {
-            return;
-        }
-        if (! str_contains($query->sql, 'taxonomy_activities')
-            || ! str_starts_with(strtolower(trim($query->sql)), 'select')) {
-            return;
-        }
-        if (! in_array('trail', $query->bindings, true)) {
-            return;
-        }
-
-        $raced = true;
-        DB::table('taxonomy_activities')->insert([
-            'identifier' => 'trail',
-            'name' => json_encode(['it' => 'Sentiero']),
-            'created_at' => now(),
-            'updated_at' => now(),
-        ]);
-    });
-
-    $client = mockSardegnaSentieriSource();
-    $client->shouldReceive('getTrackDetail')->andReturn(
-        minimalTrackFeature(81, ['properties' => ['gpx' => ['http://example.com/track.gpx']]])
-    );
-    $client->shouldReceive('getGpxContent')->andReturn(gpxWithoutNamespace());
-    $client->shouldReceive('getTaxonomy')->andReturn([]);
-
-    makeServiceWith($client)->importTrack(81);
-
-    expect($raced)->toBeTrue();
-
-    // Una sola riga, e il tracciato ci e' agganciato: il job ha assorbito il
-    // conflitto invece di morirci sopra.
-    expect(TaxonomyActivity::query()->where('identifier', 'trail')->count())->toBe(1);
-    expect(EcTrack::first()->taxonomyActivities()->pluck('identifier')->all())
-        ->toBe(['trail']);
 });

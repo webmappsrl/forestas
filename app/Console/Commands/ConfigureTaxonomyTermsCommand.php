@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
+use Wm\WmPackage\TrailRegistry\Services\PrimaryActivityTaxonomyInstaller;
 
 /**
  * Crea le tassonomie e i termini del modello unico delle classificazioni (oc:8910).
@@ -60,7 +61,7 @@ class ConfigureTaxonomyTermsCommand extends Command
                 ['BC', 'mtb-difficulty-BC', 2, null, 4910], ['OC', 'mtb-difficulty-OC', 3, null, 4911],
                 ['EC', 'mtb-difficulty-EC', 4, null, 4912],
             ]],
-            ['identifier' => 'horse-difficulty', 'icon' => 'txn-horse-riding', 'name' => 'Difficoltà ippovia', 'single_choice' => true, 'properties' => ['tab' => 'Activities', 'depends_on' => ['legacy' => 'activities', 'terms' => ['horse']]], 'terms' => [
+            ['identifier' => 'horse-difficulty', 'icon' => 'txn-horse-riding', 'name' => 'Difficoltà equitazione', 'single_choice' => true, 'properties' => ['tab' => 'Activities', 'depends_on' => ['legacy' => 'activities', 'terms' => ['horse']]], 'terms' => [
                 ['Facile', 'horse-difficulty-easy', 0, null, 4902],
                 ['Medio', 'horse-difficulty-medium', 1, null, 4903],
                 ['Difficile', 'horse-difficulty-hard', 2, null, 4904],
@@ -342,25 +343,25 @@ class ConfigureTaxonomyTermsCommand extends Command
     private const NUMBERED_SCALES = ['validation-status', 'walkability-status'];
 
     /**
-     * I nomi italiani delle attività (oc:8910).
+     * I nomi delle attività, in italiano e in inglese (oc:8910, oc:9086).
      *
      * Le attività vivono in `taxonomy_activities`, tabella storica che l'import di Forestas non
-     * tocca: i loro nomi sono rimasti uguali all'identifier, e in Nova — e nelle API — si legge
-     * «horse» invece di «Ippovia». Qui si allineano a come si chiamano le scale di difficoltà
-     * che dipendono da loro.
+     * crea: questa è la fonte del loro nome. Il nome «Equitazione» per `horse` (e non «Ippovia»)
+     * è voluto: un'ippovia è il percorso, non l'attività.
      *
-     * Non si toccano le righe che un nome vero ce l'hanno già.
+     * Pubblica perché l'import (`SardegnaSentieriImportService`) la legge per non sovrascrivere
+     * questi nomi con quelli di Drupal (oc:9086).
      *
-     * @var array<string, string>
+     * @var array<string, array{it: string, en: string}>
      */
-    private const ACTIVITY_NAMES = [
-        'trekking' => 'Trekking',
-        'hiking' => 'Escursionismo',
-        'mtb' => 'Mountain bike',
-        'horse' => 'Ippovia',
-        'nordic-walking' => 'Nordic Walking',
-        'educational-trails' => 'Sentiero didattico',
-        'accessible-trails' => 'Percorsi accessibili',
+    public const ACTIVITY_NAMES = [
+        'trekking' => ['it' => 'Trekking', 'en' => 'Trekking'],
+        'hiking' => ['it' => 'Escursionismo', 'en' => 'Hiking'],
+        'mtb' => ['it' => 'Mountain bike', 'en' => 'Mountain bike'],
+        'horse' => ['it' => 'Equitazione', 'en' => 'Horse riding'],
+        'accessible-trails' => ['it' => 'Percorsi accessibili', 'en' => 'Accessible trails'],
+        'nordic-walking' => ['it' => 'Nordic Walking', 'en' => 'Nordic walking'],
+        'educational-trails' => ['it' => 'Sentiero didattico', 'en' => 'Educational trail'],
     ];
 
     public function handle(): int
@@ -410,7 +411,15 @@ class ConfigureTaxonomyTermsCommand extends Command
         }
 
         $this->renameActivityIdentifiers($dry);
+        $this->removeRetiredActivities($dry);
         $renamed = $this->alignActivityNames($dry);
+        // Dopo alignActivityNames(): i termini copiano il nome che quella riga ha appena scritto.
+        // Si usa realignNames() e non install(), che a ogni import riscriverebbe i legami
+        // tassonomia-app di tutte le app. In dry-run non si chiama: scrive i nomi dei termini, e il dry-run non deve scrivere nulla.
+        $realigned = $dry ? 0 : app(PrimaryActivityTaxonomyInstaller::class)->realignNames();
+        if ($realigned > 0) {
+            $this->line("Termini dell'attività primaria riallineati: {$realigned}");
+        }
         $enabled = $this->enableForApps($dry);
 
         $this->info(($dry ? '[dry-run] ' : '')."Creati: {$created}, aggiornati: {$updated}, accesi in un'app: {$enabled}, attività rinominate: {$renamed}.");
@@ -512,19 +521,18 @@ class ConfigureTaxonomyTermsCommand extends Command
     }
 
     /**
-     * Dà alle attività il loro nome italiano, dove ancora coincide con l'identifier.
-     *
-     * Attenzione: il nome di un'attività esce nel GeoJSON e nelle API che le app leggono
-     * (`properties.taxonomy.activity`). Cambiarlo cambia cosa mostrano: qui è un miglioramento
-     * voluto — oggi le app ricevono «horse» — ma è un effetto che esce da Nova.
-     */
-    /**
      * Identifier delle attività cambiati nel tempo: vecchio => nuovo.
      *
      * Le tre righe che dicono il tipo di percorso portavano il nome della sorgente e una parola
-     * italiana (`sardegnasentieri:type:sentiero`). Si rinominano, non si ricreano: i layer
-     * «Sentieri», «Itinerari» e «Cammini di Sardegna» raccolgono le tracce proprio con queste
-     * attività, e una riga nuova accanto alla vecchia li lascerebbe vuoti.
+     * italiana (`sardegnasentieri:type:sentiero`). Si rinominano, non si ricreano: una riga
+     * nuova accanto alla vecchia lascerebbe due attività per lo stesso concetto, e le tracce già
+     * collegate alla vecchia resterebbero sulla riga sbagliata.
+     *
+     * Storia: fino a oc:8910 i layer «Sentieri», «Itinerari» e «Cammini di Sardegna» raccoglievano
+     * le tracce proprio con queste attività, ed era la ragione forte della rinomina (una riga
+     * nuova li avrebbe lasciati vuoti). Dal modello unico delle classificazioni quei layer
+     * filtrano sui termini `route-type`, e oc:9086 ha tolto del tutto queste attività (le
+     * cancella il comando dei termini) senza svuotare nessun layer: la dipendenza non c'è più.
      *
      * @var array<string, string>
      */
@@ -533,6 +541,51 @@ class ConfigureTaxonomyTermsCommand extends Command
         'sardegnasentieri:type:itinerario' => 'itinerary',
         'sardegnasentieri:cammino' => 'walk',
     ];
+
+    /**
+     * Attività da togliere, con i loro collegamenti (oc:9086, R2).
+     *
+     * `trail`, `itinerary` e `walk` dicevano il tipo di percorso, che ora sta nei termini della
+     * famiglia `route-type`. Ci sono anche i tre identifier vecchi di `RENAMED_ACTIVITIES`: su un
+     * ambiente mai rinominato esistono ancora, e `renameActivityIdentifiers()` si limita a un
+     * avviso quando trova sia la vecchia sia la nuova riga.
+     *
+     * @var list<string>
+     */
+    private const RETIRED_ACTIVITIES = [
+        'trail',
+        'itinerary',
+        'walk',
+        'sardegnasentieri:type:sentiero',
+        'sardegnasentieri:type:itinerario',
+        'sardegnasentieri:cammino',
+    ];
+
+    /**
+     * Toglie le attività del tipo di percorso insieme ai loro collegamenti (oc:9086, R2).
+     *
+     * Non è `removeRetired()`, che si rifiuta di cancellare davanti ai collegamenti: qui i
+     * collegamenti sono proprio il duplicato da togliere. La stessa informazione vive nei termini
+     * `route-type`, che l'import scrive in parallelo e che sono più corretti: è una sostituzione
+     * già avvenuta, non una cancellazione rischiosa. Gira a ogni import, quindi una riga
+     * ricreata altrove sparisce al giro dopo.
+     */
+    private function removeRetiredActivities(bool $dry): void
+    {
+        foreach (self::RETIRED_ACTIVITIES as $identifier) {
+            $row = TaxonomyActivity::query()->where('identifier', $identifier)->first();
+            if ($row === null) {
+                continue;
+            }
+
+            $links = DB::table('taxonomy_activityables')->where('taxonomy_activity_id', $row->id)->count();
+            $this->line(($dry ? '[dry-run] ' : '')."Tolgo l'attività {$identifier} e i suoi {$links} collegamenti");
+            if (! $dry) {
+                DB::table('taxonomy_activityables')->where('taxonomy_activity_id', $row->id)->delete();
+                $row->delete();
+            }
+        }
+    }
 
     /**
      * Rinomina le attività che hanno cambiato identifier, tenendosi le loro relazioni.
@@ -560,26 +613,42 @@ class ConfigureTaxonomyTermsCommand extends Command
         }
     }
 
+    /**
+     * Scrive su ogni attività il nome di `ACTIVITY_NAMES`, in italiano e in inglese.
+     *
+     * Non c'è più la guardia che lasciava stare un nome già scritto a mano: i nomi devono restare
+     * uguali fra `taxonomy_activities`, i termini `primary-activity` e la pagina delle API, e una
+     * modifica fatta in Nova spezzerebbe quell'allineamento in silenzio. Il comando gira a ogni
+     * import, anche orario: una correzione fatta a mano in Nova viene riscritta entro un'ora, ed è
+     * voluto. Il nome lo decide il codice.
+     *
+     * Ritorna le righe cambiate: quelle già a posto non si contano, così il riepilogo scende a zero.
+     */
     private function alignActivityNames(bool $dry): int
     {
         $renamed = 0;
 
-        foreach (self::ACTIVITY_NAMES as $identifier => $name) {
+        foreach (self::ACTIVITY_NAMES as $identifier => $names) {
             $activity = TaxonomyActivity::query()->where('identifier', $identifier)->first();
             if ($activity === null) {
                 continue;
             }
 
-            $current = $activity->getTranslation('name', 'it', false);
-            // Si tocca solo chi non ha ancora un nome proprio: un nome scritto a mano resta.
-            if ($current !== '' && $current !== null && $current !== $identifier) {
+            $current = [];
+            foreach ($names as $locale => $name) {
+                $current[$locale] = $activity->getTranslation('name', $locale, false);
+            }
+            if ($current === $names) {
                 continue;
             }
 
-            $this->line(($dry ? '[dry-run] ' : '')."Rinomino l'attività {$identifier}: \"{$current}\" -> \"{$name}\"");
+            $this->line(($dry ? '[dry-run] ' : '')."Rinomino l'attività {$identifier}: \"{$current['it']}\" -> \"{$names['it']}\"");
             $renamed++;
             if (! $dry) {
-                $activity->setTranslation('name', 'it', $name)->save();
+                foreach ($names as $locale => $name) {
+                    $activity->setTranslation('name', $locale, $name);
+                }
+                $activity->save();
             }
         }
 

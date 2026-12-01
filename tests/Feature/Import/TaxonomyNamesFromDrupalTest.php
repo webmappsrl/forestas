@@ -64,7 +64,7 @@ it('usa il nome del termine Drupal e non l\'identifier', function () {
             '10' => ['geohub_identifier' => 'monumental-tree', 'name' => ['it' => 'Alberi monumentali']],
         ],
         'tipologia_sentieri' => [
-            '20' => ['geohub_identifier' => 'hiking', 'name' => ['it' => 'Escursionismo']],
+            '20' => ['geohub_identifier' => 'speleologia', 'name' => ['it' => 'Speleologia']],
         ],
     ])->importAll();
 
@@ -72,8 +72,8 @@ it('usa il nome del termine Drupal e non l\'identifier', function () {
     expect($poiType->getTranslation('name', 'it'))->toBe('Alberi monumentali')
         ->and($poiType->identifier)->toBe('monumental-tree');
 
-    $activity = TaxonomyActivity::where('identifier', 'hiking')->firstOrFail();
-    expect($activity->getTranslation('name', 'it'))->toBe('Escursionismo');
+    $activity = TaxonomyActivity::where('identifier', 'speleologia')->firstOrFail();
+    expect($activity->getTranslation('name', 'it'))->toBe('Speleologia');
 });
 
 it('non cambia l\'identifier, così non nascono termini doppi', function () {

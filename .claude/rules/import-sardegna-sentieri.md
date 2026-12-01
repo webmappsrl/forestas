@@ -31,11 +31,11 @@ da GeoHub. Comando `sardegnasentieri:import`, service
   [docs/knowledge/8806-filtro-ec-tracce.md](../../docs/knowledge/8806-filtro-ec-tracce.md) (oc:8827)
 - **Un layer di tipologia senza termini viene saltato dal ricalcolo**, e resta una mappa vuota.
   Dal modello unico i layer si legano ai termini di «Tipo percorso», non più alle attività
-  storiche, e `sardegnasentieri:configure-layers` lo fa l'import con `--reset`: dopo il reset
-  notturno non c'è più niente da lanciare a mano. Su un ambiente senza reset notturno il comando
-  va lanciato una volta dopo il deploy. Un layer assente su quell'ambiente viene saltato con un
+  storiche, e `sardegnasentieri:configure-layers` lo fa l'import a **ogni** giro, con o senza
+  `--reset`: non c'è niente da lanciare a mano, e una modifica ai filtri dei layer fatta in Nova
+  viene sovrascritta all'import successivo. Un layer assente su quell'ambiente viene saltato con un
   avvertimento, non fa fallire gli altri — vedi
-  [docs/knowledge/8806-filtro-ec-tracce.md](../../docs/knowledge/8806-filtro-ec-tracce.md) (oc:8827, oc:8910)
+  [docs/knowledge/8806-filtro-ec-tracce.md](../../docs/knowledge/8806-filtro-ec-tracce.md) (oc:8827, oc:8910, oc:9086)
 - **Mai passare `--fresh` a `sardegnasentieri:configure-taxonomy-terms` da un percorso
   automatico**: svuota `taxonomy_terms`, e `taxonomy_termables` cade in cascata portando via anche
   le relazioni dei layer, che con l'import non c'entrano. I termini rinascono con id nuovi e i layer

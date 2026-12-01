@@ -75,7 +75,7 @@ sono più un campo a sé: stanno nel tab «Classifications» con le altre tasson
 | Tre interi dell'inclusività (`forestas_inclusivity_physical`, `_aids`, `_digital`) | A mano, in Nova | Non li tocca |
 | Due testi (`properties->forestas->inclusivity_independent_use`, `..._assistance`) | A mano, in Nova | Non li tocca |
 | Grado di accessibilità e disabilità accolte | A mano, in Nova | Li sostituisce **solo se** Drupal ha almeno un termine di accessibilità per quel sentiero (oggi 2 sentieri su 614) |
-| Le cinque scale di difficoltà (escursionistica, mtb, ippovia, nordic walking, mobilità dolce) | Da Drupal | Le **sostituisce a ogni import**: ciò che si compila a mano in queste tassonomie si perde al reimport del sentiero |
+| Le cinque scale di difficoltà (escursionistica, mtb, equitazione, nordic walking, mobilità dolce) | Da Drupal | Le **sostituisce a ogni import**: ciò che si compila a mano in queste tassonomie si perde al reimport del sentiero. Fa eccezione il **nome** delle attività e della scala: lo decide `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES` (es. «Difficoltà equitazione», già «ippovia»), non Drupal, e l'import non lo sovrascrive (oc:9086) |
 
 Le tassonomie create da Nova (tematismi, tipo percorso) non sono toccate dall'import.
 
