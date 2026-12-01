@@ -46,7 +46,7 @@ class ConfigureTaxonomyTermsCommand extends Command
      * serve all'import per riconoscere il termine alla fonte, ed e' un dato di provenienza, non
      * il nome della cosa. Quando Drupal verra' dismesso, sparisce senza toccare altro.
      *
-     * @return list<array{identifier: string, icon?: string|null, name: string, single_choice: bool, properties?: array<string, mixed>, terms: list<array{0: string, 1: string, 2: int, 3?: string|null, 4?: int|null}>}>
+     * @return list<array{identifier: string, icon?: string|null, name: string, single_choice: bool, properties?: array<string, mixed>, terms: list<array{0: string, 1: string, 2: int, 3?: string|null, 4?: int|null}>, terms_en?: array<string, string>}>
      */
     public static function taxonomies(): array
     {
@@ -135,11 +135,49 @@ class ConfigureTaxonomyTermsCommand extends Command
                 // accende il dominio. I sentieri che li portavano li sposta
                 // `sardegnasentieri:move-walkability`, da lanciare **prima** di
                 // questa modifica su un database che li ha ancora.
-                ['Non verificato', 'validation-status-unverified', 0],
-                ['In revisione-validazione', 'validation-status-under-review', 2],
-                ['In pre-accatastamento o manutenzione', 'validation-status-pre-registration', 3],
-                ['Validato', 'validation-status-validated', 5],
-                ['Certificato', 'validation-status-certified', 6],
+                // I sette stati del §5.1.1 dell'Allegato I alla Delib.G.R. n. 40/40 del
+                // 29.7.2026 (Linee guida regionali per la R.E.S.). Il terzo elemento e' il
+                // `sort_order`, che qui *e'* il valore-indicatore del documento: l'identifier lo
+                // rispecchia, e `StatusScalesTest` verifica che i due numeri non divergano.
+                // Le etichette dei valori 2, 3 e 4 sono quelle corrette da Forestas il 30
+                // novembre 2026 (oc:9077), che su questo punto valgono piu' del testo della
+                // delibera: il 3 non parla piu' di percorribilita' ma di documentazione.
+                ['Non ancora catalogato', 'validation-status-0', 0],
+                ['In fase di accreditamento — primo accatastamento', 'validation-status-1', 1],
+                ['In fase di controllo, prima validazione o revisione', 'validation-status-2', 2],
+                ['Accreditamento parziale (verifiche documentali parziali)', 'validation-status-3', 3],
+                ['Iter di accatastamento completato (inserito nel catasto regionale)', 'validation-status-4', 4],
+                ['Tracciato validato tappa per tappa', 'validation-status-5', 5],
+                ['Tracciato completo e gestito', 'validation-status-6', 6],
+            ]],
+            // Percorribilita' (oc:9074): i sei stati del §5.1.2 dell'Allegato I. La famiglia la
+            // dichiara forestas e non piu' il package, perche' le Linee guida sono un documento
+            // della Regione Sardegna mentre il package e' condiviso fra shard: li' resta la
+            // scala generica a quattro valori di `WalkabilityTaxonomyInstaller`. Il nome della
+            // famiglia deve restare quello di `wm-package.features.trail_registry.walkability_taxonomy`,
+            // che e' come il dominio del Catasto la ritrova.
+            // I valori 0 e 1 sono invertiti rispetto al testo della delibera, dove lo 0 e'
+            // «sconosciuta o non verificata»: li ha scambiati Forestas nella risposta del 30
+            // novembre 2026 (oc:9077), e vale quella. Lo 0 e' quindi un giudizio negativo
+            // esplicito, non l'assenza di informazione: chi cerca «non verificato» deve puntare
+            // a `walkability-status-1`.
+            ['identifier' => 'walkability-status', 'name' => 'Percorribilità', 'single_choice' => true, 'terms' => [
+                ['Non percorribile', 'walkability-status-0', 0, 'wm-icon-close'],
+                ['Non verificato (percorribilità sconosciuta o non attestabile)', 'walkability-status-1', 1, 'wm-icon-question'],
+                ['Verifiche necessarie o in corso', 'walkability-status-2', 2],
+                ['Parzialmente percorribile / in manutenzione', 'walkability-status-3', 3, 'wm-icon-alert'],
+                ['Tracciato percorribile', 'walkability-status-4', 4, 'wm-icon-check'],
+                ['Tracciato controllato', 'walkability-status-5', 5],
+            ], 'terms_en' => [
+                // L'inglese della percorribilita' lo scriveva l'installer del package, e senza
+                // questa mappa andrebbe perso al primo riallineamento: `align()` tocca solo le
+                // lingue che gli vengono passate.
+                'walkability-status-0' => 'Not walkable',
+                'walkability-status-1' => 'Not verified (walkability unknown or not attestable)',
+                'walkability-status-2' => 'Checks needed or in progress',
+                'walkability-status-3' => 'Partially walkable / under maintenance',
+                'walkability-status-4' => 'Walkable trail',
+                'walkability-status-5' => 'Checked trail',
             ]],
         ];
     }
@@ -198,6 +236,12 @@ class ConfigureTaxonomyTermsCommand extends Command
     private const RETIRED_TERMS = [
         'validation-status-walkable',
         'validation-status-not-walkable',
+        // «In pre-accatastamento o manutenzione» non ha un posto nella scala nuova: al valore 3
+        // sta «Accreditamento parziale», che e' un'altra cosa. Per questo
+        // non viene rinominato ma ritirato. I sentieri che lo portavano li riporta sulle scale
+        // nuove l'import, che rilegge il tid da Drupal: il termine resta in tabella finche'
+        // qualcuno lo usa, e `removeRetiredTerms()` lo toglie quando non lo usa piu' nessuno.
+        'validation-status-pre-registration',
     ];
 
     /**
@@ -266,7 +310,36 @@ class ConfigureTaxonomyTermsCommand extends Command
         'sardegnasentieri:warning:4975' => 'warnings-wind',
         'sardegnasentieri:warning:5021' => 'warnings-road-crossing',
         'sardegnasentieri:tid:4918' => 'soft-mobility-difficulty-hard',
+
+        // Gli stati di accatastamento prendono l'identifier dal valore-indicatore del §5.1.1
+        // dell'Allegato I: il numero e' l'unica cosa che la delibera fissa, le descrizioni sono
+        // lunghe e un identifier accorciato sarebbe un nome nostro da mantenere. La rinomina
+        // tiene l'id della riga, quindi i sentieri e la storia dei cambi di stato restano dove
+        // sono. «pre-registration» non e' qui: sta in `RETIRED_TERMS`, perche' il 3 della
+        // delibera vuol dire un'altra cosa.
+        'validation-status-unverified' => 'validation-status-0',
+        'validation-status-under-review' => 'validation-status-2',
+        'validation-status-validated' => 'validation-status-5',
+        'validation-status-certified' => 'validation-status-6',
+
+        // Stessa cosa per la percorribilita': i quattro termini che installava il package
+        // corrispondono ai valori 1, 0, 3 e 4 della scala, e il loro `sort_order` — che li' era
+        // la posizione — lo riporta al valore-indicatore `align()`. «Sconosciuta» finisce
+        // sull'1 e «non percorribile» sullo 0, perche' Forestas ha invertito i due estremi
+        // (oc:9077).
+        'walkability-status-unknown' => 'walkability-status-1',
+        'walkability-status-not-walkable' => 'walkability-status-0',
+        'walkability-status-partially-walkable' => 'walkability-status-3',
+        'walkability-status-walkable' => 'walkability-status-4',
     ];
+
+    /**
+     * Le famiglie le cui etichette stanno su una scala numerata: il `sort_order` del termine e'
+     * il valore-indicatore, e l'etichetta lo porta davanti (oc:9077).
+     *
+     * @var array<int, string>
+     */
+    private const NUMBERED_SCALES = ['validation-status', 'walkability-status'];
 
     /**
      * I nomi italiani delle attività (oc:8910).
@@ -318,12 +391,16 @@ class ConfigureTaxonomyTermsCommand extends Command
                 'properties' => $taxonomy['properties'] ?? null,
             ], $dry, $created, $updated);
 
+            $numbered = in_array($taxonomy['identifier'], self::NUMBERED_SCALES, true);
+
             foreach ($taxonomy['terms'] as $term) {
                 [$name, $identifier, $order] = $term;
                 $icon = $term[3] ?? null;
                 $drupalTid = $term[4] ?? null;
+                $nameEn = $taxonomy['terms_en'][$identifier] ?? null;
                 $this->align($identifier, $taxonomyId, [
-                    'name' => $name,
+                    'name' => $numbered ? $this->numbered($order, $name) : $name,
+                    'name_en' => $numbered && $nameEn !== null ? $this->numbered($order, $nameEn) : $nameEn,
                     'single_choice' => false,
                     'sort_order' => $order,
                     'icon' => $icon,
@@ -548,8 +625,24 @@ class ConfigureTaxonomyTermsCommand extends Command
     }
 
     /**
-     * @param  array{name: string, single_choice: bool, sort_order: int, icon: ?string, properties: ?array<string, mixed>}  $attrs
+     * @param  array{name: string, name_en?: ?string, single_choice: bool, sort_order: int, icon: ?string, properties: ?array<string, mixed>}  $attrs
      */
+    /**
+     * L'etichetta di uno stato su una scala numerata: «0 — Non ancora catalogato».
+     *
+     * Il numero lo chiede Forestas, che legge gli stati come li scrive la delibera — «metti il
+     * numero dentro il label», call del 25 novembre 2026 — e li scrive cosi' anche nella tabella
+     * di correzioni del 30 novembre. Qui viene dal `sort_order`, che su queste due famiglie *e'*
+     * il valore-indicatore, quindi non puo' divergere dall'identifier.
+     *
+     * Chi mostra lo stato legge il nome e basta: il numero non si antepone una seconda volta a
+     * runtime, o comparirebbe doppio.
+     */
+    private function numbered(int $value, string $label): string
+    {
+        return $value.' — '.$label;
+    }
+
     private function align(string $identifier, ?int $parentId, array $attrs, bool $dry, int &$created, int &$updated): ?int
     {
         $existing = TaxonomyTerm::query()->where('identifier', $identifier)->first();
@@ -562,10 +655,14 @@ class ConfigureTaxonomyTermsCommand extends Command
             }
 
             $now = now();
+            $names = ['it' => $attrs['name']];
+            if (($attrs['name_en'] ?? null) !== null) {
+                $names['en'] = $attrs['name_en'];
+            }
             DB::table('taxonomy_terms')->insertOrIgnore([
                 'parent_id' => $parentId,
                 'identifier' => $identifier,
-                'name' => json_encode(['it' => $attrs['name']], JSON_UNESCAPED_UNICODE),
+                'name' => json_encode($names, JSON_UNESCAPED_UNICODE),
                 'icon' => $attrs['icon'],
                 'sort_order' => $attrs['sort_order'],
                 'single_choice' => $attrs['single_choice'],
@@ -583,6 +680,16 @@ class ConfigureTaxonomyTermsCommand extends Command
             $updated++;
             if (! $dry) {
                 $existing->setTranslation('name', 'it', $attrs['name'])->save();
+            }
+        }
+
+        // L'inglese si riallinea solo dove l'elenco lo dichiara: le altre famiglie non ce l'hanno,
+        // e una stringa vuota scritta qui cancellerebbe una traduzione messa a mano.
+        if (($attrs['name_en'] ?? null) !== null && $existing->getTranslation('name', 'en', false) !== $attrs['name_en']) {
+            $this->line(($dry ? '[dry-run] ' : '')."Riallineo il nome inglese di {$identifier}");
+            $updated++;
+            if (! $dry) {
+                $existing->setTranslation('name', 'en', $attrs['name_en'])->save();
             }
         }
 

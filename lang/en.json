@@ -90,11 +90,7 @@
     ":level of :total": ":level of :total",
     "status updated on": "status updated on",
     "Note:": "Note:",
-    "Validation: not verified": "Not verified",
-    "Validation: under review": "Under review",
-    "Validation: pre-registration or maintenance": "Pre-registration or maintenance",
-    "Validation: validated": "Validated",
-    "Validation: certified": "Certified",
+    "Validation: under check": "Under check, first validation or review",
     "Accessible for tourists": "Accessible for tourists",
     "Accessible for hikers": "Accessible for hikers",
     "Accessible for expert hikers": "Accessible for expert hikers",
@@ -143,5 +139,11 @@
     "© :year Autonomous Region of Sardinia · Fo.Re.S.T.A.S. Agency": "© :year Autonomous Region of Sardinia · Fo.Re.S.T.A.S. Agency",
     "Itinerary sheet": "Itinerary sheet",
     "Walk sheet": "Walk sheet",
-    "See the page on the website": "Find out more on the website"
+    "See the page on the website": "Find out more on the website",
+    "Validation: not catalogued": "Not catalogued yet",
+    "Validation: first registration": "Under accreditation — first registration",
+    "Validation: partial accreditation": "Partial accreditation (partial documentary checks)",
+    "Validation: registration completed": "Registration completed (added to the regional register)",
+    "Validation: validated stage by stage": "Validated stage by stage",
+    "Validation: complete and managed": "Complete and managed trail"
 }

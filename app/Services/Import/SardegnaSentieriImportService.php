@@ -117,25 +117,34 @@ class SardegnaSentieriImportService
     ];
 
     /**
-     * Stato di validazione: tid del termine Drupal => identifier del termine della famiglia
-     * `validation-status` (oc:8932). È il contratto con la sorgente, lo stesso che prima stava in
+     * Stato di accatastamento: tid del termine Drupal => identifier del termine della famiglia
+     * `validation-status` (oc:8932). E' il contratto con la sorgente, lo stesso che prima stava in
      * `StatoValidazione::fromApiId()`: i termini li dichiara `ConfigureTaxonomyTermsCommand`.
+     *
+     * La corrispondenza e' quella corretta da Forestas il 30 novembre 2026 (oc:9077), con il
+     * criterio dichiarato nella stessa risposta: non attribuire d'ufficio i valori piu' alti
+     * della scala nuova, che una revisione editoriale successiva potra' alzare caso per caso.
+     * Solo «Certificato» arriva al 6.
      */
     public const VALIDATION_STATUS_TERMS = [
-        '4871' => 'validation-status-unverified',
-        '4869' => 'validation-status-under-review',
-        '4868' => 'validation-status-pre-registration',
-        '4188' => 'validation-status-validated',
-        '4189' => 'validation-status-certified',
+        '4871' => 'validation-status-0',
+        '4870' => 'validation-status-0',
+        '4869' => 'validation-status-2',
+        '4868' => 'validation-status-2',
+        '4187' => 'validation-status-3',
+        '4188' => 'validation-status-4',
+        '4189' => 'validation-status-6',
     ];
 
     /**
-     * I due tid che in Drupal parlano del **terreno** e non della pratica
-     * catastale (oc:8989): da qui in poi vanno nella famiglia della
-     * percorribilita', e la validazione di quei sentieri diventa
-     * `validation-status-unverified` — perche' Drupal, avendo un campo solo,
-     * non l'ha mai dichiarata, e un sentiero senza termine di validazione esce
-     * da ogni filtro e dai conteggi.
+     * Livello di percorribilita': tid del termine Drupal => identifier della famiglia
+     * `walkability-status`, sulla scala del §5.1.2 dell'Allegato I come l'ha letta Forestas
+     * (oc:9077).
+     *
+     * Non e' un'alternativa a `VALIDATION_STATUS_TERMS`: ogni tid riceve **entrambe** le
+     * classificazioni, perche' ciascuno degli stati del portale dice qualcosa sia sulla pratica
+     * catastale sia sul terreno. Dopo l'import nessun sentiero importato resta senza
+     * percorribilita'.
      *
      * Le chiavi sono i tid di Drupal: scritte come stringhe per leggerle come arrivano dalla
      * sorgente, PHP le converte comunque in interi.
@@ -143,8 +152,13 @@ class SardegnaSentieriImportService
      * @var array<int, string>
      */
     public const WALKABILITY_STATUS_TERMS = [
-        '4870' => 'walkability-status-not-walkable',
-        '4187' => 'walkability-status-walkable',
+        '4871' => 'walkability-status-1',
+        '4870' => 'walkability-status-0',
+        '4869' => 'walkability-status-2',
+        '4868' => 'walkability-status-2',
+        '4187' => 'walkability-status-4',
+        '4188' => 'walkability-status-4',
+        '4189' => 'walkability-status-5',
     ];
 
     /** Prefisso dell'`identifier` dei termini che vengono da `categorie_fruibilita_sentieri` (oc:8910). */
@@ -1025,22 +1039,18 @@ class SardegnaSentieriImportService
         // famiglia non entra fra quelle sostituite e il valore già scritto, a mano o da un import
         // precedente, resta. Un tid fuori dalla mappa non trova nessun termine: si segnala come
         // `missing_term` e la famiglia si svuota, come faceva la colonna.
-        $statoId = $response->taxonomies->stato_di_validazione[0] ?? null;
-        if ($statoId !== null) {
-            $statoId = (string) $statoId;
+        $drupalStatusId = $response->taxonomies->stato_di_validazione[0] ?? null;
+        if ($drupalStatusId !== null) {
+            $drupalStatusId = (string) $drupalStatusId;
 
-            // Due dei sette valori di Drupal parlano del terreno, non della
-            // pratica (oc:8989): quelli vanno nella percorribilita', e la
-            // validazione diventa «Non verificato» — scritta, non lasciata
-            // vuota, perche' Drupal non l'ha mai dichiarata e un sentiero senza
-            // termine di validazione esce da ogni filtro.
+            // L'accatastamento si legge sempre dalla mappa, per tutti e sette i tid (oc:9074);
+            // tre di essi dicono in piu' qualcosa sul terreno e aggiungono la percorribilita'.
             // Come la percorribilita', la validazione non passa dall'attach/detach generico ma
             // dal service, che registra l'evento: si tiene da parte e si scrive in fondo.
-            if (isset(self::WALKABILITY_STATUS_TERMS[$statoId])) {
-                $classification['validation'] = 'validation-status-unverified';
-                $classification['walkability'] = self::WALKABILITY_STATUS_TERMS[$statoId];
-            } else {
-                $classification['validation'] = self::VALIDATION_STATUS_TERMS[$statoId] ?? self::DRUPAL_TERM_PREFIX.$statoId;
+            $classification['validation'] = self::VALIDATION_STATUS_TERMS[$drupalStatusId] ?? self::DRUPAL_TERM_PREFIX.$drupalStatusId;
+
+            if (isset(self::WALKABILITY_STATUS_TERMS[$drupalStatusId])) {
+                $classification['walkability'] = self::WALKABILITY_STATUS_TERMS[$drupalStatusId];
             }
         }
 

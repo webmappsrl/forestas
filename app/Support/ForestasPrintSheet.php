@@ -52,38 +52,52 @@ final class ForestasPrintSheet
     ];
 
     /**
-     * Scala della validazione catastale (registro degli stati del tema, oc:9000): stato => livello
-     * su VALIDATION_TOTAL, con l'etichetta del sito. «Non verificato» è lo stato di assenza (0).
+     * Scala dell'accatastamento (§5.1.1 dell'Allegato I alla Delib.G.R. n. 40/40 del 29.7.2026,
+     * oc:9074): identifier => [valore-indicatore, chiave dell'etichetta]. Il valore e' quello
+     * della delibera, non una posizione, e coincide con il `sort_order` del termine.
      */
     private const VALIDATION_LEVELS = [
-        'validation-status-unverified' => [0, 'Validation: not verified'],
-        'validation-status-under-review' => [2, 'Validation: under review'],
-        'validation-status-pre-registration' => [3, 'Validation: pre-registration or maintenance'],
-        'validation-status-validated' => [4, 'Validation: validated'],
-        'validation-status-certified' => [5, 'Validation: certified'],
+        'validation-status-0' => [0, 'Validation: not catalogued'],
+        'validation-status-1' => [1, 'Validation: first registration'],
+        'validation-status-2' => [2, 'Validation: under check'],
+        'validation-status-3' => [3, 'Validation: partial accreditation'],
+        'validation-status-4' => [4, 'Validation: registration completed'],
+        'validation-status-5' => [5, 'Validation: validated stage by stage'],
+        'validation-status-6' => [6, 'Validation: complete and managed'],
     ];
 
-    private const VALIDATION_TOTAL = 5;
+    private const VALIDATION_TOTAL = 6;
 
     /**
-     * Colore di stato del design system (`st-*`, «sempre con numero ed etichetta») per livello di
-     * validazione: la scala del design system ha quattro stati (4 Percorribile/validato,
-     * 3 In verifica, 2 In revisione, 1 Non percorribile), quella del catasto cinque.
-     */
-    private const VALIDATION_COLORS = [2 => 'st-2', 3 => 'st-3', 4 => 'st-4', 5 => 'st-4'];
-
-    /**
-     * Scala della percorribilità (famiglia del package, ordine di `WalkabilityTaxonomyInstaller`):
-     * «Sconosciuta» è lo stato di assenza (0), gli altri valgono la loro posizione.
+     * Scala della percorribilità (§5.1.2 dell'Allegato I): suffisso dell'identifier, che e' il
+     * valore-indicatore, => quello stesso valore. Le etichette qui non servono: la scheda legge
+     * il nome dal termine, che la delibera scrive in italiano e in inglese.
      */
     private const WALKABILITY_LEVELS = [
-        'unknown' => [0, null],
-        'not-walkable' => [2, 'st-1'],
-        'partially-walkable' => [3, 'st-3'],
-        'walkable' => [4, 'st-4'],
+        '0' => 0,
+        '1' => 1,
+        '2' => 2,
+        '3' => 3,
+        '4' => 4,
+        '5' => 5,
     ];
 
-    private const WALKABILITY_TOTAL = 4;
+    private const WALKABILITY_TOTAL = 5;
+
+    /**
+     * Colore di stato del design system (`st-*`, «sempre con numero ed etichetta») per fasce,
+     * uguali nelle due scale: la delibera colora i valori a gruppi, non uno per uno — rosso fino
+     * all'1, arancione sul 2 e sul 3, verde dal 4 in su. Sull'accatastamento il livello 0 resta
+     * `ink-3`, perche' li' vuol dire «non ancora catalogato»; sulla percorribilita' no, vedi
+     * `WALKABILITY_COLORS`.
+     */
+    private const STATUS_COLORS = [1 => 'st-1', 2 => 'st-3', 3 => 'st-3', 4 => 'st-4', 5 => 'st-4', 6 => 'st-4'];
+
+    /**
+     * La percorribilita' colora anche lo 0, perche' li' non e' un dato mancante ma «Non
+     * percorribile» (oc:9077): il rosso e' lo stesso dell'1 dell'accatastamento.
+     */
+    private const WALKABILITY_COLORS = [0 => 'st-1'] + self::STATUS_COLORS;
 
     /** Gradi di accessibilità dell'Allegato H: sigla => [livello, chiave del nome esteso]. */
     private const ACCESSIBILITY_GRADES = [
@@ -357,16 +371,16 @@ final class ForestasPrintSheet
     private static function validation(EcTrack $track, string $locale): array
     {
         $term = $track->term('validation-status');
-        $identifier = $term === null ? 'validation-status-unverified' : (string) $term->identifier;
+        $identifier = $term === null ? 'validation-status-0' : (string) $term->identifier;
         [$level, $key] = self::VALIDATION_LEVELS[$identifier] ?? [0, null];
         $name = $key !== null
             ? self::label($key, $locale)
-            : (($term === null ? null : self::termName($term, $locale)) ?? self::label('Validation: not verified', $locale));
+            : (($term === null ? null : self::scaleName(self::termName($term, $locale))) ?? self::label('Validation: not catalogued', $locale));
 
         return [
             'level' => $level,
             'total' => self::VALIDATION_TOTAL,
-            'color' => self::VALIDATION_COLORS[$level] ?? 'ink-3',
+            'color' => self::STATUS_COLORS[$level] ?? 'ink-3',
             'label' => $name,
             'value' => self::scaleValue($level, self::VALIDATION_TOTAL, $name, $locale),
             'badge' => $level.' · '.$name,
@@ -394,13 +408,16 @@ final class ForestasPrintSheet
         $value = $missing;
         if ($term !== null) {
             $suffix = substr((string) $term->identifier, strlen(WalkabilityService::taxonomyIdentifier()) + 1);
-            [$level, $color] = self::WALKABILITY_LEVELS[$suffix] ?? [0, null];
-            $name = self::termName($term, $locale) ?? $missing;
+            $level = self::WALKABILITY_LEVELS[$suffix] ?? 0;
+            $color = self::WALKABILITY_COLORS[$level];
+            $name = self::scaleName(self::termName($term, $locale)) ?? $missing;
             $value = self::scaleValue($level, self::WALKABILITY_TOTAL, $name, $locale);
         }
 
         $band = ['title' => self::label('Walkability', $locale), 'body' => $missing];
-        if ($level > 0) {
+        // La banda si riempie quando lo stato c'e', non quando il valore e' maggiore di zero: da
+        // oc:9077 lo 0 e' «Non percorribile», uno stato dichiarato come gli altri.
+        if ($term !== null) {
             $detail = app(WalkabilityDetailService::class)->forTrack($track);
             $date = self::date($detail['last_update'] ?? null);
             $note = self::text($detail['description'] ?? null);
@@ -735,6 +752,22 @@ final class ForestasPrintSheet
     private static function label(string $key, string $locale, array $replace = []): string
     {
         return LatexText::escape((string) __($key, $replace, $locale));
+    }
+
+    /**
+     * Il nome di uno stato delle due scale, senza il valore-indicatore che da oc:9077 l'etichetta
+     * porta davanti («0 — Non percorribile» diventa «Non percorribile»).
+     *
+     * La scheda il numero lo mostra per conto suo — «0 di 5 · …» nella scala, e nel badge dello
+     * stato di accatastamento — e senza questo taglio comparirebbe due volte di fila.
+     */
+    private static function scaleName(?string $name): ?string
+    {
+        if ($name === null) {
+            return null;
+        }
+
+        return (string) preg_replace('/^\d+\s+—\s+/u', '', $name);
     }
 
     private static function termName(TaxonomyTerm $term, string $locale, bool $capitalize = false): ?string

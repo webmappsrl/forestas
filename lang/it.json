@@ -100,11 +100,7 @@
     ":level of :total": ":level su :total",
     "status updated on": "stato aggiornato il",
     "Note:": "Nota:",
-    "Validation: not verified": "Non verificato",
-    "Validation: under review": "In revisione-validazione",
-    "Validation: pre-registration or maintenance": "In pre-accatastamento o manutenzione",
-    "Validation: validated": "Validato",
-    "Validation: certified": "Certificato",
+    "Validation: under check": "In fase di controllo, prima validazione o revisione",
     "Accessible for tourists": "Accessibile Turistico",
     "Accessible for hikers": "Accessibile Escursionistico",
     "Accessible for expert hikers": "Accessibile Escursionistico per Esperti",
@@ -153,5 +149,11 @@
     "© :year Autonomous Region of Sardinia · Fo.Re.S.T.A.S. Agency": "© :year Regione Autonoma della Sardegna · Agenzia Fo.Re.S.T.A.S.",
     "Itinerary sheet": "Scheda dell'itinerario",
     "Walk sheet": "Scheda del cammino",
-    "See the page on the website": "Scopri di più sul sito"
+    "See the page on the website": "Scopri di più sul sito",
+    "Validation: not catalogued": "Non ancora catalogato",
+    "Validation: first registration": "In fase di accreditamento — primo accatastamento",
+    "Validation: partial accreditation": "Accreditamento parziale (verifiche documentali parziali)",
+    "Validation: registration completed": "Iter di accatastamento completato (inserito nel catasto regionale)",
+    "Validation: validated stage by stage": "Tracciato validato tappa per tappa",
+    "Validation: complete and managed": "Tracciato completo e gestito"
 }

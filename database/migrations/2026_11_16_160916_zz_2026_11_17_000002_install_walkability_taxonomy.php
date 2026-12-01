@@ -1,44 +1,29 @@
 <?php
 
 use Illuminate\Database\Migrations\Migration;
-use Wm\WmPackage\TrailRegistry\Services\WalkabilityTaxonomyInstaller;
 
 return new class extends Migration
 {
     /**
-     * Fa nascere la famiglia della percorribilita' con il dominio (oc:8989).
+     * Qui nasceva la famiglia della percorribilita' con il dominio (oc:8989), chiamando
+     * `WalkabilityTaxonomyInstaller` del package.
      *
-     * Sta qui e non in un comando perche' il requisito e' che **accendere
-     * l'interruttore del Catasto e migrare basti**: le migration del dominio
-     * sono gia' il passo obbligatorio dell'attivazione, un comando in piu'
-     * sarebbe un passo che qualcuno dimentica, e chi lo dimentica si ritrova
-     * la percorribilita' che si inserisce, si vede in Nova e non esce in API,
-     * senza nessun errore.
+     * Da oc:9074 non lo fa piu': su forestas la scala e' quella del §5.1.2 dell'Allegato I alla
+     * Delib.G.R. n. 40/40 del 29.7.2026, con sei valori e non quattro, e i termini li dichiara
+     * `ConfigureTaxonomyTermsCommand` insieme a tutte le altre famiglie dello shard. Lasciare
+     * qui l'installer del package significherebbe far nascere i quattro termini generici accanto
+     * ai sei della delibera: `renameIdentifiers()` troverebbe la chiave vecchia **e** quella
+     * nuova, si fermerebbe avvisando che «vanno unite a mano», e in Nova comparirebbero dieci
+     * scelte.
      *
-     * L'installer e' idempotente: cerca per identifier e non ricrea nulla.
-     * Quale famiglia creare lo dice
-     * `wm-package.features.trail_registry.walkability_taxonomy`, che ha un
-     * default funzionante — uno shard che vuole un nome diverso lo imposta
-     * **prima** di migrare.
+     * Il prezzo e' che su questo shard non vale piu' «accendere l'interruttore del Catasto e
+     * migrare basta»: la famiglia arriva con
+     * `php artisan sardegnasentieri:configure-taxonomy-terms`, che pero' l'import lancia a ogni
+     * giro e il deploy esegue. Negli altri shard l'installer del package resta quello di prima.
+     *
+     * La migration resta, vuota: toglierla la farebbe ripartire dove e' gia' passata.
      */
-    public function up(): void
-    {
-        $install = fn () => app(WalkabilityTaxonomyInstaller::class)->install();
-
-        // Telescope registra ogni query, e per decidere se farlo legge
-        // `telescope_monitoring`. Se le sue migration non sono state pubblicate
-        // — in CI capita, dove il database nasce vuoto a ogni run — quella
-        // lettura fallisce, aborta la transazione della migration e
-        // l'inserimento dei termini muore con un errore che di Telescope non
-        // parla: «current transaction is aborted». Qui si sospende, se c'e'.
-        if (class_exists(\Laravel\Telescope\Telescope::class)) {
-            \Laravel\Telescope\Telescope::withoutRecording($install);
-
-            return;
-        }
-
-        $install();
-    }
+    public function up(): void {}
 
     /**
      * Non si torna indietro: i termini potrebbero gia' avere eventi che li

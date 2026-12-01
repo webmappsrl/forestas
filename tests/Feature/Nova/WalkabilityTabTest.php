@@ -69,13 +69,13 @@ it('tiene validazione, percorribilità e storico nello stesso tab', function () 
 
 it('salvando dal campo registra l\'evento con nota e autore', function () {
     $fields = statusTabFields($this->track, $this->admin, 'PUT', [
-        'walkability_status' => 'walkability-status-not-walkable',
+        'walkability_status' => 'walkability-status-1',
         'walkability_note' => 'ponte crollato',
     ]);
 
     $field = collect($fields)->firstWhere('attribute', 'walkability_status');
     $request = NovaRequest::create('/nova-api/ec-tracks/'.$this->track->id, 'PUT', [
-        'walkability_status' => 'walkability-status-not-walkable',
+        'walkability_status' => 'walkability-status-1',
         'walkability_note' => 'ponte crollato',
     ]);
     $request->setUserResolver(fn () => $this->admin);
@@ -87,7 +87,7 @@ it('salvando dal campo registra l\'evento con nota e autore', function () {
     $event = TrailStatusEvent::query()->where('ec_track_id', $this->track->id)->latest('id')->first();
 
     expect(app(WalkabilityService::class)->current($this->track->fresh())?->identifier)
-        ->toBe('walkability-status-not-walkable')
+        ->toBe('walkability-status-1')
         ->and($event->description)->toBe('ponte crollato')
         ->and($event->user_id)->toBe($this->admin->id);
 });
