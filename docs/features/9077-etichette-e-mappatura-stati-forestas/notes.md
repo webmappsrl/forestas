@@ -22,6 +22,27 @@
   maggiore di zero: la condizione `$level > 0` avrebbe nascosto il nome e la data di un sentiero
   dichiarato non percorribile.
 
+## L'import in locale dopo la mappatura nuova
+
+Rilanciato il 1° dicembre 2026 su 757 tracce della sorgente, 763 in tabella.
+
+| Accatastamento | Sentieri | | Percorribilità | Sentieri |
+|---|---|---|---|---|
+| 0 Non ancora catalogato | 38 | | 0 Non percorribile | 21 |
+| 1 In fase di accreditamento | 0 | | 1 Non verificato | 15 |
+| 2 In fase di controllo… | 514 | | 2 Verifiche necessarie o in corso | 513 |
+| 3 Accreditamento parziale | 186 | | 3 Parzialmente percorribile | 1 |
+| 4 Iter completato | 3 | | 4 Tracciato percorribile | 191 |
+| 5 Validato tappa per tappa | 0 | | 5 Tracciato controllato | 0 |
+| 6 Completo e gestito | 1 | | | |
+
+- **Nessun sentiero è «Certificato» sul portale**, quindi il 6 dell'accatastamento e il 5 della
+  percorribilità restano vuoti. L'unico sentiero sul 6, e l'unico sul 3 della percorribilità, è
+  `T-513 Nolau` (id 456, `deleted_from_source`), messo a mano a 6/3 durante oc:9074: l'import non
+  lo tocca più.
+- 21 sentieri senza accatastamento e 22 senza percorribilità non vengono dal portale.
+- Prima di questa mappatura 495 sentieri stavano sul 6; ora il grosso (514) sta sul 2.
+
 ## Follow-up
 
 - Allineare il child WordPress (oc:9076): i testi degli stati e i badge.
