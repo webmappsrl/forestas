@@ -2,7 +2,6 @@
 
 use App\Models\User;
 use App\Nova\EcTrack as EcTrackResource;
-use App\Services\Import\SardegnaSentieriImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -10,8 +9,10 @@ use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Tabs\TabsGroup;
 use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
 use Wm\WmPackage\Models\TaxonomyActivity;
+use Wm\WmPackage\Models\TaxonomyTerm;
 use Wm\WmPackage\Services\GeoJsonService;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
+use Wm\WmPackage\TrailRegistry\Services\PrimaryActivityTaxonomyInstaller;
 
 uses(RefreshDatabase::class);
 
@@ -103,7 +104,7 @@ it('salva le attività scelte e conserva le durate del pivot', function () {
         ->and((int) $row->duration_forward)->toBe(120);
 });
 
-it('toglie un\'attività deselezionata', function () {
+it("toglie un'attività deselezionata", function () {
     $track = PackageEcTrack::factory()->createQuietly();
     $track->taxonomyActivities()->attach([$this->hiking->id, $this->bike->id]);
 
@@ -202,54 +203,104 @@ it('mostra una scala di difficoltà solo se la sua attività è fra quelle scelt
         ->and($visibleWith(''))->toBeTrue();
 });
 
-it('non offre fra le attività i tipi di percorso, ma non li cancella', function () {
-    // Si scrive come fa l'import, con insertOrIgnore: salvando da Eloquent l'observer passa
-    // l'identifier per Str::slug() e i due punti diventano trattini, quindi la riga non
-    // somiglierebbe a quelle vere.
-    $identifier = SardegnaSentieriImportService::TYPE_ACTIVITIES['sentiero'];
-    DB::table('taxonomy_activities')->insert([
-        'identifier' => $identifier,
-        'name' => json_encode(['it' => 'Sentiero']),
-        'created_at' => now(),
-        'updated_at' => now(),
+it('allinea il nome delle attività anche quando ne hanno già uno', function () {
+    TaxonomyActivity::query()->create([
+        'identifier' => 'hiking',
+        'name' => ['it' => 'Alte vie', 'en' => 'High routes'],
     ]);
-    $routeType = TaxonomyActivity::where('identifier', $identifier)->first();
-    $track = PackageEcTrack::factory()->createQuietly();
-    $this->artisan('sardegnasentieri:configure-taxonomy-terms');
 
-    $field = tabField(new EcTrackResource($track), __('Activities'), 'legacy_taxonomy_activities');
-    $labels = collect($field->meta()['options'])->pluck('label')->all();
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($labels)->toContain('Escursionismo')
-        ->and($labels)->not->toContain('Sentiero')
-        // Resta in tabella: i layer «Sentieri», «Itinerari» e «Cammini di Sardegna» associano
-        // le tracce proprio con queste attività.
-        ->and(TaxonomyActivity::find($routeType->id))->not->toBeNull();
+    $hiking = TaxonomyActivity::query()->where('identifier', 'hiking')->first();
+    expect($hiking->getTranslation('name', 'it', false))->toBe('Escursionismo');
+    expect($hiking->getTranslation('name', 'en', false))->toBe('Hiking');
 });
 
-it('non stacca un\'attività nascosta quando si salva la scheda', function () {
-    // Il tipo percorso non compare fra le options: salvando, non deve sparire dal contenuto.
-    $identifier = SardegnaSentieriImportService::TYPE_ACTIVITIES['sentiero'];
-    DB::table('taxonomy_activities')->insert([
-        'identifier' => $identifier,
-        'name' => json_encode(['it' => 'Sentiero']),
-        'created_at' => now(),
-        'updated_at' => now(),
-    ]);
-    $hidden = TaxonomyActivity::where('identifier', $identifier)->first();
+it("chiama equitazione l'attività horse e la sua scala di difficoltà", function () {
+    TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
 
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect(TaxonomyActivity::query()->where('identifier', 'horse')->first()
+        ->getTranslation('name', 'it', false))->toBe('Equitazione');
+    expect(TaxonomyTerm::query()->where('identifier', 'horse-difficulty')->first()
+        ->getTranslation('name', 'it', false))->toBe('Difficoltà equitazione');
+});
+
+it('toglie le attività del tipo di percorso e le loro relazioni', function () {
+    $trail = TaxonomyActivity::query()->create(['identifier' => 'trail', 'name' => ['it' => 'Sentiero']]);
     $track = PackageEcTrack::factory()->createQuietly();
-    $track->taxonomyActivities()->attach([$hidden->id, $this->hiking->id]);
-    $this->artisan('sardegnasentieri:configure-taxonomy-terms');
+    $track->taxonomyActivities()->attach($trail->id);
 
-    $field = tabField(new EcTrackResource($track), __('Activities'), 'legacy_taxonomy_activities');
-    ($field->fill(
-        NovaRequest::create('/nova-api/ec-tracks/'.$track->id, 'PUT', [
-            'legacy_taxonomy_activities' => (string) $this->bike->id,
-        ]),
-        $track
-    ))();
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($track->fresh()->taxonomyActivities->pluck('id')->sort()->values()->all())
-        ->toBe(collect([$hidden->id, $this->bike->id])->sort()->values()->all());
+    expect(TaxonomyActivity::query()->where('identifier', 'trail')->exists())->toBeFalse();
+    expect(DB::table('taxonomy_activityables')->where('taxonomy_activity_id', $trail->id)->count())->toBe(0);
+});
+
+it('toglie anche gli identifier vecchi mai rinominati', function () {
+    // Con il query builder, non con Eloquent: l'observer del package passa l'identifier per
+    // `Str::slug()` e i due punti diventerebbero trattini. Le righe vecchie sono nate cosi'
+    // (`insertOrIgnore`), con i due punti.
+    $old = ['sardegnasentieri:type:sentiero', 'sardegnasentieri:type:itinerario', 'sardegnasentieri:cammino'];
+    foreach ($old as $identifier) {
+        DB::table('taxonomy_activities')->insert([
+            'identifier' => $identifier,
+            'name' => json_encode(['it' => $identifier]),
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+    }
+    expect(DB::table('taxonomy_activities')->whereIn('identifier', $old)->count())->toBe(3);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    // Ne' i vecchi ne' quelli in cui la rinomina li avrebbe trasformati.
+    expect(DB::table('taxonomy_activities')->whereIn('identifier', [...$old, 'trail', 'itinerary', 'walk'])->count())->toBe(0);
+});
+
+it('non scrive nulla al secondo giro', function () {
+    TaxonomyActivity::query()->create(['identifier' => 'itinerary', 'name' => ['it' => 'Itinerario']]);
+    TaxonomyActivity::query()->create(['identifier' => 'trekking', 'name' => ['it' => 'Altro nome']]);
+
+    // Il primo giro ha del lavoro vero: toglie una riga e rinomina un'attività.
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')
+        ->expectsOutputToContain('Tolgo')
+        ->expectsOutputToContain("Rinomino l'attività trekking")
+        ->assertSuccessful();
+
+    // Il secondo non deve ripeterlo: né righe tolte né attività rinominate.
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')
+        ->doesntExpectOutputToContain('Tolgo')
+        ->doesntExpectOutputToContain("Rinomino l'attività")
+        ->doesntExpectOutputToContain("Termini dell'attività primaria riallineati")
+        ->expectsOutputToContain('attività rinominate: 0.')
+        ->assertSuccessful();
+});
+
+it("porta i nomi nuovi anche nei termini dell'attività primaria", function () {
+    TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
+    app(PrimaryActivityTaxonomyInstaller::class)->install();
+
+    $term = fn () => TaxonomyTerm::query()->where('identifier', 'primary-activity-horse')->first();
+    expect($term()->getTranslation('name', 'it', false))->toBe('Turismo equestre');
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($term()->getTranslation('name', 'it', false))->toBe('Equitazione');
+});
+
+it("in dry-run non tocca i termini dell'attività primaria", function () {
+    TaxonomyActivity::query()->create(['identifier' => 'horse', 'name' => ['it' => 'Turismo equestre']]);
+    app(PrimaryActivityTaxonomyInstaller::class)->install();
+
+    // Il termine diverge dall'attività prima del comando: se realignNames() girasse in
+    // dry-run lo riporterebbe al nome dell'attività e l'asserzione cadrebbe.
+    TaxonomyTerm::query()->where('identifier', 'primary-activity-horse')->first()
+        ->update(['name' => ['it' => 'Stantio']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms --dry-run')->assertSuccessful();
+
+    expect(TaxonomyTerm::query()->where('identifier', 'primary-activity-horse')->first()
+        ->getTranslation('name', 'it', false))->toBe('Stantio');
 });

@@ -45,8 +45,9 @@ quel filtro non filtra più.
 - **Le attività stanno ancora in `taxonomy_activities`**, non in `taxonomy_terms`: per questo il
   filtro non è un `TaxonomyTermFilter` ma una sottoclasse di `ChoiceFilter` che legge la relazione
   `taxonomyActivities`. Il valore è l'identifier dell'attività; un identifier che non esiste dà un
-  elenco vuoto. Fra le opzioni ci sono anche «Itinerario», «Sentiero» e «Cammini di Sardegna», le
-  attività scritte dall'import, che si sovrappongono al Tipo percorso.
+  elenco vuoto. Le opzioni sono le sette attività vere, con i nomi di
+  `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`: Itinerario, Sentiero e Cammini di Sardegna non ci
+  sono più, perché sono tipi di percorso e vivono nel filtro «Tipo percorso» (oc:9086).
 - **Le aree catastali** sono le `TaxonomyWhere` di sorgente `geohub_conf_32`
   (`TaxonomyWhereLayersImportService::SOURCE_KEY`), in ordine di nome. Il valore è la lista degli
   id delle aree. La chiave e il formato sono quelli del vecchio filtro outline, quindi i link
@@ -87,16 +88,16 @@ Dentro una stessa tassonomia i termini sono in OR, fra tassonomie diverse in AND
 layer dei percorsi accessibili prende tutta la scala, e vale come «ha una difficoltà di
 accessibilità, qualunque sia». «Accessibile» non è un'attività né un campo a sé.
 
-- **l'import scrive le attività**: tipo del nodo Drupal, termini di `field_tipologia_sentiero`
-  (da cui `accessible-trails`) e `sardegnasentieri:cammino` per gli itinerari con il termine 4728
-  di `field_tipologia_itinerario`. Le scrive con un solo `sync()` **senza eventi sul pivot**,
+- **l'import scrive le attività**: solo quelle vere, dai termini di `field_tipologia_sentiero`
+  (da cui `accessible-trails`). Il tipo del nodo Drupal e il termine 4728 di
+  `field_tipologia_itinerario` non producono più attività: il tipo di percorso è nei termini
+  `route-type` (oc:9086). Le scrive con un solo `sync()` **senza eventi sul pivot**,
   quindi gli observer del package non accodano job per traccia;
 - **le relazioni layer→termine le scrive `sardegnasentieri:configure-layers`**: trova i layer per nome
   italiano esatto fra quelli dell'app di import, salta con un avvertimento quelli che su
   quell'ambiente non esistono, e fallisce senza scrivere nulla solo se mancano i termini. Poi
-  accoda da sé il ricalcolo dei layer e il reindex, salvo `--no-recalc`. **Lo chiama l'import con
-  `--reset`**, prima del batch: dove il reset notturno è attivo non va lanciato a mano, altrove
-  una volta dopo il deploy (oc:8910);
+  accoda da sé il ricalcolo dei layer e il reindex, salvo `--no-recalc`. **Lo chiama l'import a
+  ogni giro**, con o senza `--reset`, prima del batch: non va lanciato a mano (oc:8910, oc:9086);
 - **a fine batch dell'import** la catena è `SyncTaxonomyWhereJob` →
   `ResolveSardegnaSentieriRelationsJob` → `RecalculateSardegnaSentieriLayersJob` →
   `CalculateNearbyTracksJob`, che a fine calcolo dei sentieri correlati accoda
@@ -171,9 +172,24 @@ Vincoli:
   aggiungerebbe altre.
 - **Si legge la sorgente della voce, non solo la chiave** (oc:8806): la chiave da sola collide con
   gli `osm2cai_id` (in locale ZNUB2 ha `osm2cai_id = 81`, l'id di Area T).
-- **Il reset riconfigura i layer da sé** (oc:8910): è l'import con `--reset` a chiamare
-  `configure-layers`, prima del batch. Il passo manuale dopo il reset notturno non c'è più, ed era
-  l'unico modo di rimediare ai layer rimasti senza filtri.
+- **Il reset riconfigura i layer da sé** (oc:8910): `configure-layers` lo chiama l'import prima
+  del batch. Il passo manuale dopo il reset notturno non c'è più, ed era l'unico modo di rimediare
+  ai layer rimasti senza filtri. Con oc:9086 lo chiama a ogni import e non solo con `--reset`:
+  la regola precedente («solo col reset, perché un `sync()` a ogni ora sovrascrive le modifiche
+  fatte in Nova») è caduta, perché su questi filtri comanda il codice, e un layer rimasto
+  agganciato a un'attività tolta filtrava su un id inesistente restando vuoto in silenzio.
+- **Itinerario, Sentiero e Cammini come attività** (oc:8827, superata da oc:9086): l'import le
+  scriveva sulle tracce dal tipo del nodo Drupal e dal termine 4728 (`sardegnasentieri:cammino`), e
+  il filtro Attività le proponeva accanto alle attività vere. Erano tipi di percorso, non attività,
+  e la stessa informazione vive nei termini della famiglia `route-type`, che il filtro «Tipo
+  percorso» già offre: comparivano due volte, in due filtri. `sardegnasentieri:configure-taxonomy-terms`
+  toglie ogni giro le tre righe, i loro collegamenti e i vecchi identifier `sardegnasentieri:*`.
+  Chi volesse riproporle deve prima spiegare perché il Tipo percorso non basta.
+- **I nomi delle attività li dà Drupal** (superata da oc:9086): l'import sovrascriveva il nome con
+  quello del termine Drupal, e «hiking» si chiamava «Alte vie», «horse» «Ippovia». Ora i nomi li
+  decide `ACTIVITY_NAMES` (hiking «Escursionismo», trekking «Trekking», horse «Equitazione») e
+  l'import non li tocca: erano etichette di un'altra tassonomia, che sul filtro non dicevano il
+  vero.
 - **Solo il termine «Cammini di Sardegna» di `tipologia_itinerari`** (oc:8827): gli altri 8
   termini non servono a nessun layer oggi.
 - **Un cammino resta anche un itinerario** (oc:8827): è così anche in Drupal; Itinerari conta i

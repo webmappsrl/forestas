@@ -418,7 +418,7 @@ return [
         | `trekking` | Trekking |
         | `hiking` | Escursionismo |
         | `mtb` | Mountain bike |
-        | `horse` | Ippovia |
+        | `horse` | Equitazione |
         | `accessible-trails` | Percorsi accessibili |
         | `nordic-walking` | Nordic Walking |
         | `educational-trails` | Sentiero didattico |
@@ -777,7 +777,7 @@ return [
         minuscolo: l'etichetta e' un testo che si puo' rinominare dal pannello, e il valore
         scambiato deve restare stabile.
 
-        **Ippovia** (`horse`):
+        **Equitazione** (`horse`):
 
         | Identificativo | Etichetta |
         |---|---|
@@ -793,7 +793,7 @@ return [
         | `medium` | Medio |
         | `hard` | Impegnativo |
 
-        Il terzo gradino si chiama «Difficile» sull'ippovia e «Impegnativo» sulle altre due: sono
+        Il terzo gradino si chiama «Difficile» sull'equitazione e «Impegnativo» sulle altre due: sono
         la stessa posizione nella scala, e `hard` le copre entrambe.
 
         `trekking` e `hiking` hanno la stessa scala ma restano due giudizi distinti: lo stesso
