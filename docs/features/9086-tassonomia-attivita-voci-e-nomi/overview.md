@@ -131,12 +131,13 @@ prendono solo `route-type-walk`.
 
 ## Rischi
 
-- **Horizon con le classi vecchie.** È il rischio più concreto del deploy: il comando cancella le
-  tre attività a inizio run, mentre i worker già avviati continuano a ricrearle con
-  `insertOrIgnore` — e stavolta senza il `hidden` di Nova che prima le teneva fuori dalla scheda, per
-  cui [R1](#r1), [R2](#r2) e [R8](#r8) falliscono insieme e in modo visibile. È una trappola già
-  nota del repo (`.claude/rules/import-sardegna-sentieri.md:73`). Mitigazione: il riavvio di
-  Horizon è un passo della messa in opera, non un'avvertenza.
+- **Horizon con le classi vecchie.** Se i worker già avviati restassero in piedi dopo il deploy,
+  continuerebbero a ricreare le tre attività con `insertOrIgnore` mentre il comando le toglie — e
+  stavolta senza il `hidden` di Nova che prima le teneva fuori dalla scheda, per cui [R1](#r1),
+  [R2](#r2) e [R8](#r8) fallirebbero insieme e in modo visibile. **Non succede**: il deploy
+  automatico se ne occupa già in due passi — `scripts/deploy.sh` esegue `horizon:terminate`, e
+  `deploy.yml` ricrea poi il container con `up -d horizon`, dopo `php`, «così non riparte con
+  vendor vecchio e database non migrato». Nessuna azione a mano alla messa in opera.
 - **Svuotare i layer dell'app.** `LayerService::trackIdsMatchingLayerFilters()` (wm-package, riga
   354) combina attività, zone e termini in AND: un layer agganciato a un'attività che non esiste
   più non trova nulla, in silenzio. **Risolto**: i layer erano già passati ai termini `route-type`,

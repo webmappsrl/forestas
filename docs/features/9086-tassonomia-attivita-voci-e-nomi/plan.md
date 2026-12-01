@@ -671,6 +671,6 @@ git commit -m "docs(oc:9086): il filtro Attivita' non propone piu' il tipo di pe
 
 - [ ] **Step 6: promemoria per la messa in opera**
 
-Dopo il deploy va **riavviato Horizon** (`docker restart horizon-forestas`): i worker già avviati
-tengono in memoria le classi vecchie e continuerebbero a ricreare le tre attività con
-`insertOrIgnore` mentre il comando le toglie. Su UAT il reset notturno fa il resto.
+Nessuna azione a mano: il deploy automatico termina e ricrea Horizon da sé
+(`horizon:terminate` in `scripts/deploy.sh`, poi `up -d horizon` in `deploy.yml`), quindi i worker
+non restano con le classi vecchie. Su UAT il reset notturno fa il resto.

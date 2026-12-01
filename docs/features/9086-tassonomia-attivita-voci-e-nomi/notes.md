@@ -55,7 +55,17 @@ Conseguenza sulla superficie pubblica: `ConfigureTaxonomyTermsCommand::ACTIVITY_
 
 ## Bug trovati
 
-Nessuno finora.
+Nessuno nel codice.
+
+### 2026-12-01 — un avviso di messa in opera che non serviva
+Per tutto il ticket ho portato «dopo il deploy va riavviato Horizon» come passo a carico di chi
+mette in opera, e l'ho scritto nei rischi dell'overview, nel piano e sul ticket. Il dev ha chiesto
+di verificarlo e aveva ragione: **il deploy automatico lo fa già**, in due passi —
+`scripts/deploy.sh` riga 32 esegue `horizon:terminate`, e `.github/workflows/deploy.yml` riga 71
+ricrea il container con `up -d horizon`, dopo `php`, «così non riparte con vendor vecchio e
+database non migrato». Corretto in overview, piano e ticket dopo il merge.
+Il rischio in sé era reale — i worker con le classi vecchie ricreerebbero le tre attività — ma era
+già coperto per costruzione, e l'avviso faceva sembrare necessario un intervento che non lo è.
 
 ## Decisioni
 
