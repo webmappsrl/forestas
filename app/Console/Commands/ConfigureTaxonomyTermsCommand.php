@@ -354,6 +354,28 @@ class ConfigureTaxonomyTermsCommand extends Command
      *
      * @var array<string, array{it: string, en: string}>
      */
+    /**
+     * L'icona di ogni attività, concordata con il dev (oc:9080).
+     *
+     * Su Drupal le icone non sono collegate ai termini — `taxonomy_term__field_icona_termine` è
+     * vuota — quindi non c'è niente da importare: la scelta sta qui, accanto ai nomi, perché è
+     * della stessa natura. I valori vengono dal catalogo dell'`IconSelect`. Per quattro attività
+     * l'icona è `txn-` più l'identifier, ma `educational-trails` e `accessible-trails` no: una
+     * mappa esplicita si legge meglio di una regola più due deroghe.
+     *
+     * @var array<string, string>
+     */
+    public const ACTIVITY_ICONS = [
+        'hiking' => 'txn-hiking',
+        'trekking' => 'txn-trekking',
+        'mtb' => 'txn-mtb',
+        'nordic-walking' => 'txn-nordic-walking',
+        // Come `horse-difficulty`: la stessa cosa ha la stessa icona ovunque.
+        'horse' => 'txn-horse-riding',
+        'educational-trails' => 'txn-environmental-education',
+        'accessible-trails' => 'txn-wheelchair',
+    ];
+
     public const ACTIVITY_NAMES = [
         'trekking' => ['it' => 'Trekking', 'en' => 'Trekking'],
         'hiking' => ['it' => 'Escursionismo', 'en' => 'Hiking'],
@@ -413,6 +435,10 @@ class ConfigureTaxonomyTermsCommand extends Command
         $this->renameActivityIdentifiers($dry);
         $this->removeRetiredActivities($dry);
         $renamed = $this->alignActivityNames($dry);
+        $icons = $this->alignActivityIcons($dry);
+        if ($icons > 0) {
+            $this->line(($dry ? '[dry-run] ' : '')."Icone assegnate alle attività: {$icons}");
+        }
         // Dopo alignActivityNames(): i termini copiano il nome che quella riga ha appena scritto.
         // Si usa realignNames() e non install(), che a ogni import riscriverebbe i legami
         // tassonomia-app di tutte le app. In dry-run non si chiama: scrive i nomi dei termini, e il dry-run non deve scrivere nulla.
@@ -624,6 +650,46 @@ class ConfigureTaxonomyTermsCommand extends Command
      *
      * Ritorna le righe cambiate: quelle già a posto non si contano, così il riepilogo scende a zero.
      */
+    /**
+     * Scrive su ogni attività l'icona di `ACTIVITY_ICONS`, senza toccare quelle che ne hanno già
+     * una.
+     *
+     * Qui la guardia c'è, a differenza di `alignActivityNames()`: i nomi devono restare allineati
+     * fra `taxonomy_activities`, i termini `primary-activity` e la pagina delle API, e per questo
+     * li decide il codice; un'icona invece non ha nessun vincolo di questo tipo, e una scelta
+     * fatta in Nova non va riscritta a ogni import (oc:9080).
+     *
+     * Ritorna quante icone sono state assegnate.
+     */
+    private function alignActivityIcons(bool $dry): int
+    {
+        $assigned = 0;
+
+        foreach (self::ACTIVITY_ICONS as $identifier => $icon) {
+            $activity = TaxonomyActivity::query()->where('identifier', $identifier)->first();
+            if ($activity === null) {
+                continue;
+            }
+
+            $current = $activity->getAttribute('icon');
+            if (is_string($current) && $current !== '') {
+                continue;
+            }
+
+            $this->line(($dry ? '[dry-run] ' : '')."Icona dell'attività {$identifier}: {$icon}");
+            $assigned++;
+
+            if (! $dry) {
+                // setAttribute() e non `->icon =`: la proprietà è del modello del package e
+                // PHPStan, che su forestas è un gate in CI, non la conosce.
+                $activity->setAttribute('icon', $icon);
+                $activity->saveQuietly();
+            }
+        }
+
+        return $assigned;
+    }
+
     private function alignActivityNames(bool $dry): int
     {
         $renamed = 0;
