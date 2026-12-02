@@ -86,6 +86,14 @@ return [
     'sardegnasentieri' => [
         'files_url' => env('SARDEGNASENTIERI_FILES_URL', 'https://www.sardegnasentieri.it/sites/default/files'),
 
+        // I vocabolari Drupal da cui si prendono le immagini delle tassonomie. Due elenchi perché
+        // le due destinazioni sono tabelle diverse: i termini di `taxonomy_terms` dichiarano il
+        // term id in `properties->source->drupal_tid`, le `TaxonomyActivity` in
+        // `properties->source_id`, e su `tipologia_sentieri` più termini Drupal confluiscono nella
+        // stessa attività. Aggiungere un vocabolario è una riga, non codice nuovo (oc:9080).
+        'taxonomy_image_vocabularies' => ['tipologia_itinerari'],
+        'activity_image_vocabularies' => ['tipologia_sentieri'],
+
         // Il lock che scripts/drupal-dump-reload.sh tiene durante la ricarica
         // della copia: lo script lo scrive in storage/drupal-dump/ sull'host,
         // che è la stessa cartella vista dal container.

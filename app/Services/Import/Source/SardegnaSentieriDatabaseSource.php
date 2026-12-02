@@ -205,9 +205,46 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
             $parents = array_column($this->allItems($term, 'parent'), 'target_id');
             $parent = $parents === [] ? 0 : (int) end($parents);
             $result[$tid]['parent'] = $parent === 0 ? 'NULL' : (string) $parent;
+
+            // L'immagine principale del termine, dove c'è: la usano i caroselli della home
+            // (oc:9080). L'URL è già quello pubblico, costruito dal reader.
+            $imageUrl = $this->taxonomyImageUrl($term);
+            if ($imageUrl !== null) {
+                $result[$tid]['image_url'] = $imageUrl;
+            }
         }
 
         return $result;
+    }
+
+    /**
+     * L'URL pubblico dell'immagine principale di un termine, se ne ha una.
+     *
+     * Si legge dal record completo, che `DrupalRecordReader` ha già caricato con le entità
+     * richiamate — media e file: una query nuova sarebbe un giro in più sulla copia, e il repo lo
+     * sconsiglia espressamente (oc:8900, oc:9080).
+     *
+     * @param  array<string, mixed>  $term
+     */
+    private function taxonomyImageUrl(array $term): ?string
+    {
+        foreach ($this->allItems($term, 'field_immagine_principale_media') as $item) {
+            // I campi dell'entità media sono indicizzati per lingua: si prende la prima che
+            // porta un file, perché il file è lo stesso in tutte.
+            $perLanguage = data_get($item, 'entity.fields.field_media_image');
+
+            foreach (is_array($perLanguage) ? $perLanguage : [] as $images) {
+                foreach (is_array($images) ? $images : [] as $image) {
+                    $url = data_get($image, 'entity.url');
+
+                    if (is_string($url) && $url !== '') {
+                        return $url;
+                    }
+                }
+            }
+        }
+
+        return null;
     }
 
     public function getTaxonomyWarnings(): array

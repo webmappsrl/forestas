@@ -1,5 +1,6 @@
 <?php
 
+use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Services\Import\SardegnaSentieriImportService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
@@ -335,4 +336,47 @@ it('porta i quattro termini del package sui valori della delibera', function () 
 
     expect(TaxonomyTerm::where('identifier', 'walkability-status-4')->value('sort_order'))->toBe(4)
         ->and($track->fresh()->taxonomyTerms()->pluck('taxonomy_terms.id')->all())->toBe([$ids['walkability-status-4']]);
+});
+
+/**
+ * Le icone delle attività non vengono da Drupal — là non sono collegate ai termini — ma dalla
+ * mappa concordata `ACTIVITY_ICONS`, accanto ai nomi (oc:9080).
+ *
+ * Il comando non crea le attività, le cerca soltanto: nei test vanno create prima.
+ */
+it("assegna alle attività l'icona concordata", function () {
+    $hiking = TaxonomyActivity::create(['identifier' => 'hiking', 'name' => ['it' => 'Escursionismo']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($hiking->fresh()->icon)->toBe('txn-hiking')
+        ->and($hiking->fresh()->icon)->toBe(ConfigureTaxonomyTermsCommand::ACTIVITY_ICONS['hiking']);
+});
+
+it("non sovrascrive un'icona scelta a mano, a differenza del nome", function () {
+    $mtb = TaxonomyActivity::create([
+        'identifier' => 'mtb',
+        'name' => ['it' => 'Mountain bike'],
+        'icon' => 'txn-road-bike',
+    ]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($mtb->fresh()->icon)->toBe('txn-road-bike');
+});
+
+it('in dry-run non scrive nessuna icona', function () {
+    $horse = TaxonomyActivity::create(['identifier' => 'horse', 'name' => ['it' => 'Equitazione']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms', ['--dry-run' => true])->assertSuccessful();
+
+    expect($horse->fresh()->icon)->toBeNull();
+});
+
+it("lascia stare un'attività che non è nella mappa", function () {
+    $other = TaxonomyActivity::create(['identifier' => 'canyoning', 'name' => ['it' => 'Canyoning']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($other->fresh()->icon)->toBeNull();
 });
