@@ -349,8 +349,8 @@ it("assegna alle attività l'icona concordata", function () {
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($hiking->fresh()->icon)->toBe('txn-hiking')
-        ->and($hiking->fresh()->icon)->toBe(ConfigureTaxonomyTermsCommand::ACTIVITY_ICONS['hiking']);
+    expect($hiking->fresh()->getAttribute('icon'))->toBe('txn-hiking')
+        ->and($hiking->fresh()->getAttribute('icon'))->toBe(ConfigureTaxonomyTermsCommand::ACTIVITY_ICONS['hiking']);
 });
 
 it("non sovrascrive un'icona scelta a mano, a differenza del nome", function () {
@@ -362,7 +362,7 @@ it("non sovrascrive un'icona scelta a mano, a differenza del nome", function () 
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($mtb->fresh()->icon)->toBe('txn-road-bike');
+    expect($mtb->fresh()->getAttribute('icon'))->toBe('txn-road-bike');
 });
 
 it('in dry-run non scrive nessuna icona', function () {
@@ -370,7 +370,7 @@ it('in dry-run non scrive nessuna icona', function () {
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms', ['--dry-run' => true])->assertSuccessful();
 
-    expect($horse->fresh()->icon)->toBeNull();
+    expect($horse->fresh()->getAttribute('icon'))->toBeNull();
 });
 
 it("lascia stare un'attività che non è nella mappa", function () {
@@ -378,5 +378,5 @@ it("lascia stare un'attività che non è nella mappa", function () {
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($other->fresh()->icon)->toBeNull();
+    expect($other->fresh()->getAttribute('icon'))->toBeNull();
 });

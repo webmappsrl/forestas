@@ -51,7 +51,7 @@ class TaxonomyImageImporter
     /**
      * Le immagini da caricare sui termini di `taxonomy_terms`.
      *
-     * @param  array<string, array<string, mixed>>  $taxonomy  come lo dà `getTaxonomy()`
+     * @param  array<int|string, array<string, mixed>>  $taxonomy  come lo dà `getTaxonomy()`
      * @return list<array{term: TaxonomyTerm, url: string}>
      */
     public function pending(array $taxonomy): array
@@ -98,7 +98,7 @@ class TaxonomyImageImporter
      * il primo per term id. Il nome è la scelta della redazione, e dice quale dei due termini è
      * davvero quell'attività.
      *
-     * @param  array<string, array<string, mixed>>  $taxonomy  come lo dà `getTaxonomy()`
+     * @param  array<int|string, array<string, mixed>>  $taxonomy  come lo dà `getTaxonomy()`
      * @return list<array{term: TaxonomyActivity, url: string}>
      */
     public function pendingActivities(array $taxonomy): array
