@@ -131,6 +131,9 @@ class Ente extends Resource
                 ->display('name')->hideFromIndex(),
             MorphToMany::make('Track complesso forestale', 'ecTracksComplessoForestale', EcTrack::class)
                 ->display('name')->hideFromIndex(),
+            // Il custode non viene da Drupal: si collega solo da qui (oc:8566).
+            MorphToMany::make(__('Keeper tracks'), 'ecTracksKeeper', EcTrack::class)
+                ->display('name')->hideFromIndex(),
         ];
     }
 }

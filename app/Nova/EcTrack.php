@@ -108,7 +108,8 @@ class EcTrack extends WmNovaEcTrack
             // Gli enti collegati al percorso, con il ruolo che hanno su di esso: in Drupal sono
             // la sezione «Contatti a Guide, Gestori ed Enti», e finora si vedevano solo aprendo
             // l'ente. Sola lettura come le altre relazioni importate: gli enti sono uno specchio
-            // di Drupal e l'import riscrive la pivot `enteables` (oc:8932).
+            // di Drupal e l'import riscrive la pivot `enteables` (oc:8932). Fa eccezione il
+            // custode, che Drupal non ha: si collega dalla detail view dell'ente (oc:8566).
             MorphToMany::make('Enti', 'enti', Ente::class)
                 ->fields(fn () => [
                     Text::make('Ruolo', 'ruolo')->readonly(),
