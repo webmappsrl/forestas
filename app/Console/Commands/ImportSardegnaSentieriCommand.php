@@ -214,6 +214,12 @@ class ImportSardegnaSentieriCommand extends Command
         // dalle tracce; il ricalcolo lo fa la catena di fine batch, quindi `--no-recalc`.
         $this->call('sardegnasentieri:configure-layers', ['--no-recalc' => true]);
 
+        // Le immagini delle tassonomie arrivano da Drupal, dove esistono: le attività dei caroselli
+        // della home e le tipologie di itinerario. È idempotente — un'immagine già presa da quello
+        // stesso indirizzo non si riscarica — e se la copia Drupal non risponde esce con un avviso
+        // senza fermare l'import (oc:9080).
+        $this->call('sardegnasentieri:import-taxonomy-images');
+
         // Prima dei job: con `--reset` le tracce sono già state troncate e i layer nuovi nascono
         // senza job per riga; li riempie la catena di fine batch (oc:9001).
         $geographicLayersCreated = $this->importGeographicAreas($runId) ?? 0;
