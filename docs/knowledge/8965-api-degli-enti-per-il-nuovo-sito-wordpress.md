@@ -28,7 +28,8 @@ Come il sito WordPress legge gli enti dallo shard: rotte, token, forma del JSON,
   `geometry` (`Point` 2D), `feature_image` e `image_gallery` nella forma di `MediaResource` del
   package (prima foto per `order_column` = immagine principale), `related_url`, `created_at`,
   `updated_at`, `tracks` (`id`, `ref`, `name`, `validation_status`, `roles`, `created_at` di
-  Drupal), `pois` (`id`, `name`, `roles`). Tracce e POI spariti da Drupal sono esclusi.
+  Drupal), `pois` (`id`, `name`, `roles`). Tracce e POI spariti da Drupal sono esclusi. Il ruolo
+  `custode` non esce (oc:8566): un sentiero di cui l'ente è solo custode non è fra i `tracks`.
 - **Le tracce con ruolo `gestore` hanno anche i campi della card** del carosello «Sentieri
   gestiti» del sito (oc:8990): `route_type`, `feature_image`, `distance`, `duration_forward`, gli
   stessi di `ForestasDetailParts::trackCard()` per i sentieri correlati. Lunghezza e tempo restano

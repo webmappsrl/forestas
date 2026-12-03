@@ -24,6 +24,14 @@ paths:
 - **Le altre trappole Nova del Catasto Sentieri stanno nel package**, sezione «Trappole» di
   `wm-package/docs/resources/TrailRegistry.md`: titolo di una Resource che non può essere una
   colonna enum, colonne obbligatorie dichiarate nullable, componenti Vue con render function
+- **I collegamenti fra contenuti sono in sola lettura (`App\Nova\Concerns\HasMirroredRelations`,
+  oc:8932), e Nova chiede il permesso anche alla Resource collegata, per ogni voce della select di
+  «Attach»**: il blocco sulla Resource `EcTrack` svuotava la select anche dalla detail view
+  dell'ente, dove il bottone c'era. Fa eccezione la detail view dell'ente (oc:8566): vedi
+  [docs/knowledge/8566-ruoli-degli-enti-sui-sentieri.md](../../docs/knowledge/8566-ruoli-degli-enti-sui-sentieri.md)
+- **Un campo `MorphToMany` o `BelongsToMany` verso `EcTrack` va reso `searchable()`**: senza, la
+  select di «Attach» carica tutti i sentieri e Nova costruisce i campi della Resource per ognuno
+  (22 secondi per 170 sentieri in locale; su dev e UAT sono più di 770) (oc:8566)
 - I trait riusabili stanno in `app/Nova/Traits/`: `FiltersUsersByRoleTrait` (filtra gli utenti
   relatibili per ruolo), `HidesAppFromIndexTrait` (nasconde il campo `app` dall'index)
 - Le policy di `Role`, `Permission` e `Tile` sono registrate in `AppServiceProvider::boot()`; le

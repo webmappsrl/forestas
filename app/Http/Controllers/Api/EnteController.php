@@ -47,10 +47,13 @@ class EnteController extends Controller
                 // pesano decine di MB (review oc:8965). Di `properties` resta una copia ridotta
                 // con le chiavi lette dalla card dei sentieri gestiti (codice, lunghezza e tempo)
                 // e la data di creazione su Drupal.
+                // Senza il custode (oc:8566), che per ora è un dato di Nova: un sentiero di cui
+                // l'ente è solo custode non entra nei `tracks`, e il ruolo non entra nei `roles`.
                 'ecTracks' => fn (Relation $query) => $query
                     ->select('ec_tracks.id', 'ec_tracks.name', 'ec_tracks.osmid')
                     ->selectRaw(self::TRACK_PROPERTIES)
                     ->whereRaw(DeletedFromSource::notDeletedSql('ec_tracks'))
+                    ->where('enteables.ruolo', '!=', Ente::KEEPER_ROLE)
                     ->orderBy('ec_tracks.id'),
                 ...array_map(fn (string $relation) => "ecTracks.{$relation}", ForestasDetailParts::TRACK_CARD_RELATIONS),
                 'ecPois' => fn (Relation $query) => $query
