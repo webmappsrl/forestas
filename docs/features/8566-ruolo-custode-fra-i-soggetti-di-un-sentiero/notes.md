@@ -31,6 +31,9 @@ blocco di oc:8932. I «Moduli toccati» aggiungono il trait di quel blocco. Vedi
   file che il piano non toccava, e `searchable()` sui sei campi di `app/Nova/Ente.php`. Test nuovi
   in `EnteTrackRolesFieldsTest`: la select propone i sentieri, i sei campi sono cercabili, dal
   campo «Enti» del sentiero l'«Attach» resta rifiutato.
+- Review interna del 2026-12-03 su `32c1668`: nessun bloccante. Corretto il cleanup sul commento
+  del campo «Enti» in `app/Nova/EcTrack.php`, che dava l'eccezione al solo custode: dalla detail
+  view dell'ente si collegano tutti e sei i ruoli.
 
 ## Bug trovati
 
