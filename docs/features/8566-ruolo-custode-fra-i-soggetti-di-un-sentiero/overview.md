@@ -10,9 +10,11 @@ operatore, complesso forestale — se ne aggiunge un sesto, **custode**. L'opera
 detail view della Resource `Ente`, con un campo `MorphToMany` «Track custode» accanto agli altri
 cinque, e dalla stessa detail view ritrova i sentieri di cui l'ente è custode.
 
-Con l'occasione «Attach» funziona per tutti e sei i ruoli: oggi, dai cinque campi esistenti, il
-collegamento parte senza ruolo e il database lo rifiuta. Il ruolo si scrive in un punto solo,
-comune ai sei campi. Nello stesso punto «Detach» smette di staccare il sentiero dagli altri ruoli
+Con l'occasione «Attach» funziona per tutti e sei i ruoli. Oggi, dai cinque campi esistenti, la
+select di «Attach» è vuota, perché il blocco dei collegamenti di oc:8932 scarta ogni sentiero; e
+anche senza il blocco il collegamento partirebbe senza ruolo e il database lo rifiuterebbe. Il
+blocco si apre per la sola detail view dell'ente, e la select cerca i sentieri invece di caricarli
+tutti. Il ruolo si scrive in un punto solo, comune ai sei campi. Nello stesso punto «Detach» smette di staccare il sentiero dagli altri ruoli
 dell'ente: oggi, se l'ente ha due ruoli sullo stesso sentiero, «Detach» da un campo li cancella
 tutti e due.
 
@@ -64,6 +66,15 @@ collegheranno da Nova come il custode.
   scritte in italiano nel codice. `app/Nova/EcTrack.php` mostra gli enti del sentiero nel campo
   «Enti», con il ruolo in sola lettura. Il filtro per ruolo sui sentieri (`EcTrackRuoloFilter`) non
   esiste più: l'ha tolto oc:8988.
+- **Il blocco dei collegamenti.** oc:8932 ha messo in sola lettura i collegamenti fra contenuti,
+  enti compresi, perché l'import li riscrive a ogni giro: il trait
+  `app/Nova/Concerns/HasMirroredRelations.php`, sulle Resource `EcTrack` ed `EcPoi`. Dal campo
+  «Enti» della traccia non ci sono né «Attach» né «Detach». Dalla detail view dell'ente il bottone
+  «Attach» c'è, ma Nova chiede il permesso anche a ogni sentiero della select
+  (`AttachableController`), e il blocco li scarta tutti: la select è vuota.
+- **La select di «Attach».** I sei campi non sono `searchable()`: la select carica tutti i
+  sentieri, e per ognuno Nova costruisce tutti i campi della Resource `EcTrack`. In locale 170
+  sentieri impiegano 22 secondi; sul dev sono 776, su UAT 778 (query del 2026-12-03).
 - **Il dettaglio della traccia.** `ForestasDetailParts::organizations()` raggruppa gli enti in
   `properties.forestas.organizations` con una chiave inglese per ruolo
   (`ForestasDetailParts::ORGANIZATION_ROLES`); un ruolo che non è in quella mappa esce con il valore
@@ -108,8 +119,8 @@ collegheranno da Nova come il custode.
 
 ## Out of scope
 
-- «Attach» dal campo «Enti» della traccia, che oggi fallisce allo stesso modo: voce 26 della pagina
-  «Lacune dello shard».
+- Collegare e staccare enti dal campo «Enti» della traccia, che resta in sola lettura come vuole
+  oc:8932: voce 28 della pagina «Lacune dello shard».
 - Il custode che è una persona: resta nell'istanza, in `keeping_subjects`. Come custode di un
   sentiero si collegano solo enti.
 - Il custode sul sito, nelle app e nelle API, e i nomi dei ruoli pubblicati dallo shard: voce 14
@@ -120,14 +131,19 @@ collegheranno da Nova come il custode.
 
 ## Moduli toccati
 
-Previsti, tutti in `forestas`; `wm-package` e `wp-forestas` non si toccano.
+Tutti in `forestas`; `wm-package` e `wp-forestas` non si toccano.
 
 - `app/Models/Ente.php` — metodo comune che scrive il ruolo e carica l'`id` del `pivot`,
   `ecTracksKeeper()`, le cinque relazioni esistenti riscritte sul metodo comune
-- `app/Nova/Ente.php` — campo `MorphToMany` «Track custode»
+- `app/Nova/Ente.php` — campo `MorphToMany` «Track custode»; i sei campi per ruolo cercabili
+  (`searchable()`)
+- `app/Nova/Concerns/HasMirroredRelations.php` — il blocco di oc:8932 si apre per la detail view
+  dell'ente
+- `app/Nova/EcTrack.php` — solo il commento del campo «Enti»
 - `app/Support/ForestasDetailParts.php` — `organizations()` senza il custode
-- `app/Http/Controllers/Api/EnteController.php` o `app/Http/Resources/EnteResource.php` — `tracks`
-  senza il custode
+- `app/Http/Controllers/Api/EnteController.php` — `tracks` senza il custode
 - `lang/it.json`, `lang/en.json` — etichetta del campo
-- `tests/Feature/` — collegamento per ruolo dal modello e da Nova, dettaglio della traccia, API
-  degli enti
+- `tests/Feature/` — collegamento per ruolo dal modello e da Nova, select di «Attach», dettaglio
+  della traccia, API degli enti
+- `docs/knowledge/` e `CLAUDE.md` — pagina dei ruoli degli enti sui sentieri, custode nelle pagine
+  del dettaglio della traccia e dell'API degli enti

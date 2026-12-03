@@ -112,6 +112,53 @@ it('collega da Nova con il ruolo del campo', function (string $relation, string 
         ->and(novaRolesList($this, $user, $ente, $relation)->json('resources.*.id.value'))->toBe([$track->id]);
 })->with(array_map(null, array_keys(NOVA_ROLES_RELATIONS), NOVA_ROLES_RELATIONS));
 
+it('propone i sentieri nella select di «Attach»', function (string $relation) {
+    // Nova chiede a ogni traccia della select se si può collegare all'ente: il blocco dei
+    // collegamenti di oc:8932 le scartava tutte, e la select restava vuota.
+    $ente = novaRolesEnte();
+    $track = novaRolesTrack();
+
+    $ids = $this->actingAs(novaRolesAdmin())
+        ->getJson("/nova-api/entes/{$ente->id}/attachable/ec-tracks?".http_build_query([
+            'search' => '',
+            'first' => 'false',
+            'withTrashed' => 'false',
+            'component' => 'morph-to-many-field',
+            'viaRelationship' => $relation,
+        ]))
+        ->assertOk()
+        ->json('resources.*.value');
+
+    expect($ids)->toBe([$track->id]);
+})->with(array_keys(NOVA_ROLES_RELATIONS));
+
+it('cerca i sentieri nella select di «Attach» invece di caricarli tutti', function (string $relation) {
+    // Per ogni sentiero della select Nova costruisce tutti i campi della Resource EcTrack: in
+    // locale 170 sentieri impiegano 22 secondi, e su dev e UAT sono più di 770.
+    $searchable = $this->actingAs(novaRolesAdmin())
+        ->getJson("/nova-api/entes/field/{$relation}?relatable=true")
+        ->assertOk()
+        ->json('searchable');
+
+    expect($searchable)->toBeTrue();
+})->with(array_keys(NOVA_ROLES_RELATIONS));
+
+it('non collega un ente dal campo «Enti» del sentiero', function () {
+    // Il lato della traccia resta in sola lettura, come vuole oc:8932 (voce 26 della pagina
+    // «Lacune dello shard»).
+    $ente = novaRolesEnte();
+    $track = novaRolesTrack();
+
+    $this->actingAs(novaRolesAdmin())->postJson("/nova-api/ec-tracks/{$track->id}/attach-morphed/entes", [
+        'entes' => $ente->id,
+        'entes_trashed' => 'false',
+        'viaRelationship' => 'enti',
+        'ruolo' => 'custode',
+    ])->assertUnprocessable()->assertJsonValidationErrors('entes');
+
+    expect(novaRolesOf($ente))->toBe([]);
+});
+
 it('collega come custode un sentiero che l ente già gestisce', function () {
     $ente = novaRolesEnte();
     $track = novaRolesTrack();

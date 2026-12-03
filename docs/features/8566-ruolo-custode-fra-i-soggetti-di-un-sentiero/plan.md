@@ -58,7 +58,7 @@ Realizza [R1](overview.md#r1), [R2](overview.md#r2) e [R6](overview.md#r6) sul m
   `ecTracksGestore()`, `ecTracksManutentore()`, `ecTracksRilevatore()`, `ecTracksOperatore()` ed
   `ecTracksComplessoForestale()` non cambiano.
 
-- [ ] **Passo 1: scrivi i test che falliscono**
+- [x] **Passo 1: scrivi i test che falliscono**
 
   `uses(RefreshDatabase::class)`, `beforeEach` con `App::factory()->createQuietly()`. Helper con
   nomi propri del file (Pest li rende globali): `keeperTestTrack()` crea la traccia come
@@ -90,13 +90,13 @@ Realizza [R1](overview.md#r1), [R2](overview.md#r2) e [R6](overview.md#r6) sul m
   });
   ```
 
-- [ ] **Passo 2: lancia i test e guardali fallire**
+- [x] **Passo 2: lancia i test e guardali fallire**
 
   `docker exec php-forestas vendor/bin/pest tests/Feature/Ente/EnteTrackRolesTest.php`
   Atteso: FAIL. `ecTracksKeeper` non esiste, gli attach falliscono per `ruolo` nullo e la
   cancellazione toglie tutte e due le righe.
 
-- [ ] **Passo 3: implementa in `app/Models/Ente.php`**
+- [x] **Passo 3: implementa in `app/Models/Ente.php`**
 
   - `public const KEEPER_ROLE = 'custode';`
   - `private function ecTracksWithRole(string $role): MorphToMany` restituisce
@@ -108,12 +108,12 @@ Realizza [R1](overview.md#r1), [R2](overview.md#r2) e [R6](overview.md#r6) sul m
     `$this->ecTracksWithRole(self::KEEPER_ROLE)`, con un docblock: il custode del format FORES_02,
     solo in Nova.
 
-- [ ] **Passo 4: rilancia i test**
+- [x] **Passo 4: rilancia i test**
 
   Stesso comando, più `--filter=ecTracksGestore` su `tests/Feature/EcTrack/EcTrackFiltersTest.php`
   (l'unico altro uso delle relazioni). Atteso: PASS.
 
-- [ ] **Passo 5: commit (lo scrive il dev)**
+- [x] **Passo 5: commit (lo scrive il dev)**
 
   `feat(oc:8566): il ruolo del sentiero si scrive e si stacca dal campo dell'ente`
 
@@ -132,7 +132,7 @@ dalle richieste HTTP di Nova.
 - Usa: `Ente::ecTracksKeeper()`, `Ente::KEEPER_ROLE` (Task 1).
 - Produce: il campo Nova con attributo `ecTracksKeeper`, etichetta `__('Keeper tracks')`.
 
-- [ ] **Passo 1: scrivi i test che falliscono**
+- [x] **Passo 1: scrivi i test che falliscono**
 
   `beforeEach` come `EcTrackFiltersTest`: `Bus::fake()`, `RolesAndPermissionsService::seedDatabase()`,
   `App::factory()->createQuietly()`. Utente con ruolo `Administrator`. Helper con nomi propri del
@@ -164,23 +164,23 @@ dalle richieste HTTP di Nova.
   - `mostra il custode fra gli enti del sentiero`: riga `custode`; negli enti del sentiero il
     campo con `attribute` uguale a `ruolo` di `resources.0.fields` vale `custode`.
 
-- [ ] **Passo 2: lancia i test e guardali fallire**
+- [x] **Passo 2: lancia i test e guardali fallire**
 
   `docker exec php-forestas vendor/bin/pest tests/Feature/Nova/EnteTrackRolesFieldsTest.php`
   Atteso: FAIL sugli attach di `ecTracksKeeper` (404: il campo non c'è); gli altri test, con il
   Task 1 già fatto, passano già, e confermano che il metodo comune funziona anche dentro Nova.
 
-- [ ] **Passo 3: implementa**
+- [x] **Passo 3: implementa**
 
   - In `app/Nova/Ente.php`, dopo «Track complesso forestale»:
     `MorphToMany::make(__('Keeper tracks'), 'ecTracksKeeper', EcTrack::class)->display('name')->hideFromIndex()`.
   - `lang/it.json`: `"Keeper tracks": "Track custode"`; `lang/en.json`: `"Keeper tracks": "Keeper tracks"`.
 
-- [ ] **Passo 4: rilancia i test**
+- [x] **Passo 4: rilancia i test**
 
   Stesso comando. Atteso: PASS.
 
-- [ ] **Passo 5: commit (lo scrive il dev)**
+- [x] **Passo 5: commit (lo scrive il dev)**
 
   `feat(oc:8566): campo «Track custode» nella detail view dell'ente`
 
@@ -196,7 +196,7 @@ Realizza [R4](overview.md#r4).
 **Interfacce:**
 - Usa: `Ente::KEEPER_ROLE` (Task 1).
 
-- [ ] **Passo 1: scrivi i test che falliscono**
+- [x] **Passo 1: scrivi i test che falliscono**
 
   - In `TrackDetailForestasTest`, `non porta il custode fra gli enti del dettaglio`: un ente
     `gestore` e `custode` della traccia, un altro solo `custode`; `detailForestas($track)['organizations']`
@@ -206,12 +206,12 @@ Realizza [R4](overview.md#r4).
     `array_column($data[0]['tracks'], 'ref')` è `['A']`, `$data[0]['tracks'][0]['roles']` è
     `['gestore']` e la voce ha la chiave `route_type`.
 
-- [ ] **Passo 2: lancia i test e guardali fallire**
+- [x] **Passo 2: lancia i test e guardali fallire**
 
   `docker exec php-forestas vendor/bin/pest tests/Feature/EcTrack/TrackDetailForestasTest.php tests/Feature/Entes/EnteIndexTest.php`
   Atteso: FAIL. `organizations` ha la chiave `custode`, e `tracks` contiene `B` e il ruolo `custode`.
 
-- [ ] **Passo 3: implementa**
+- [x] **Passo 3: implementa**
 
   - `organizations()`: salta il ruolo `Ente::KEEPER_ROLE` prima della mappa. Il docblock dice che
     il custode (oc:8566) per ora è un dato di Nova e non esce; il ruolo non previsto continua a
@@ -220,22 +220,22 @@ Realizza [R4](overview.md#r4).
     `->wherePivot('ruolo', '!=', Ente::KEEPER_ROLE)` e dichiara il parametro della closure come
     `MorphToMany` (`wherePivot` non è di `Relation`). Un commento rimanda a oc:8566.
 
-- [ ] **Passo 4: rilancia i test**
+- [x] **Passo 4: rilancia i test**
 
   Stesso comando, più `tests/Feature/EcPoi/PoiDetailForestasTest.php` (usa `organizations()`).
   Atteso: PASS.
 
-- [ ] **Passo 5: commit (lo scrive il dev)**
+- [x] **Passo 5: commit (lo scrive il dev)**
 
   `feat(oc:8566): il custode resta fuori dal dettaglio della traccia e dall'API degli enti`
 
 ### Task 4: controlli dell'intero branch
 
-- [ ] **Passo 1:** `docker exec php-forestas composer format`; poi `git diff --stat`: solo i file dei
+- [x] **Passo 1:** `docker exec php-forestas composer format`; poi `git diff --stat`: solo i file dei
   task 1-3.
-- [ ] **Passo 2:** `docker exec php-forestas vendor/bin/phpstan analyse`. Atteso: nessun errore
+- [x] **Passo 2:** `docker exec php-forestas vendor/bin/phpstan analyse`. Atteso: nessun errore
   nuovo rispetto a `phpstan-baseline.neon`.
-- [ ] **Passo 3:** `docker exec php-forestas vendor/bin/pest`. Atteso: PASS. Dopo la suite,
+- [x] **Passo 3:** `docker exec php-forestas vendor/bin/pest`. Atteso: PASS. Dopo la suite,
   controllo che l'indice Elasticsearch locale non abbia voci di prova (`.claude/rules/test.md`).
 
 ### Task 5: verifica su dev e UAT
