@@ -1,5 +1,5 @@
 > Ticket: oc:9105
-> Stato: approvato il 2026-12-07
+> Stato: seguito, con 7 divergenze annotate in notes.md · approvato il 2026-12-07
 
 # Shard Forestas: correzioni all'import da Drupal — piano
 
@@ -101,6 +101,8 @@ it('senza il reset notturno non pianifica la rigenerazione', function () {
 
 ### Task 2: lingua italiana e spazi nei nomi — [R3](overview.md#r3), [R8](overview.md#r8)
 
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-2)
+
 **Files:**
 - Modify: `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php` — `languages()`,
   `titles()`, `getNodeDetail()` (`'title'`)
@@ -172,6 +174,8 @@ it('toglie lo spazio alla fine del nome di un ente', function () {
 - [x] **Passo 5 (commit):** `fix(oc:9105): nomi italiani dalla traduzione italiana e senza spazi ai lati`
 
 ### Task 3: indirizzo inglese della pagina Drupal — [R2](overview.md#r2)
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-3)
 
 **Files:**
 - Modify: `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php` — nuovo
@@ -280,6 +284,8 @@ it('usa come titolo la descrizione del file, il testo del link su Drupal', funct
 - [x] **Passo 5 (commit):** `fix(oc:9105): il titolo degli allegati è il testo del link di Drupal`
 
 ### Task 5: foto originale delle aree — [R4](overview.md#r4)
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-5)
 
 **Files:**
 - Modify: `app/Services/Import/TaxonomyWhereLayersImportService.php`
@@ -408,6 +414,8 @@ it('con un foglio saltato scrive le righe degli altri fogli', function () {
 
 ### Task 7: i km del registro arrivano nell'indice — [R6](overview.md#r6)
 
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-7)
+
 **Files:**
 - Modify: `app/Services/RegistroCatastale/RegistroCatastaleImporter.php` — `run()`
 - Modify: `tests/Feature/RegistroCatastale/RegistroCatastaleImporterTest.php`
@@ -443,6 +451,8 @@ it('non reindicizza niente se il registro non cambia nessun percorso', function 
 - [x] **Passo 5 (commit):** `fix(oc:9105): i km scritti dal registro arrivano nell'indice`
 
 ### Task 8: verifica complessiva
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-8)
 
 - [x] **Passo 1:** `docker exec php-forestas vendor/bin/pest` → tutta la suite verde (dopo il
   Task 0).
@@ -507,7 +517,9 @@ Dopo il merge in `develop` (deploy su dev) e il passaggio su UAT, la mattina dop
 - [ ] **Pagine delle lacune:** verificati i requisiti, togliere le voci segnate «in oc:9105» da
   «Lacune dello shard» (1, 2, 3, 4, 5, 7, 8, 9) e da «Lacune WordPress» (17).
 
-### Task 11: vecchi link inglesi sul sito — [R2](overview.md#r2)
+### Task 11: vecchi link inglesi sul sito — [R10](overview.md#r10)
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-11)
 
 Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Repo wp-forestas, branch
 `feature/oc-9105-shard-forestas-correzioni-all-import-da-drupal` da `origin/develop`.
@@ -529,7 +541,9 @@ Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Re
 - [ ] **Passo 5:** PR verso `develop` di wp-forestas. Dopo develop e main di wp-forestas, il puntatore
   in forestas in un commit a sé, solo su indicazione del dev.
 
-### Task 12: formato degli allegati nel dettaglio del sito — [R7](overview.md#r7)
+### Task 12: formato degli allegati nel dettaglio del sito — [R11](overview.md#r11)
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-12)
 
 Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Repo wp-forestas, stesso
 branch del Task 11.

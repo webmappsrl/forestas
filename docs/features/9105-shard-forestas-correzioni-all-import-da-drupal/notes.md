@@ -5,17 +5,29 @@
 
 ## Modifiche ai requisiti
 
-- **[R4](overview.md#r4) non tocca le foto caricate a mano.** La versione approvata dice che il
-  media del layer di ogni area è la foto originale di Geohub. La review finale ha trovato che così
-  l'import cancellava anche le foto caricate a mano in Nova: sui layer catastali 1–3 del DB locale
-  la foto mostrata nel `config.json` è una scelta da un operatore, davanti alla 400×200 dell'area.
-  Ora si toccano solo le foto nate dall'area (`source_taxonomy_where_id`): un layer con davanti una
-  foto caricata a mano resta com'è, e una foto a mano dietro quella dell'area non si cancella. Test
-  «non tocca un layer con davanti una foto caricata a mano» e «sostituisce solo la foto dell'area e
-  lascia al suo posto quelle caricate a mano».
+### 2026-12-07 — La foto originale delle aree non tocca le foto caricate a mano
+- **Requisito:** [R4](overview.md#r4)
+- **Effetto:** modificato
+- **Decide:** agente, correzione della review finale
+- **Perché:** la review finale ha trovato che così l'import cancellava anche le foto caricate a mano
+  in Nova: sui layer catastali 1–3 del DB locale la foto mostrata nel `config.json` è una scelta da
+  un operatore, davanti alla 400×200 dell'area. Ora si toccano solo le foto nate dall'area
+  (`source_taxonomy_where_id`). Test «non tocca un layer con davanti una foto caricata a mano» e
+  «sostituisce solo la foto dell'area e lascia al suo posto quelle caricate a mano».
+- **Scartato:** sostituire tutte le foto del layer con l'originale, come diceva la versione
+  approvata: cancellerebbe le scelte fatte in Nova.
+- **Testo nuovo:**
+  > Il media del layer di ogni area importata da Geohub è la foto originale del media su Geohub;
+  > quando l'originale cambia, il media del layer si sostituisce. Se Geohub non dà l'originale, il
+  > layer tiene l'immagine che ha. Le foto caricate a mano in Nova non si toccano: un layer con
+  > davanti una foto caricata a mano resta com'è, e una foto a mano dietro quella dell'area non si
+  > cancella.
 
-- **Il redirect dei vecchi link inglesi entra nel ticket** (decisione del dev, 09/12). La versione
-  approvata lo metteva fra gli out of scope (`inc/redirect-drupal.php` di wp-forestas, che dovrà
+### 2026-12-09 — Il sito porta i vecchi link inglesi alla pagina nuova con l'alias inglese
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** il dev l'ha voluto nel ticket il 09/12. La versione approvata lo metteva fra gli out of scope (`inc/redirect-drupal.php` di wp-forestas, che dovrà
   leggere [R2](overview.md#r2)). Ora il child, nel branch `feature/oc-9105-…` di wp-forestas, dà al
   plugin per la pagina inglese il percorso di `forestas.url_en` senza `en/`; senza `url_en`, o con
   un `url_en` che non è `en/<base>/<slug>` di sardegnasentieri.it, resta il percorso italiano come
@@ -23,8 +35,18 @@
   `/en/da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09` (POI 438, nid 1209) e
   `/en/da-vedere/sa-tilimba` (POI 642, nid 1345, in italiano `poi/sa-tilimba`) danno 301 verso la
   pagina inglese nuova. In locale 287 POI su 976 hanno l'alias inglese diverso dall'italiano.
-- **Il formato del file accanto all'allegato entra nel ticket** (decisione del dev, 09/12). La
-  versione approvata lo metteva fra gli out of scope (`inc/dettaglio.php` di wp-forestas). Con
+- **Testo nuovo:**
+  > Sul sito WordPress (child di wp-forestas) il vecchio indirizzo inglese di Sardegna Sentieri di
+  > un percorso o di un POI porta con un 301 alla pagina inglese nuova anche quando l'alias inglese
+  > è diverso dall'italiano: per la pagina inglese vale il percorso di `forestas.url_en`
+  > ([R2](overview.md#r2)) senza `en/`. Senza `url_en`, o con un indirizzo che non è
+  > `en/<base>/<slug>` di sardegnasentieri.it, vale il percorso italiano.
+
+### 2026-12-09 — Gli allegati del dettaglio dicono il formato del file
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** il dev l'ha voluto nel ticket il 09/12. La versione approvata lo metteva fra gli out of scope (`inc/dettaglio.php` di wp-forestas). Con
   [R7](overview.md#r7) il titolo è il testo del link di Drupal e non ha più l'estensione: ora nel
   dettaglio di percorsi e POI, dentro il link e dopo il nome, ci sono l'icona del file e il formato
   dall'estensione dell'indirizzo (`forestas_detail_file_format()`), come `file-link.html.twig` del
@@ -32,57 +54,92 @@
   nota 17) ha la sezione «Allegati» come elenco di link arancio con il solo nome; del formato non
   dice niente. Il dev ha visto icona e formato sulla stessa riga del nome e li tiene così. Percorso 20
   in locale: «Carta Sentieri Bolotana 2021 PDF», contrasto del formato 5,74:1.
+- **Scartato:** il solo nome, come la tavola: con [R7](overview.md#r7) il nome non dice più il
+  formato. La dimensione del file, come Drupal: lo shard non la dà.
+- **Testo nuovo:**
+  > Nel dettaglio di percorsi e POI del sito, dopo il titolo di ogni allegato e dentro il suo link,
+  > ci sono l'icona del file e il formato preso dall'estensione dell'indirizzo, in maiuscolo (per
+  > esempio «PDF»); un indirizzo senza estensione non mostra il formato.
+
+### 2026-12-09 — Il lavoro tocca anche il child di wp-forestas
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** modificato
+- **Decide:** dev, con le decisioni di [R10](overview.md#r10) e [R11](overview.md#r11)
+- **Perché:** con [R10](overview.md#r10) e [R11](overview.md#r11) il lavoro tocca anche il child di wp-forestas; il vincolo che conta
+  resta lo stesso, nessuna modifica a wm-package.
+- **Testo nuovo:**
+  > Nessuna modifica a wm-package: il lavoro sta in forestas e, per [R10](overview.md#r10) e
+  > [R11](overview.md#r11), nel child di wp-forestas.
 
 ## Divergenze dal piano, task per task
 
-- **Task 11 (nuovo):** il redirect inglese in wp-forestas, non previsto dal piano; vedi «Modifiche ai
-  requisiti».
-- **Task 12 (nuovo):** il formato degli allegati in wp-forestas, non previsto dal piano; vedi
-  «Modifiche ai requisiti».
+### Task 2
 
-- **Task 2:** il piano dava già verde, prima della modifica, il test «una lingua con il titolo
-  fatto solo di spazi non si porta»; invece falliva, perché oggi gli spazi non contano come titolo
-  vuoto. È diventato un test RED come gli altri.
-- **Task 3:** i test di `url_en` nel dettaglio in uscita stanno in `TrackDetailForestasTest` e
-  `PoiDetailForestasTest`, dove ci sono già gli helper di traccia e POI salvati, e non in
-  `EnglishUrlTest`. In più `ForestasPoiData` e `ForestasTrackData` mettono `url_en` nel `forestas`
-  salvato solo quando c'è: [R2](overview.md#r2) dice che senza alias inglese la chiave non c'è, e
-  `pois.geojson` porta quel `forestas` così com'è. Il dettaglio in uscita la toglieva già.
-  L'import sostituisce `forestas` per intero, quindi un alias sparito non resta salvato. Test
-  «senza alias inglese non salva la chiave url_en».
-- **Task 5:** un sesto test, «chiede a Geohub una volta sola la stessa foto in un giro», per la
-  memoria delle foto già chieste che il piano prevedeva senza test. La memoria si svuota a ogni
-  `import()`, perché il service può vivere quanto un worker di Horizon. I layer dell'area si
-  cercano con `Layer::query()->whereHas('taxonomyWheres', …)` invece di `$taxonomyWhere->layers()`:
-  stesso risultato, ma PHPStan conosce il tipo `Layer` e i suoi metodi dei media.
-- **Task 7:** i due test del reindex stanno in `RegistroCatastaleTrackWriterTest` e non in
-  `RegistroCatastaleImporterTest`, perché usano `writerTrack()` e `writerFakeSheet()` definiti lì.
-- **Task 8:** PHPStan segnala 11 errori in `tests/Feature/Sus/*`
-  (`JWTAuth::fromUser()`), in file che il ticket non tocca e assenti dalla baseline; nei file
-  toccati nessun errore.
+Il piano dava già verde, prima della modifica, il test «una lingua con il titolo
+fatto solo di spazi non si porta»; invece falliva, perché oggi gli spazi non contano come titolo
+vuoto. È diventato un test RED come gli altri.
 
-- **Prova in locale con i dati veri** (09/12, non prevista dal piano), con un dump del DB locale
-  prima in `/Volumes/WebmappDev/Backup/forestas-locale/`:
-  - [R4](overview.md#r4), `--only=aree`: 34 aree geografiche su 35 con foto hanno l'originale, e i
-    layer ne hanno una sola (per esempio il layer 12, da 400×200 a 1,1 MB). Per la 14643 Geohub
-    non ha risposto entro 10 secondi: l'area ha tenuto la miniatura con l'avviso nel log, e subito
-    dopo la stessa richiesta rispondeva in 0,3–2,3 secondi.
-  - [R5](overview.md#r5) e [R6](overview.md#r6), `forestas:registro-import` sul foglio vero:
-    «Galleria» saltato con l'ERROR, tutti i fogli AREA letti, 164 percorsi con i km del registro, e
-    nell'indice la `distance` uguale (percorso 1: 4,554 km).
-  - [R2](overview.md#r2), [R3](overview.md#r3), [R7](overview.md#r7) e [R8](overview.md#r8): tutti
-    i 1.824 nodi della copia di UAT passati dalla sorgente nuova senza errori. 0 nomi con spazi ai
-    bordi; `url_en` per 456 POI e 411 percorsi, tutti con `/en/`; i 14 nodi nati in inglese con il
-    nome italiano in `it`; il nodo 75 con «carta 1 BARONIE (progetto POR 2010)». Importati davvero
-    il POI 1103 (327 in locale, nome italiano, niente `url_en` perché su Drupal non ha alias), i
-    percorsi 164 e 867 (`url_en` nel dettaglio subito dopo `url`) e l'ente 103 (senza lo spazio in
-    fondo).
-  - Sul WordPress locale collegato allo shard locale, con percorsi e POI passati dai job veri
-    dell'import (traccia → media → file su MinIO) e `pois.geojson` rigenerato come a fine batch: il
-    POI 1103 ha titolo e indirizzo italiani, il percorso 20 l'allegato «Carta Sentieri Bolotana
-    2021» (prima «Carta_Sentieri_Bolotana_2021_IGM_1.pdf»), il percorso 1 «4,6 km» nella lista
-    dei sentieri, la home le foto nuove delle aree (la 1440×500 del layer 12 nitida, sul dev è un
-    ingrandimento della 400×200), il POI 137 `url_en` nell'API.
+### Task 3
+
+I test di `url_en` nel dettaglio in uscita stanno in `TrackDetailForestasTest` e
+`PoiDetailForestasTest`, dove ci sono già gli helper di traccia e POI salvati, e non in
+`EnglishUrlTest`. In più `ForestasPoiData` e `ForestasTrackData` mettono `url_en` nel `forestas`
+salvato solo quando c'è: [R2](overview.md#r2) dice che senza alias inglese la chiave non c'è, e
+`pois.geojson` porta quel `forestas` così com'è. Il dettaglio in uscita la toglieva già.
+L'import sostituisce `forestas` per intero, quindi un alias sparito non resta salvato. Test
+«senza alias inglese non salva la chiave url_en».
+
+### Task 5
+
+Un sesto test, «chiede a Geohub una volta sola la stessa foto in un giro», per la
+memoria delle foto già chieste che il piano prevedeva senza test. La memoria si svuota a ogni
+`import()`, perché il service può vivere quanto un worker di Horizon. I layer dell'area si
+cercano con `Layer::query()->whereHas('taxonomyWheres', …)` invece di `$taxonomyWhere->layers()`:
+stesso risultato, ma PHPStan conosce il tipo `Layer` e i suoi metodi dei media.
+
+### Task 7
+
+I due test del reindex stanno in `RegistroCatastaleTrackWriterTest` e non in
+`RegistroCatastaleImporterTest`, perché usano `writerTrack()` e `writerFakeSheet()` definiti lì.
+
+### Task 8
+
+PHPStan segnala 11 errori in `tests/Feature/Sus/*`
+(`JWTAuth::fromUser()`), in file che il ticket non tocca e assenti dalla baseline; nei file
+toccati nessun errore.
+
+Il 09/12, oltre il piano, una prova in locale con i dati veri, con un dump del DB locale
+prima in `/Volumes/WebmappDev/Backup/forestas-locale/`:
+- [R4](overview.md#r4), `--only=aree`: 34 aree geografiche su 35 con foto hanno l'originale, e i
+  layer ne hanno una sola (per esempio il layer 12, da 400×200 a 1,1 MB). Per la 14643 Geohub
+  non ha risposto entro 10 secondi: l'area ha tenuto la miniatura con l'avviso nel log, e subito
+  dopo la stessa richiesta rispondeva in 0,3–2,3 secondi.
+- [R5](overview.md#r5) e [R6](overview.md#r6), `forestas:registro-import` sul foglio vero:
+  «Galleria» saltato con l'ERROR, tutti i fogli AREA letti, 164 percorsi con i km del registro, e
+  nell'indice la `distance` uguale (percorso 1: 4,554 km).
+- [R2](overview.md#r2), [R3](overview.md#r3), [R7](overview.md#r7) e [R8](overview.md#r8): tutti
+  i 1.824 nodi della copia di UAT passati dalla sorgente nuova senza errori. 0 nomi con spazi ai
+  bordi; `url_en` per 456 POI e 411 percorsi, tutti con `/en/`; i 14 nodi nati in inglese con il
+  nome italiano in `it`; il nodo 75 con «carta 1 BARONIE (progetto POR 2010)». Importati davvero
+  il POI 1103 (327 in locale, nome italiano, niente `url_en` perché su Drupal non ha alias), i
+  percorsi 164 e 867 (`url_en` nel dettaglio subito dopo `url`) e l'ente 103 (senza lo spazio in
+  fondo).
+- Sul WordPress locale collegato allo shard locale, con percorsi e POI passati dai job veri
+  dell'import (traccia → media → file su MinIO) e `pois.geojson` rigenerato come a fine batch: il
+  POI 1103 ha titolo e indirizzo italiani, il percorso 20 l'allegato «Carta Sentieri Bolotana
+  2021» (prima «Carta_Sentieri_Bolotana_2021_IGM_1.pdf»), il percorso 1 «4,6 km» nella lista
+  dei sentieri, la home le foto nuove delle aree (la 1440×500 del layer 12 nitida, sul dev è un
+  ingrandimento della 400×200), il POI 137 `url_en` nell'API.
+
+### Task 11
+
+Task nuovo, non previsto dal piano: il redirect inglese in wp-forestas, vedi «Modifiche ai
+requisiti».
+
+### Task 12
+
+Task nuovo, non previsto dal piano: il formato degli allegati in wp-forestas, vedi
+«Modifiche ai requisiti».
 
 ## Bug trovati
 

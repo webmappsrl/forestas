@@ -1,5 +1,5 @@
 > Ticket: oc:9105
-> Stato: approvata il 2026-12-07
+> Stato: chiusa il 2026-12-09 · approvata il 2026-12-07
 
 # Shard Forestas: correzioni all'import da Drupal
 
@@ -16,6 +16,9 @@ su dev e UAT) porta nello shard dati completi e corretti su otto punti:
 - i km del registro arrivano nell'indice;
 - il titolo degli allegati è quello che Drupal mostra;
 - i nomi non hanno spazi all'inizio e alla fine.
+
+Il sito WordPress usa due di questi dati: porta i vecchi link inglesi alla pagina nuova con
+l'indirizzo inglese, e dopo il titolo degli allegati mostra il formato del file.
 
 ## Perché
 
@@ -88,46 +91,69 @@ e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
 - <a id="r1"></a>**R1** — Con il reset notturno acceso, ogni giorno alle 08:00 lo scheduler di
   Laravel rigenera il `config.json` dell'App. Dopo le 08:00 `MAP.filters.activities` contiene
   tutte le attività dei percorsi, anche se una copia scritta durante l'import era incompleta.
+  - Verifica: [AppConfigScheduleTest.php](../../../tests/Feature/Import/AppConfigScheduleTest.php) › `con il reset notturno rigenera il config.json ogni giorno alle 08:00`
 - <a id="r2"></a>**R2** — POI e percorsi pubblicano in `properties.forestas.url_en`, accanto a `url` e
   nella sua stessa forma, l'indirizzo completo della pagina inglese di Drupal, con il prefisso `/en` (per
   esempio `https://www.sardegnasentieri.it/en/<alias inglese>`), quando il nodo ha un alias inglese
   pubblicato. Senza alias inglese la chiave non c'è. `url` resta com'è.
+  - Verifica: [EnglishUrlTest.php](../../../tests/Feature/Import/EnglishUrlTest.php) › `salva url_en in properties.forestas di POI e percorsi`
 - <a id="r3"></a>**R3** — Per un nodo nato in inglese che ha la traduzione italiana, `name.it` e gli altri
   testi in `it` sono quelli della traduzione italiana, e `en` porta l'originale inglese. Senza
   traduzione italiana, in `it` resta la lingua originale.
+  - Verifica: [NodeNamesSourceTest.php](../../../tests/Feature/Import/NodeNamesSourceTest.php) › `un nodo nato in inglese con la traduzione italiana prende il nome italiano`
 - <a id="r4"></a>**R4** — Il media del layer di ogni area importata da Geohub è la foto originale del
   media su Geohub; quando l'originale cambia, il media del layer si sostituisce. Se Geohub non dà
-  l'originale, resta l'immagine di oggi.
+  l'originale, il layer tiene l'immagine che ha. Le foto caricate a mano in Nova non si toccano: un
+  layer con davanti una foto caricata a mano resta com'è, e una foto a mano dietro quella dell'area
+  non si cancella.
+  - Verifica: [AreaOriginalImageTest.php](../../../tests/Feature/Import/AreaOriginalImageTest.php) › `sostituisce la foto del layer quando l'originale è diverso`
 - <a id="r5"></a>**R5** — Un foglio del file del registro che non si scarica viene saltato, con una riga
   di livello ERROR nel log `import` che ne riporta nome e gid; gli altri fogli si leggono e i loro
   km arrivano sui percorsi. Se non si raggiunge il file stesso, o non si legge nessun foglio, la
   lettura si ferma come oggi.
+  - Verifica: [RegistroCatastaleSheetReaderTest.php](../../../tests/Feature/RegistroCatastale/RegistroCatastaleSheetReaderTest.php) › `salta il foglio che risponde 400 e legge gli altri, con un ERROR nel log`
 - <a id="r6"></a>**R6** — A fine import i percorsi a cui il registro ha scritto lunghezza e tempi vengono
   reindicizzati: `distance` nell'indice è la lunghezza del registro.
+  - Verifica: [RegistroCatastaleTrackWriterTest.php](../../../tests/Feature/RegistroCatastale/RegistroCatastaleTrackWriterTest.php) › `reindicizza i percorsi a cui il registro ha scritto lunghezza e tempi`
 - <a id="r7"></a>**R7** — Il titolo di un allegato è la descrizione del file su Drupal; il nome del media
   solo quando la descrizione manca.
+  - Verifica: [AttachmentsImportTest.php](../../../tests/Feature/Import/AttachmentsImportTest.php) › `usa come titolo la descrizione del file, il testo del link su Drupal`
 - <a id="r8"></a>**R8** — I nomi di percorsi, POI ed enti arrivano nello shard senza spazi né
   tabulazioni all'inizio e alla fine, in ogni lingua.
-- <a id="r9"></a>**R9** — Il lavoro sta tutto in forestas: nessuna modifica a wm-package.
+  - Verifica: [NodeNamesSourceTest.php](../../../tests/Feature/Import/NodeNamesSourceTest.php) › `toglie spazi e tabulazioni ai lati del nome in ogni lingua`
+- <a id="r9"></a>**R9** — Nessuna modifica a wm-package: il lavoro sta in forestas e, per [R10](#r10) e
+  [R11](#r11), nel child di wp-forestas.
+  - Verifica: a mano — agente, 2026-12-09: `git diff --name-only origin/develop -- wm-package` vuoto
+- <a id="r10"></a>**R10** — Sul sito WordPress (child di wp-forestas) il vecchio indirizzo inglese di Sardegna
+  Sentieri di un percorso o di un POI porta con un 301 alla pagina inglese nuova anche quando
+  l'alias inglese è diverso dall'italiano: per la pagina inglese vale il percorso di
+  `forestas.url_en` ([R2](#r2)) senza `en/`. Senza `url_en`, o con un indirizzo che non è
+  `en/<base>/<slug>` di sardegnasentieri.it, vale il percorso italiano.
+  - Verifica: [redirect-drupal.php](../../../wp-forestas/themes/forestas-child/tests/redirect-drupal.php) › `alias inglese diverso: inglese da url_en`
+- <a id="r11"></a>**R11** — Nel dettaglio di percorsi e POI del sito, dopo il titolo di ogni allegato e
+  dentro il suo link, ci sono l'icona del file e il formato preso dall'estensione dell'indirizzo, in
+  maiuscolo (per esempio «PDF»); un indirizzo senza estensione non mostra il formato.
+  - Verifica: [dettaglio.php](../../../wp-forestas/themes/forestas-child/tests/dettaglio.php) › `allegato con il formato nel link`
 
 ## Rischi
 
-- **Il `config.json` resta incompleto fra la scrittura a metà import e le 08:00.** Sul dev l'import
-  del 04/12 è durato dalle 06:00 alle 06:45, su UAT fino alle 06:05: per quella finestra i filtri
-  possono restare incompleti. Accettato: è la decisione dello scrum del 30/11.
+Restano tutti, accettati; ognuno è scritto dove lo ritrova chi tocca quella parte.
+
+- **Il `config.json` resta incompleto fra la scrittura a metà import e le 08:00**, e il sito vede i
+  filtri completi solo dopo il suo rinnovo della copia, entro circa un'ora dalle 08:00 o subito con
+  «Aggiorna ora»: in [import-asincrono-e-anomalie.md](../../knowledge/import-asincrono-e-anomalie.md).
 - **L'import del dev potrebbe un giorno superare le 08:00** e la rigenerazione cadrebbe a metà
-  import. Oggi il margine è di 1 ora e 15 minuti.
-- **Un foglio «AREA» che non risponde** lascerebbe senza km, per quella notte, i percorsi di
-  quell'area. Il log dice quale foglio è stato saltato, con una riga ERROR.
-- **Il foglio «Galleria» scrive un ERROR ogni giorno** finché risponde 400, come oggi: di un foglio
-  che non si scarica il codice non può leggere l'intestazione, e quindi non può sapere se è un
-  registro. Accettato il 04/12: un foglio «AREA» rotto non deve passare per un avviso.
-- **Il sito vede i filtri completi solo dopo il suo rinnovo del `config.json`**: wp-package ne tiene
-  una copia e la rinnova con WP-Cron ogni ora (il predefinito del pannello di aggiornamento; su dev
-  e UAT nessun intervallo è stato scelto), e WP-Cron gira solo quando qualcuno visita il sito. Dopo
-  le 08:00 i filtri completi arrivano sul sito entro circa un'ora, o subito con «Aggiorna ora».
-- **I percorsi che nel registro non ci sono restano a 0 km su dev e UAT** (il 30/11 il registro ha
-  scritto i km di 589 percorsi su 776): l'import non calcola il DEM di proposito (oc:8641).
+  import (il 04/12 è finito alle 06:45): nelle trappole dell'import,
+  [import-sardegna-sentieri.md](../../../.claude/rules/import-sardegna-sentieri.md), e in
+  [import-asincrono-e-anomalie.md](../../knowledge/import-asincrono-e-anomalie.md).
+- **Un foglio «AREA» che non risponde** lascia senza km, per quella notte, i percorsi di quell'area,
+  con una riga ERROR che dice quale foglio è stato saltato: in
+  [registro-catastale.md](../../knowledge/registro-catastale.md).
+- **Il foglio «Galleria» scrive un ERROR ogni giorno** finché risponde 400: in
+  [registro-catastale.md](../../knowledge/registro-catastale.md) e nelle trappole dell'import.
+- **I percorsi che nel registro non ci sono restano a 0 km su dev e UAT**, perché l'import non
+  calcola il DEM: in
+  [8641-import-sardegna-sentieri-non-scrive-manual-data.md](../../knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md).
 
 ## Out of scope
 
@@ -137,30 +163,34 @@ e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
 - **Una misura più grande della foto delle aree nel `config.json`**, e il suo uso nel sito
   (`area-map.php` di wp-package) e nelle app (box del layer di wm-core): oggi il `config.json`
   espone solo la 400×200, e cambiarlo tocca wm-package. Resta fra i follow-up in `notes.md`.
-- **Il redirect dei vecchi link inglesi sul sito** (`inc/redirect-drupal.php` di wp-forestas), che
-  dovrà leggere l'indirizzo inglese di [R2](#r2).
 - **Il file del dettaglio della traccia su AWS dopo il registro**: [R6](#r6) riguarda solo
   l'indice, e il dettaglio può restare senza i km del registro fino al prossimo salvataggio della
   traccia. Resta fra i follow-up in `notes.md`.
-- **Il formato del file accanto al link dell'allegato** nel dettaglio del sito
-  (`inc/dettaglio.php` di wp-forestas): con [R7](#r7) il titolo non finisce più con `.pdf`. Resta
-  fra i follow-up in `notes.md`.
 - **Il calcolo del DEM per i percorsi fuori dal registro** su dev e UAT (oc:8641).
 - **Il regime con l'import orario**, senza reset (macchine locali): la rigenerazione delle 08:00
   vale solo con il reset notturno.
 
 ## Moduli toccati
 
-Previsti, tutti in forestas:
+In forestas:
 
 - `routes/console.php`
-- `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php`
-- `app/Dto/Api/ApiPoiResponse.php`, `app/Dto/Api/ApiTrackResponse.php` e i DTO dell'import che
-  portano `url`
-- `app/Services/Import/TaxonomyWhereLayersImportService.php`
-- `app/Services/RegistroCatastale/RegistroCatastaleSheetReader.php`,
-  `RegistroCatastaleImporter.php`, `app/Jobs/Import/ImportRegistroCatastaleJob.php`
-- test in `tests/Feature/Import/` e `tests/Feature/RegistroCatastale/`
-- pagine di `docs/knowledge/` su registro catastale, dettaglio di POI e percorsi, aree geografiche,
-  copia del DB Drupal (le nuove eccezioni in «Come l'import replica le API», che
-  `sardegnasentieri:compare-source` segnala come differenze attese)
+- `app/Services/Import/Source/SardegnaSentieriDatabaseSource.php`,
+  `app/Services/Import/TaxonomyWhereLayersImportService.php`
+- `app/Services/RegistroCatastale/RegistroCatastaleSheetReader.php`, `RegistroCatastaleImporter.php`,
+  `app/Jobs/Import/ImportRegistroCatastaleJob.php`
+- `app/Dto/Api/ApiPoiResponse.php`, `app/Dto/Api/ApiTrackResponse.php`,
+  `app/Dto/Import/ForestasPoiData.php`, `app/Dto/Import/ForestasTrackData.php`,
+  `app/Support/ForestasPoiDetail.php`, `app/Support/ForestasTrackDetail.php`
+- `app/Console/Commands/CompareSardegnaSentieriSourceCommand.php`
+- test in `tests/Feature/Import/`, `tests/Feature/RegistroCatastale/`, `tests/Feature/EcPoi/` e
+  `tests/Feature/EcTrack/`
+- `CLAUDE.md`, `.claude/rules/import-sardegna-sentieri.md` e le pagine di `docs/knowledge/` su
+  registro catastale, dettaglio di POI e percorsi, aree geografiche, copia del DB Drupal, import
+  asincrono
+
+In wp-forestas, nel child `themes/forestas-child/`:
+
+- `inc/redirect-drupal.php`, `inc/dettaglio.php`, `assets/css/dettaglio.css`, `style.css` (Version)
+- `tests/redirect-drupal.php`, `tests/dettaglio.php`
+- `CLAUDE.md` e le pagine di conoscenza 8969 e 9018
