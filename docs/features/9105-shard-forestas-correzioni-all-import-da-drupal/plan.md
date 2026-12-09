@@ -521,7 +521,7 @@ Dopo il merge in `develop` (deploy su dev) e il passaggio su UAT, la mattina dop
   icone `txn-disability-*`. Poi dire alla sessione «registro-modifiche-import-call» che non vanno più
   rifatti a mano.
 - [ ] **Pagine delle lacune:** verificati i requisiti, togliere le voci segnate «in oc:9105» da
-  «Lacune dello shard» (1, 2, 3, 4, 5, 7, 8, 9) e da «Lacune WordPress» (17).
+  «Lacune dello shard» (1, 2, 3, 4, 5, 6, 7, 8, 9) e da «Lacune WordPress» (17).
 
 ### Task 11: vecchi link inglesi sul sito — [R10](overview.md#r10)
 
