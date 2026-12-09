@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Dto\Api\ApiPoiResponse;
+use App\Dto\Api\ApiTrackResponse;
 use App\Dto\Import\ForestasPoiData;
 use App\Dto\Import\ForestasTrackData;
 use App\Services\Import\Source\DrupalRecordReader;
@@ -124,4 +125,12 @@ it('senza alias inglese non salva la chiave url_en', function () {
 
     expect($poi)->not->toHaveKey('url_en')
         ->and($track)->not->toHaveKey('url_en');
+});
+
+// I due DTO leggono url_en nello stesso modo: una stringa vuota è un alias che non c'è.
+it('un url_en vuoto non diventa una chiave vuota né nei POI né nei percorsi', function () {
+    $feature = ['type' => 'Feature', 'properties' => ['id' => '10', 'name' => ['it' => 'Prova'], 'url_en' => ''], 'geometry' => null];
+
+    expect(ApiPoiResponse::fromJson($feature)->url_en)->toBeNull()
+        ->and(ApiTrackResponse::fromJson($feature)->url_en)->toBeNull();
 });
