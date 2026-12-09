@@ -43,9 +43,9 @@ class ImportRegistroCatastaleJob implements ShouldQueue
      * The number of times the job may be attempted.
      *
      * Un solo ritentativo: un foglio irraggiungibile non risponde meglio un
-     * minuto dopo, e la lettura precedente resta comunque intatta finche'
-     * l'importer non ne legge una nuova per intero (vedi
-     * RegistroCatastaleImporter).
+     * minuto dopo. Se non si scarica nessun foglio la lettura precedente
+     * resta intatta; un foglio solo che non si scarica si salta, e il giro
+     * si scrive con gli altri (oc:9105, vedi RegistroCatastaleImporter).
      */
     public int $tries = 2;
 

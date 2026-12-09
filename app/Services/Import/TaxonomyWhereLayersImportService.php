@@ -8,8 +8,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Str;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack;
+use Wm\WmPackage\Models\Layer;
 use Wm\WmPackage\Models\TaxonomyWhere;
 use Wm\WmPackage\Services\GeometryComputationService;
 
@@ -25,6 +28,20 @@ class TaxonomyWhereLayersImportService
      * distinguono i due insiemi con un dato e non dal nome.
      */
     public const GEOGRAPHIC_AREAS_SOURCE_KEY = 'geohub_conf_32_geographic_areas';
+
+    /**
+     * Media di Geohub: `properties.url` è l'indirizzo della foto originale, mentre `32.json`
+     * indica quasi sempre la miniatura 400×200 (oc:9105).
+     */
+    private const GEOHUB_MEDIA_URL = 'https://geohub.webmapp.it/api/ec/media/';
+
+    /**
+     * Foto originali già chieste a Geohub in questo giro, per id del media: più aree possono
+     * avere la stessa foto. Si svuota a ogni `import()`, perché il service vive quanto il worker.
+     *
+     * @var array<string, string|null>
+     */
+    private array $originalImageUrls = [];
 
     /** Geojson di Geohub per ogni fonte: i poligoni portano il `layer_id` del layer in `32.json`. */
     private const GEOJSON_URLS = [
@@ -64,6 +81,7 @@ class TaxonomyWhereLayersImportService
         $features = $geojson['features'] ?? [];
 
         $appUserId = $this->resolveAppUserId($appId);
+        $this->originalImageUrls = [];
 
         foreach ($features as $feature) {
             if (! is_array($feature)) {
@@ -98,6 +116,9 @@ class TaxonomyWhereLayersImportService
                 ?? $this->extractTranslatedName($layer['name'] ?? null)
                 ?? ['it' => $externalLayerId, 'en' => $externalLayerId];
 
+            $featureImage = is_string($layer['feature_image'] ?? null) ? $layer['feature_image'] : null;
+            $originalImage = $this->originalImageUrl($featureImage);
+
             $propertiesPayload = array_filter([
                 'source' => $sourceKey,
                 'external_layer_id' => $externalLayerId,
@@ -106,7 +127,8 @@ class TaxonomyWhereLayersImportService
                 'title' => $layer['title'] ?? null,
                 'subtitle' => $layer['subtitle'] ?? null,
                 'description' => $layer['description'] ?? null,
-                'feature_image' => $layer['feature_image'] ?? null,
+                // L'originale di Geohub; se Geohub non lo dà, la foto indicata da `32.json` (oc:9105).
+                'feature_image' => $originalImage ?? $layer['feature_image'] ?? null,
                 'layer_name' => $layer['name'] ?? null,
             ], static fn ($value) => $value !== null);
 
@@ -114,7 +136,7 @@ class TaxonomyWhereLayersImportService
                 // Una transazione per area: se PostGIS rifiuta la geometria, l'area non resta
                 // creata senza geometria, e l'errore non aborta la transazione di chi chiama
                 // (Postgres 25P02), che farebbe fallire anche il ricollegamento delle tracce (oc:9001).
-                $outcome = DB::transaction(function () use ($sourceKey, $externalLayerId, $name, $propertiesPayload, $appUserId, $geometry): string {
+                [$outcome, $taxonomyWhere] = DB::transaction(function () use ($sourceKey, $externalLayerId, $name, $propertiesPayload, $appUserId, $geometry): array {
                     $taxonomyWhere = $this->findExisting($sourceKey, $externalLayerId);
                     if ($taxonomyWhere) {
                         $taxonomyWhere->update([
@@ -133,9 +155,16 @@ class TaxonomyWhereLayersImportService
                     $this->assignTaxonomyUser($taxonomyWhere, $appUserId);
                     $this->updateGeometry($taxonomyWhere->id, $geometry);
 
-                    return $outcome;
+                    return [$outcome, $taxonomyWhere];
                 });
                 $counters[$outcome]++;
+
+                // Fuori dalla transazione dell'area: lo scaricamento non la tiene aperta, e un suo
+                // errore lascia la foto di oggi senza toccare l'area. Con l'action Nova delle
+                // catastali resta comunque dentro la transazione dell'action.
+                if ($originalImage !== null) {
+                    $this->syncLayerImages($taxonomyWhere, $originalImage);
+                }
             } catch (\Throwable $e) {
                 // Senza questa riga l'area mancava dallo shard e l'import finiva senza errori: nel
                 // giro notturno nessuno guarda i contatori (oc:9001).
@@ -158,6 +187,92 @@ class TaxonomyWhereLayersImportService
         Log::channel('import')->info('Import delle aree completato', ['source' => $sourceKey] + $counters);
 
         return $counters;
+    }
+
+    /**
+     * L'indirizzo della foto originale su Geohub, dall'id del media scritto nell'indirizzo che
+     * dà `32.json`: `EcMedia/Resize/400x200/<id>_400x200.jpg`, o già `EcMedia/<id>.jpg`. Un nome
+     * senza id (in `32.json` ce ne sono) non fa chiamate. Null se Geohub non risponde o non lo
+     * dà: l'area tiene la foto di `32.json`.
+     */
+    private function originalImageUrl(?string $featureImage): ?string
+    {
+        if ($featureImage === null || ! preg_match('#/EcMedia/(?:Resize/\d+x\d+/)?(\d+)(?:_\d+x\d+)?\.[a-z]+$#i', $featureImage, $matches)) {
+            return null;
+        }
+
+        $mediaId = $matches[1];
+        if (array_key_exists($mediaId, $this->originalImageUrls)) {
+            return $this->originalImageUrls[$mediaId];
+        }
+
+        $url = null;
+        try {
+            $response = Http::timeout(10)->get(self::GEOHUB_MEDIA_URL.$mediaId);
+            $candidate = $response->successful() ? $response->json('properties.url') : null;
+            $url = is_string($candidate) && trim($candidate) !== '' ? trim($candidate) : null;
+            $reason = $response->successful() ? 'risposta senza properties.url' : "HTTP {$response->status()}";
+        } catch (\Throwable $e) {
+            $reason = $e->getMessage();
+        }
+
+        if ($url === null) {
+            Log::channel('import')->warning('Foto originale dell\'area non trovata su Geohub: resta quella di 32.json', [
+                'media_id' => $mediaId,
+                'feature_image' => $featureImage,
+                'reason' => $reason,
+            ]);
+        }
+
+        return $this->originalImageUrls[$mediaId] = $url;
+    }
+
+    /**
+     * La foto dei layer collegati all'area diventa l'originale (oc:9105). Il media ha la forma
+     * di `LayerService::syncFeatureImageFromTaxonomyWhere()` del package, con cui nascono i layer
+     * dalle aree: collection `default`, nome `feature_image_<id area>`, l'area in
+     * `source_taxonomy_where_id` e l'indirizzo d'origine in `source_feature_image_url`, che dice se
+     * la foto è già quella.
+     *
+     * Vince la foto della fonte: il layer resta con la sola originale, e anche le foto caricate a
+     * mano in Nova si tolgono, perché finché l'import è attivo il contenuto è quello di Geohub
+     * (decisione del dev, oc:9105). Le foto vecchie si cancellano solo dopo lo scaricamento della
+     * nuova: un errore lascia quelle di oggi.
+     */
+    private function syncLayerImages(TaxonomyWhere $taxonomyWhere, string $imageUrl): void
+    {
+        $layers = Layer::query()
+            ->whereHas('taxonomyWheres', fn ($query) => $query->whereKey($taxonomyWhere->id))
+            ->get();
+
+        foreach ($layers as $layer) {
+            $current = $layer->getMedia('default');
+            if ($current->first()?->getCustomProperty('source_feature_image_url') === $imageUrl) {
+                $current->skip(1)->each(fn (Media $old) => $old->delete());
+
+                continue;
+            }
+
+            try {
+                $media = $layer->addMediaFromUrl($imageUrl)
+                    ->usingName('feature_image_'.$taxonomyWhere->id)
+                    ->usingFileName('feature-image-'.$taxonomyWhere->id.'-'.Str::random(6).'.jpg')
+                    ->withCustomProperties([
+                        'source_feature_image_url' => $imageUrl,
+                        'source_taxonomy_where_id' => $taxonomyWhere->id,
+                    ])
+                    ->toMediaCollection('default');
+
+                $current->each(fn (Media $old) => $old->delete());
+            } catch (\Throwable $e) {
+                Log::channel('import')->warning('Foto dell\'area non aggiornata nel layer: resta quella di oggi', [
+                    'taxonomy_where_id' => $taxonomyWhere->id,
+                    'layer_id' => $layer->id,
+                    'feature_image' => $imageUrl,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+        }
     }
 
     private function fetchJson(string $url): array

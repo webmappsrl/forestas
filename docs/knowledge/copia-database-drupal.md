@@ -374,15 +374,23 @@ fields        campo => langcode => delta => {colonne senza il prefisso del campo
 ### Come l'import replica le API
 
 Regole non documentate del modulo `api_webmapp`, ricavate confrontando le risposte vere con la copia
-(oc:8900) e replicate da `SardegnaSentieriDatabaseSource`:
+(oc:8900) e replicate da `SardegnaSentieriDatabaseSource`, salvo quelle che l'import corregge
+(oc:8999, oc:9105):
 
 - **Le bozze no** (oc:8999): le API esponevano anche i nodi e le traduzioni non pubblicati,
   l'import li salta. Un nodo entra solo se è pubblicato nella lingua originale (`changedList()`), e
   del suo record restano solo le traduzioni pubblicate (`withoutDraftTranslations()`): una
   traduzione in bozza non dà testi, né immagini e allegati col ripiego sull'inglese.
-- **La chiave `it` è la traduzione originale**, anche quando è `en` o `und`; le altre traduzioni
-  compaiono con la propria lingua, tranne l'italiana di un nodo nato in inglese, che le API
-  ignoravano (sentiero 3636: `name.it` è il titolo inglese).
+- **La chiave `it` è la traduzione italiana, se c'è** (oc:9105); altrimenti la traduzione
+  originale, anche quando è `en` o `und`. Le altre traduzioni compaiono con la propria lingua. Le
+  API invece davano in `it` sempre l'originale e ignoravano l'italiana di un nodo nato in inglese:
+  14 nodi (12 sentieri, fra cui il 3636, e 2 POI, fra cui il 327) avevano il nome inglese anche in
+  italiano.
+- **Nomi senza spazi ai bordi** (oc:9105): il titolo di percorsi, POI ed enti si ripulisce da
+  spazi e tabulazioni all'inizio e alla fine, in ogni lingua, e una lingua con il titolo fatto
+  solo di spazi non si porta. Le API lo davano com'era, e 35 percorsi e 48 POI finivano in cima
+  all'ordine alfabetico per uno spazio o una tabulazione davanti al nome; 19 enti su 93 avevano
+  uno spazio in fondo.
 - **Testi multipli tradotti accumulati** (`info_utili`, `roadbook`, `come_arrivare`): la seconda
   lingua riporta i valori della prima seguiti dai propri, anche quando non ne ha (sentiero 164).
   Per il roadbook la fonte dà anche `roadbook_stages`, con i soli paragrafi propri di ogni lingua
@@ -403,6 +411,13 @@ Regole non documentate del modulo `api_webmapp`, ricavate confrontando le rispos
   all'italiano.
 - **Gli allegati dei POI non c'erano**: le API davano `allegati` vuoto anche ai dodici POI che in
   Drupal ne hanno uno (POI 176, 544); quelli dei sentieri invece sì.
+- **Il titolo di un allegato è il testo del link di Drupal** (oc:9105): la descrizione del file
+  (`field_media_document_description`), e il nome del media solo se manca. Le API davano il nome
+  del media, che è il nome del file (`carta 1 BARONIE  (POR 2010).pdf` invece di «carta 1 BARONIE
+  (progetto POR 2010)», media 8725). Vale anche per i video caricati.
+- **L'indirizzo inglese, che le API non davano** (oc:9105): `url_en` è l'alias inglese
+  pubblicato, con `/en` e codificato come `url`, se la traduzione inglese è pubblicata; fra più
+  alias vince il più recente. Senza alias inglese la chiave non c'è.
 - **Geolocalizzazione vuota degli enti omessa**: Drupal tiene la riga con `lat` e `lon` `NULL`, le
   API non davano il campo (enti 568, 954, 1044).
 

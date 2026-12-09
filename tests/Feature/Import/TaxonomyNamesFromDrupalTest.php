@@ -140,3 +140,14 @@ it('risolve l\'icona dall\'identifier e non dal nome del termine', function () {
     expect(TaxonomyPoiType::where('identifier', 'monumental-tree')->firstOrFail()->getAttribute('icon'))->toBe('txn-monumental-tree')
         ->and(TaxonomyActivity::where('identifier', 'monumental-tree')->firstOrFail()->getAttribute('icon'))->toBe('txn-monumental-tree');
 });
+
+// Senza un'icona con il suo nome nel set, l'attività prende quella concordata con Forestas (oc:9105).
+it("accessible-trails nata dall'import prende txn-disability-motor", function () {
+    taxonomyNamesService([
+        'tipologia_sentieri' => [
+            '30' => ['geohub_identifier' => 'accessible-trails', 'name' => ['it' => 'Sentieri per tutti']],
+        ],
+    ])->importAll();
+
+    expect(TaxonomyActivity::where('identifier', 'accessible-trails')->firstOrFail()->getAttribute('icon'))->toBe('txn-disability-motor');
+});

@@ -6,12 +6,19 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 /**
  * Scarica tutti i fogli del file Google del registro catastale (oc:8539):
  * il registro vero e proprio e i fogli di legenda. Solo download qui: il
  * parsing e il match con i codici del Catasto sono nei task successivi.
+ *
+ * Un foglio che non si scarica si salta con una riga ERROR nel log `import`
+ * e gli altri si leggono (oc:9105): dal 01/12 il file ha un foglio,
+ * «Galleria Sentieri - Monitoraggio Percorsi», che Google non esporta in CSV,
+ * e fermava ogni giorno tutto il registro. La lettura si ferma solo se non
+ * raggiunge la pagina `htmlview` o se non si scarica nessun foglio.
  */
 class RegistroCatastaleSheetReader
 {
@@ -20,22 +27,40 @@ class RegistroCatastaleSheetReader
     {
         $base = $this->baseUrl();
         $sheets = [];
+        $skipped = [];
 
         foreach ($this->sheetIndex($base) as $gid => $name) {
-            $response = $this->get("{$base}/export", ['format' => 'csv', 'gid' => $gid], "il foglio «{$name}» (gid {$gid})");
-
-            if (! $response->successful()) {
-                throw new RegistroCatastaleReadException("Il foglio «{$name}» (gid {$gid}) ha risposto {$response->status()}.");
+            try {
+                $sheets[] = $this->readSheet($base, (string) $gid, $name);
+            } catch (RegistroCatastaleReadException $e) {
+                $skipped[] = $e->getMessage();
             }
+        }
 
-            if (! Str::contains((string) $response->header('Content-Type'), 'text/csv')) {
-                throw new RegistroCatastaleReadException("Il foglio «{$name}» (gid {$gid}) non è un CSV: il file è ancora condiviso con chi ha il link?");
-            }
+        if ($sheets === []) {
+            throw new RegistroCatastaleReadException('Nessun foglio si è scaricato: '.implode(' ', $skipped));
+        }
 
-            $sheets[] = new RegistroCatastaleSheet((string) $gid, $name, $this->parseCsv($response->body()));
+        foreach ($skipped as $message) {
+            Log::channel('import')->error("[registro-catastale] Foglio saltato: {$message}");
         }
 
         return $sheets;
+    }
+
+    private function readSheet(string $base, string $gid, string $name): RegistroCatastaleSheet
+    {
+        $response = $this->get("{$base}/export", ['format' => 'csv', 'gid' => $gid], "il foglio «{$name}» (gid {$gid})");
+
+        if (! $response->successful()) {
+            throw new RegistroCatastaleReadException("Il foglio «{$name}» (gid {$gid}) ha risposto {$response->status()}.");
+        }
+
+        if (! Str::contains((string) $response->header('Content-Type'), 'text/csv')) {
+            throw new RegistroCatastaleReadException("Il foglio «{$name}» (gid {$gid}) non è un CSV: il file è ancora condiviso con chi ha il link?");
+        }
+
+        return new RegistroCatastaleSheet($gid, $name, $this->parseCsv($response->body()));
     }
 
     /**
@@ -75,7 +100,10 @@ class RegistroCatastaleSheetReader
      * irraggiungibile, timeout, risposta 5xx anche dopo il ritentativo —
      * diventa una RegistroCatastaleReadException: e' l'unica che job e
      * comando intercettano per scrivere una riga sul canale `import` senza
-     * stack trace, lasciando intatto il mirror del giro precedente.
+     * stack trace. Su un foglio solo readAll() la intercetta e salta il
+     * foglio; se non se ne scarica nessuno arriva al chiamante prima di
+     * qualunque scrittura, e il mirror del giro precedente resta intatto
+     * (oc:9105).
      *
      * Con `throw: false` una risposta di errore torna al chiamante, che la
      * giudica col proprio messaggio; resta da intercettare solo l'eccezione

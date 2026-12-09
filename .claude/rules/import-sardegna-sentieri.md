@@ -5,6 +5,7 @@ paths:
   - "app/Jobs/Import/**"
   - "app/Http/Clients/**"
   - "routes/console.php"
+  - "app/Services/RegistroCatastale/**"
 ---
 
 # Trappole: import da Sardegna Sentieri
@@ -134,3 +135,16 @@ da GeoHub. Comando `sardegnasentieri:import`, service
   `SyncTaxonomyWhereJob` → `RecalculateSardegnaSentieriLayersJob` → `RegenerateTaxonomyWhereOutputsJob`,
   come fa il comando: altrimenti restano vuoti e la ricerca non trova i loro percorsi — vedi
   [docs/knowledge/9001-aree-geografiche-nell-import.md](../../docs/knowledge/9001-aree-geografiche-nell-import.md) (oc:9001)
+- **Un ERROR `[registro-catastale] Foglio saltato` nel log `import` è previsto per il foglio
+  «Galleria»**: Google non lo esporta in CSV (400 dal 01/12). Un foglio che non si scarica si salta,
+  e il registro si ferma solo se non se ne scarica nessuno — vedi
+  [docs/knowledge/registro-catastale.md](../../docs/knowledge/registro-catastale.md) (oc:9105)
+- **Il registro scrive lunghezza e tempi dei sentieri in SQL, e reindicizza da sé**
+  (`RegistroCatastaleImporter::run()`, dopo la transazione): un nuovo percorso che li scrive fuori
+  da lì deve chiamare `searchable()`, altrimenti la lista del sito e dell'app mostra i km vecchi. Il
+  file del dettaglio su AWS invece il registro non lo rigenera — vedi
+  [docs/knowledge/registro-catastale.md](../../docs/knowledge/registro-catastale.md) (oc:9105)
+- **Con il reset notturno il `config.json` si rigenera alle 08:00, non a fine import**
+  (`routes/console.php`): il 04/12 l'import del dev è finito alle 06:45. Se un giorno superasse le
+  08:00, la rigenerazione cadrebbe a metà import — vedi
+  [docs/knowledge/import-asincrono-e-anomalie.md](../../docs/knowledge/import-asincrono-e-anomalie.md) (oc:9105)
