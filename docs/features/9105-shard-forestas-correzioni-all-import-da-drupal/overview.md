@@ -130,6 +130,11 @@ e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
   `forestas.url_en` ([R2](#r2)) senza `en/`. Senza `url_en`, o con un indirizzo che non è
   `en/<base>/<slug>` di sardegnasentieri.it, vale il percorso italiano.
   - Verifica: [redirect-drupal.php](../../../wp-forestas/themes/forestas-child/tests/redirect-drupal.php) › `alias inglese diverso: inglese da url_en`
+  - Verifica: a mano — agente, 2026-12-09: in locale, con lo shard e la copia Drupal di UAT, nello storico del
+    plugin la riga `en-us` `da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09` del POI 1209 e la riga
+    `en-us` `itinerario/olzai-su-mulinu-vetzu-jewel-industrial-architecture` del percorso 1142 (dopo
+    `wp option delete wmwp_detail_legacy_done`), tutte e due con `is_current` 0; i due link con `/en/` davanti
+    rispondono 301 alla pagina inglese nuova
 - <a id="r11"></a>**R11** — Nel dettaglio di percorsi e POI del sito, dopo il titolo di ogni allegato e
   dentro il suo link, ci sono l'icona del file e il formato preso dall'estensione dell'indirizzo, in
   maiuscolo (per esempio «PDF»); un indirizzo senza estensione non mostra il formato.

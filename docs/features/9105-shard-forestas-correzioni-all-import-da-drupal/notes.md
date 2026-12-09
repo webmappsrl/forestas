@@ -34,7 +34,8 @@
   prima. Test `tests/redirect-drupal.php` (casi 4 e 5). Sul sito locale collegato allo shard locale
   `/en/da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09` (POI 438, nid 1209) e
   `/en/da-vedere/sa-tilimba` (POI 642, nid 1345, in italiano `poi/sa-tilimba`) danno 301 verso la
-  pagina inglese nuova. In locale 287 POI su 976 hanno l'alias inglese diverso dall'italiano.
+  pagina inglese nuova. Sulla copia Drupal di UAT del 09/12 l'alias inglese è diverso dall'italiano in 287 POI su
+  955 e in 150 percorsi su 776.
 - **Testo nuovo:**
   > Sul sito WordPress (child di wp-forestas) il vecchio indirizzo inglese di Sardegna Sentieri di
   > un percorso o di un POI porta con un 301 alla pagina inglese nuova anche quando l'alias inglese
@@ -119,7 +120,8 @@ prima in `/Volumes/WebmappDev/Backup/forestas-locale/`:
   nell'indice la `distance` uguale (percorso 1: 4,554 km).
 - [R2](overview.md#r2), [R3](overview.md#r3), [R7](overview.md#r7) e [R8](overview.md#r8): tutti
   i 1.824 nodi della copia di UAT passati dalla sorgente nuova senza errori. 0 nomi con spazi ai
-  bordi; `url_en` per 456 POI e 411 percorsi, tutti con `/en/`; i 14 nodi nati in inglese con il
+  bordi; `url_en` (alias inglese pubblicato) per 456 POI e 411 percorsi, tutti con `/en/`, diverso dall'italiano
+  per 287 POI e 150 percorsi; i 14 nodi nati in inglese con il
   nome italiano in `it`; il nodo 75 con «carta 1 BARONIE (progetto POR 2010)». Importati davvero
   il POI 1103 (327 in locale, nome italiano, niente `url_en` perché su Drupal non ha alias), i
   percorsi 164 e 867 (`url_en` nel dettaglio subito dopo `url`) e l'ente 103 (senza lo spazio in
@@ -135,6 +137,16 @@ prima in `/Volumes/WebmappDev/Backup/forestas-locale/`:
 
 Task nuovo, non previsto dal piano: il redirect inglese in wp-forestas, vedi «Modifiche ai
 requisiti».
+
+La review di wp-forestas del 09/12 ha trovato che sui siti già installati i percorsi non avrebbero
+mai preso il redirect inglese: il plugin legge gli indirizzi vecchi di un percorso una volta sola e
+lo segna in `wmwp_detail_legacy_done`, mentre i POI si ricalcolano a ogni giro. Aggiunto il Passo 6
+(`wp option delete wmwp_detail_legacy_done` su dev e UAT dopo il primo import con `url_en`),
+documentato nella knowledge 9018 e nel `CLAUDE.md` di wp-forestas. Provato in locale con
+l'itinerario nid 1142: dopo la cancellazione e la ricostruzione dell'indice da WP-CLI c'è la riga
+`en-us` nuova e il vecchio link inglese risponde 301. Sulla copia Drupal di UAT del 09/12 l'alias
+inglese è diverso dall'italiano in 150 percorsi su 776, e nessun percorso inglese di un elemento
+coincide con il percorso italiano di un altro (0 collisioni su 955 POI e 776 percorsi).
 
 ### Task 12
 

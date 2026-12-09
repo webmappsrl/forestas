@@ -497,7 +497,8 @@ Dopo il merge in `develop` (deploy su dev) e il passaggio su UAT, la mattina dop
   `properties.forestas.url_en` con `/en/`; il POI 327 (nid 1103), senza alias su Drupal, non ha la
   chiave. Sul sito del dev, con il puntatore di wp-forestas del Task 11,
   `/en/da-vedere/giuanne-stuppa-forest-ranger-station-start-si-z09` risponde 301 verso la pagina
-  inglese del POI.
+  inglese del POI; dopo il Passo 6 del Task 11 e i giri del cron, anche
+  `/en/itinerario/olzai-su-mulinu-vetzu-jewel-industrial-architecture` (percorso con nid 1142).
 - [ ] **[R3](overview.md#r3):** il POI 327 ha `name.it` «Centro abitato di Tonara, partenza
   itinerario GAL BMG»; i 14 nodi della copia di UAT hanno il nome italiano.
 - [ ] **[R4](overview.md#r4):** il media del layer 45 (Sulcis) su UAT è l'originale (per esempio
@@ -540,6 +541,9 @@ Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Re
   pagina nuova anche con l'alias inglese` (e3984b3, branch del ticket).
 - [ ] **Passo 5:** PR verso `develop` di wp-forestas. Dopo develop e main di wp-forestas, il puntatore
   in forestas in un commit a sé, solo su indicazione del dev.
+- [ ] **Passo 6:** sul WordPress di dev e di UAT, dopo il primo import notturno con `url_en`:
+  `wp option delete wmwp_detail_legacy_done`, perché i percorsi già passati rileggano gli indirizzi
+  vecchi (knowledge 9018 di wp-forestas, «Indirizzi Drupal dei dettagli»).
 
 ### Task 12: formato degli allegati nel dettaglio del sito — [R11](overview.md#r11)
 
