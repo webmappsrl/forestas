@@ -30,6 +30,7 @@ perché l'id dello shard su dev e UAT cambia a ogni reset notturno. Nel DB l'imp
 "forestas": {
   "sardegnasentieri_id": "137",
   "url": "https://www.sardegnasentieri.it/da-vedere/nuraghe-serbissi-osini",
+  "url_en": "https://www.sardegnasentieri.it/en/…",
   "code": "C-521A Nuraghe", "created_at": "…", "updated_at": "…",
   "directions": {"it": "…"},
   "videos": [{"url": "…", "title": null}], "attachments": [{"url": "…", "title": "…"}],
@@ -44,6 +45,7 @@ perché l'id dello shard su dev e UAT cambia a ogni reset notturno. Nel DB l'imp
 | Chiave | Fonte |
 |---|---|
 | `url`, `code`, `created_at`, `updated_at` | `properties.forestas` salvato (`codice` → `code`) |
+| `url_en` | `properties.forestas.url_en`, subito dopo `url`: come nel dettaglio della traccia (oc:9105) |
 | `directions` | `properties.forestas.come_arrivare` (traducibile; `null` legacy gestito da `App\Models\EcPoi`) |
 | `videos`, `attachments`, `organizations` | come nel dettaglio della traccia (`ForestasDetailParts`); gli enti dei POI stanno in `enteables` con il tipo `Wm\WmPackage\Models\EcPoi`, come li scrive l'import (`EcPoi::enti()`) |
 | `related_pois` | `ec_poi_related_pois` (POI correlati di Drupal, reciproci), con la card dei POI del sito: `id`, `name`, `feature_image`, `addr_complete`, `elevation` solo se la geometria ha la quota. Oggi la quota è 0 su tutti i POI: quella di Drupal sta nel testo della località («Tuones (1025 m)») |

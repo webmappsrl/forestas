@@ -53,14 +53,21 @@ class SizedFileDownloader implements Downloader
 /**
  * @return array<string, mixed>
  */
-function drupalFileMedia(string $fileField, string $file, string $title): array
+function drupalFileMedia(string $fileField, string $file, string $title, ?string $description = null): array
 {
+    // `description` è la colonna `<campo>_description` del file, senza prefisso come la scrive
+    // DrupalRecordReader::fieldItems().
+    $item = ['entity' => ['uri' => "public://{$file}"]];
+    if ($description !== null) {
+        $item['description'] = $description;
+    }
+
     return [
         'target_id' => '1',
         'entity' => [
             'langcode' => 'it',
             'translations' => ['it' => ['name' => $title]],
-            'fields' => [$fileField => ['it' => [0 => ['entity' => ['uri' => "public://{$file}"]]]]],
+            'fields' => [$fileField => ['it' => [0 => $item]]],
         ],
     ];
 }
@@ -146,6 +153,21 @@ it('salva il titolo che Drupal mostra sull\'allegato', function () {
         ->and($media[0]->name)->toBe('Carta 14 - Italiano/Inglese')
         ->and($media[0]->custom_properties['sardegnasentieri_title'])->toBe('Carta 14 - Italiano/Inglese')
         ->and($media[0]->file_name)->toEndWith('.pdf');
+});
+
+it('usa come titolo la descrizione del file, il testo del link su Drupal', function () {
+    // Nodo 75, media 8725 sulla copia di UAT: il nome del media è il nome del file, che Drupal
+    // scrive da solo; il link mostra la descrizione (oc:9105).
+    $detail = drupalSource('sentiero', [
+        'field_allegati_media' => ['it' => [0 => drupalFileMedia(
+            'field_media_document',
+            'carta 1 BARONIE  (POR 2010).pdf',
+            'carta 1 BARONIE  (POR 2010).pdf',
+            description: 'carta 1 BARONIE (progetto POR 2010)',
+        )]],
+    ])->getTrackDetail(10);
+
+    expect($detail->attachmentFiles[0]['title'])->toBe('carta 1 BARONIE (progetto POR 2010)');
 });
 
 it('copia gli allegati dei POI, che oggi sono sempre vuoti', function () {

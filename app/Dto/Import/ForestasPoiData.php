@@ -19,6 +19,7 @@ readonly class ForestasPoiData
         public array $poi_correlati,
         public ?string $created_at = null,
         public ?string $sardegnasentieri_id = null,
+        public ?string $url_en = null,
     ) {}
 
     public static function fromApiResponse(ApiPoiResponse $response, ?int $externalId = null): self
@@ -34,6 +35,7 @@ readonly class ForestasPoiData
             poi_correlati: $response->poi_correlati,
             created_at: $response->created_at,
             sardegnasentieri_id: $externalId === null ? null : (string) $externalId,
+            url_en: $response->url_en,
         );
     }
 
@@ -47,6 +49,9 @@ readonly class ForestasPoiData
             'codice' => $this->codice,
             'come_arrivare' => $this->come_arrivare,
             'url' => $this->url,
+            // Solo se c'è (oc:9105): `pois.geojson` porta questo array così com'è. L'import
+            // sostituisce `forestas` per intero, quindi un alias inglese sparito non resta.
+            ...($this->url_en === null ? [] : ['url_en' => $this->url_en]),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'zona_geografica' => self::listToAssoc($this->zona_geografica),

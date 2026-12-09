@@ -1,8 +1,10 @@
 <?php
 
+use App\Services\Import\SardegnaSentieriImportService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schedule;
+use Wm\WmPackage\Jobs\UpdateAppConfigJob;
 
 Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
@@ -44,6 +46,14 @@ if (env('SARDEGNASENTIERI_DAILY_RESET', false)) {
     // comando, che è l'unico punto a sapere quando l'archivio è completo
     // (oc:8607).
     Schedule::command('sardegnasentieri:import --reset')->dailyAt('06:00');
+
+    // Il config.json dell'App lo scrivono gli observer del package a ogni modifica, quindi
+    // durante l'import anche a metà: una copia scritta a metà può avere fra i filtri una sola
+    // attività. Alle 08:00 l'import è finito da un pezzo (sul dev, il più lento, verso le
+    // 06:45) e la copia si riscrive intera. A orario e non a fine catena per decisione di
+    // Giuseppe allo scrum del 30/11; solo con il reset, l'unico regime che svuota e riscrive
+    // tutto ogni notte (oc:9105).
+    Schedule::job(new UpdateAppConfigJob(SardegnaSentieriImportService::IMPORT_APP_ID))->dailyAt('08:00');
 } else {
     Schedule::command('sardegnasentieri:import')->hourly();
 }

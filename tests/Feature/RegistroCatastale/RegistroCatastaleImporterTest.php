@@ -6,6 +6,7 @@ use App\Services\RegistroCatastale\RegistroCatastaleImporter;
 use App\Services\RegistroCatastale\RegistroCatastaleReadException;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Sleep;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\TrailRegistry\Enums\TrailCodeStatus;
 use Wm\WmPackage\TrailRegistry\Enums\TrailRegistryAnomalyType;
@@ -129,6 +130,21 @@ it('se un foglio non si scarica non tocca mirror e anomalie del giro prima', fun
 
     expect(RegistroCatastaleRow::count())->toBe($rowsBefore)
         ->and(TrailRegistryAnomaly::query()->fromSource(RegistroAnomalyTypes::SOURCE)->count())->toBe($anomaliesBefore);
+});
+
+// Un foglio che non si scarica non ferma più gli altri (oc:9105): dal 01/12 il file ha un foglio,
+// «Galleria Sentieri - Monitoraggio Percorsi», che Google non esporta in CSV.
+it('con un foglio saltato scrive le righe degli altri fogli', function () {
+    Sleep::fake();
+    Http::fake([
+        'docs.google.com/spreadsheets/d/FILE/htmlview*' => Http::response(fakeHtmlview(['0' => 'AREA D', '5' => 'Galleria Sentieri - Monitoraggio Percorsi'])),
+        'docs.google.com/spreadsheets/d/FILE/export*gid=0*' => Http::response(registroCsv([['Z-NU-B', '1', '105', '']]), 200, ['Content-Type' => 'text/csv']),
+        'docs.google.com/spreadsheets/d/FILE/export*gid=5*' => Http::response('errore', 400),
+    ]);
+
+    app(RegistroCatastaleImporter::class)->run();
+
+    expect(RegistroCatastaleRow::count())->toBe(1);
 });
 
 it('una riga sparita dal foglio sparisce dal mirror', function () {

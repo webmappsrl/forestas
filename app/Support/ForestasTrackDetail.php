@@ -38,6 +38,8 @@ class ForestasTrackDetail
             // Indirizzo della pagina su Drupal e date della scheda: l'artifact di analisi li dà come
             // già usati dal WordPress.
             'url' => $stored['url'] ?? null,
+            // L'indirizzo della pagina inglese, per i redirect dei vecchi link inglesi (oc:9105).
+            'url_en' => $stored['url_en'] ?? null,
             'created_at' => $stored['created_at'] ?? null,
             'updated_at' => $stored['updated_at'] ?? null,
             'useful_info' => $stored['info_utili'] ?? null,

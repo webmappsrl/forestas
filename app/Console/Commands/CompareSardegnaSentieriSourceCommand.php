@@ -61,7 +61,7 @@ class CompareSardegnaSentieriSourceCommand extends Command
      * ticket (oc:8932): nel confronto API contro copia sarebbero tutte
      * differenze, e si confrontano con lo shard (`compareShard()`).
      */
-    private const SHARD_ONLY_FIELDS = ['attachmentFiles', 'uploadedVideos', 'collegamenti', 'created_at', 'punti_di_interesse', 'sentieri_collegati', 'itinerari_correlati'];
+    private const SHARD_ONLY_FIELDS = ['attachmentFiles', 'uploadedVideos', 'collegamenti', 'created_at', 'punti_di_interesse', 'sentieri_collegati', 'itinerari_correlati', 'url_en'];
 
     private const TRACK_MODELS = [EcTrack::class, \Wm\WmPackage\Models\EcTrack::class];
 

@@ -36,11 +36,20 @@ un recupero manuale (oc:8539).
 **Lettura del foglio.** `RegistroCatastaleSheetReader` scarica ogni giro l'elenco dei fogli dalla
 pagina pubblica `htmlview` del file Google: non è un'API documentata, l'elenco è dentro un
 `<script>` come array JS (`items.push({name, pageUrl, gid})`), decodificato a mano (`\/`, `\"`,
-`\xHH`). Ogni foglio si scarica poi con l'export CSV pubblico (nessuna credenziale Google). Se la
-pagina `htmlview` non elenca nessun foglio, un foglio non risponde con un CSV, Google risponde con
-un errore anche dopo il ritentativo o la connessione cade, l'import si ferma senza toccare nulla:
-ogni guasto diventa una `RegistroCatastaleReadException`, che job e comando scrivono in una riga
-sul canale `import`, e l'eccezione arriva prima di qualunque scrittura (oc:8539).
+`\xHH`). Ogni foglio si scarica poi con l'export CSV pubblico (nessuna credenziale Google). Un
+foglio che non risponde con un CSV, a cui Google risponde con un errore anche dopo il ritentativo o
+la cui connessione cade **si salta**: gli altri si leggono, e per ogni foglio saltato il canale
+`import` riceve una riga ERROR `[registro-catastale] Foglio saltato: <motivo>`, con nome e gid
+(oc:9105). L'import si ferma senza toccare nulla solo se la pagina `htmlview` non risponde o non
+elenca nessun foglio, o se non si scarica **nessun** foglio («Nessun foglio si è scaricato: …», con
+i motivi di ciascuno): il guasto diventa una `RegistroCatastaleReadException`, che job e comando
+scrivono in una riga sul canale `import`, e l'eccezione arriva prima di qualunque scrittura
+(oc:8539, oc:9105).
+
+Un foglio saltato manca dal giro: le sue righe escono dal mirror con le loro anomalie, e i suoi
+sentieri non ricevono valori. Dopo un reset notturno sono quindi senza lunghezza e tempi fino al
+giro successivo che lo legge; nell'import orario tengono quelli del giro prima, perché il writer non
+svuota mai un valore (oc:9105).
 
 **Riconoscimento e parsing.** `RegistroCatastaleRowParser` riconosce un registro dalle quattro
 colonne chiave (area, `SETTORE`, `Numero`, link a Sardegna Sentieri), cercate per intestazione
@@ -124,6 +133,11 @@ sentiero alcune colonne, cercate per intestazione normalizzata:
   cambia il dato. `updated_at` si scrive nel fuso dell'app, non in quello della sessione PostgreSQL.
 - Le celle segnaposto (`-`, `?`) si scrivono come testo qualsiasi: la correttezza del foglio è di
   chi lo compila.
+- Il writer scrive in SQL, e Scout non se ne accorge: dopo il commit l'importer reindicizza i
+  sentieri a cui ha cambiato qualcosa (`searchable()` sulla query del modello delle tracce), così la
+  lista del sito e dell'app mostra la lunghezza nuova. Vale per il job e per
+  `forestas:registro-import`. Il file del dettaglio della traccia su AWS invece non si rigenera:
+  mostra i valori del registro solo quando la traccia si aggiorna per un altro motivo (oc:9105).
 
 **Interfaccia Nova.** `App\Nova\TrailRegistryCode` aggiunge alla scheda del codice una Tab
 «Registro» (`RegistroTabRenderer`) con le colonne del foglio in righe; se la riga del codice è
@@ -180,6 +194,12 @@ vedono solo Administrator ed Editor, con la regola del Catasto del package
 - **Foreign key fra riga e codice**, non un riferimento libero: la tabella si svuota da sola con
   il reset notturno dei codici e si ricostruisce nella stessa catena, senza un passo di pulizia a
   parte (oc:8539).
+- **Un foglio che non si scarica si salta con un ERROR, non ferma gli altri** (oc:9105). Dal 01/12
+  il file ha un foglio, «Galleria Sentieri - Monitoraggio Percorsi» (gid 1543787712), che all'export
+  CSV risponde 400: con l'arresto al primo errore, il registro non si è più letto su dev e UAT. Il
+  livello è ERROR e non un avviso perché di un foglio che non si scarica non si legge
+  l'intestazione, e non si sa se è un registro: un foglio «AREA» rotto non deve passare
+  inosservato. Il prezzo è un ERROR al giorno per «Galleria», finché risponde 400.
 - **Il job del registro gira come job separato dopo il normalize**, non dentro la stessa callback:
   la callback del batch non deve allungarsi oltre il timeout della coda
   (`docs/knowledge/import-asincrono-e-anomalie.md`), e un foglio Google irraggiungibile non deve

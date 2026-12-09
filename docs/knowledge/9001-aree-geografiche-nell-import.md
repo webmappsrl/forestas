@@ -22,9 +22,21 @@ Il passo:
    resta a metà, e finisce nel log come «Area non importata» con `layer_id`, nome ed errore. In
    fondo, «Import delle aree completato» con i contatori. Poi `syncTaxonomyWhere()` su tutte le
    tracce.
+
+   **La foto dell'area è l'originale di Geohub** (oc:9105): `32.json` indica quasi sempre la
+   miniatura `EcMedia/Resize/400x200/<id>_400x200.jpg`, e dall'id il passo chiede
+   `geohub.webmapp.it/api/ec/media/<id>`, che in `properties.url` dà l'indirizzo dell'originale.
+   Quello finisce in `properties.feature_image` dell'area; se Geohub non risponde o l'indirizzo
+   non ha un id (in `32.json` ci sono anche nomi casuali), resta la foto di `32.json`, con un
+   avviso nel canale `import`. I layer già collegati all'area prendono la foto nuova quando
+   cambia: il media `default` si riconosce da `source_feature_image_url`, e la foto vecchia si
+   cancella solo dopo che la nuova è scaricata, che ne prende il posto. Un errore lascia la foto
+   di oggi, con un avviso. Si toccano solo le foto nate dall'area (`source_taxonomy_where_id`): un
+   layer con davanti una foto caricata a mano in Nova resta com'è, e una foto a mano dietro quella
+   dell'area non si cancella.
 2. **Layer.** Per ogni area senza layer, `LayerService::createLayerFromTaxonomyWhere()` del package
    con gli eventi del pivot spenti: il layer nasce vuoto, con il nome in tutte le traduzioni, la
-   descrizione e il sottotitolo dell'area. Poi `setPoiMode('manual')`. Un layer già esistente non
+   descrizione, il sottotitolo e la foto dell'area: l'originale, se Geohub l'ha data. Poi `setPoiMode('manual')`. Un layer già esistente non
    si ricrea; se ha `poi_mode` vuoto (un giro interrotto a metà) torna in manuale, mentre una
    modalità scelta in Nova resta.
 3. **Overlay.** La FeatureCollection `aree_geografiche` dell'app 1 si collega ai layer e passa a
@@ -67,9 +79,13 @@ combina con `--reset`, che troncherebbe tracce e POI senza reimportarli.
   le 39 aree e rifà `syncTaxonomyWhere()` su tutte le tracce, anche quando su Geohub non è cambiato
   niente. È voluto per ora: saltare le scritture quando Geohub non cambia è un follow-up annotato
   in `docs/features/9001-aree-geografiche-nell-import/notes.md`, insieme alla cancellazione delle
-  aree sparite da Geohub, che oggi restano.
+  aree sparite da Geohub, che oggi restano. Ogni giro chiede a Geohub anche la foto originale di
+  ogni area, una volta per foto, e riscarica la foto di un layer solo se l'originale è cambiato e
+  il layer mostra ancora la foto dell'area (oc:9105).
 - **Le aree catastali non passano di qui**: restano create dalle action Nova (`Import TaxonomyWhere
-  (Cadastral areas)` e «Crea Layer»), con la fonte `geohub_conf_32` e i POI in automatico.
+  (Cadastral areas)` e «Crea Layer»), con la fonte `geohub_conf_32` e i POI in automatico. La prima
+  usa lo stesso `TaxonomyWhereLayersImportService`, quindi anche le catastali prendono la foto
+  originale e la danno ai loro layer, ma solo quando si lancia l'action (oc:9105).
 
 ## Come si torna indietro
 
