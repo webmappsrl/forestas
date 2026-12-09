@@ -1,5 +1,5 @@
 > Ticket: oc:9105
-> Stato: seguito, con 7 divergenze annotate in notes.md · approvato il 2026-12-07
+> Stato: seguito, con 8 divergenze annotate in notes.md · approvato il 2026-12-07
 
 # Shard Forestas: correzioni all'import da Drupal — piano
 

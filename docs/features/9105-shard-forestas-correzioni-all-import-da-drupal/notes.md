@@ -186,8 +186,9 @@ Nessuno.
 
 ## Follow-up
 
-Lacune fuori dall'import, emerse preparando il lavoro. Sono anche nella pagina «Lacune dello shard»
-(sezioni «`config.json` e API dello shard» e «Dati da sistemare o da decidere»).
+Lacune emerse preparando il lavoro e verificandolo. Le prime tre sono anche nella pagina «Lacune
+dello shard» (sezioni «`config.json` e API dello shard» e «Dati da sistemare o da decidere»); quella
+delle icone dell'import, trovata il 09/12, solo qui.
 
 ### 2026-12-04 — Il `config.json` dà la foto dei layer solo a 400×200
 
