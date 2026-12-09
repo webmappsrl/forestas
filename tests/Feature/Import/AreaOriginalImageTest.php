@@ -157,9 +157,9 @@ it('chiede a Geohub una volta sola la stessa foto in un giro', function () {
     Http::assertSentCount(3);
 });
 
-// Le foto caricate a mano in Nova sui layer non si toccano (review di oc:9105): sui layer catastali
-// 1–3 del DB locale la foto mostrata è quella scelta da un operatore, davanti alla 400×200 dell'area.
-it('non tocca un layer con davanti una foto caricata a mano', function () {
+// Durante la transizione vince la foto della fonte, anche su quelle caricate a mano in Nova
+// (Rubens, oc:9105): il layer resta con la sola foto originale di Geohub.
+it('sostituisce anche una foto caricata a mano davanti al layer', function () {
     $layer = areaWithLayer(AREA_RESIZED_IMAGE);
     $areaMedia = $layer->getFirstMedia('default');
     $manual = $layer->addMediaFromUrl('https://example.org/cagliari-hd.jpg')->toMediaCollection('default');
@@ -168,18 +168,18 @@ it('non tocca un layer con davanti una foto caricata a mano', function () {
 
     importGeographicAreaImages();
 
-    expect($layer->fresh()->getMedia('default')->pluck('id')->all())->toBe([$manual->id, $areaMedia->id]);
+    $media = $layer->fresh()->getMedia('default');
+    expect($media)->toHaveCount(1)
+        ->and($media->first()->getCustomProperty('source_feature_image_url'))->toBe(AREA_ORIGINAL_IMAGE);
 });
 
-it('sostituisce solo la foto dell\'area e lascia al suo posto quelle caricate a mano', function () {
-    $layer = areaWithLayer(AREA_RESIZED_IMAGE);
-    $manual = $layer->addMediaFromUrl('https://example.org/cagliari-hd.jpg')->toMediaCollection('default');
+it("con l'originale già davanti toglie le altre foto senza riscaricarla", function () {
+    $layer = areaWithLayer(AREA_ORIGINAL_IMAGE);
+    $before = $layer->getFirstMedia('default')->id;
+    $layer->addMediaFromUrl('https://example.org/cagliari-hd.jpg')->toMediaCollection('default');
     fakeAreaImageGeohub([217 => AREA_RESIZED_IMAGE]);
 
     importGeographicAreaImages();
 
-    $media = $layer->fresh()->getMedia('default');
-    expect($media)->toHaveCount(2)
-        ->and($media->first()->getCustomProperty('source_feature_image_url'))->toBe(AREA_ORIGINAL_IMAGE)
-        ->and($media->last()->id)->toBe($manual->id);
+    expect($layer->fresh()->getMedia('default')->pluck('id')->all())->toBe([$before]);
 });

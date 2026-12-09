@@ -230,14 +230,14 @@ class TaxonomyWhereLayersImportService
     /**
      * La foto dei layer collegati all'area diventa l'originale (oc:9105). Il media ha la forma
      * di `LayerService::syncFeatureImageFromTaxonomyWhere()` del package, con cui nascono i layer
-     * dalle aree: collection `default`, nome `feature_image_<id area>` e l'indirizzo d'origine in
-     * `source_feature_image_url`, che dice se la foto è già quella.
+     * dalle aree: collection `default`, nome `feature_image_<id area>`, l'area in
+     * `source_taxonomy_where_id` e l'indirizzo d'origine in `source_feature_image_url`, che dice se
+     * la foto è già quella.
      *
-     * Si toccano solo le foto nate dall'area (`source_taxonomy_where_id`): un layer con davanti una
-     * foto caricata a mano in Nova resta com'è, perché è quella che `config.json` mostra e l'ha
-     * scelta un operatore (sui layer catastali 1–3 del DB locale è così). La foto nuova prende il
-     * posto di quella vecchia, che si cancella solo dopo lo scaricamento: un errore lascia la foto
-     * di oggi.
+     * Vince la foto della fonte: il layer resta con la sola originale, e anche le foto caricate a
+     * mano in Nova si tolgono, perché finché l'import è attivo il contenuto è quello di Geohub
+     * (decisione del dev, oc:9105). Le foto vecchie si cancellano solo dopo lo scaricamento della
+     * nuova: un errore lascia quelle di oggi.
      */
     private function syncLayerImages(TaxonomyWhere $taxonomyWhere, string $imageUrl): void
     {
@@ -246,11 +246,10 @@ class TaxonomyWhereLayersImportService
             ->get();
 
         foreach ($layers as $layer) {
-            $first = $layer->getFirstMedia('default');
-            if ($first !== null && ! $this->isAreaImage($first, $taxonomyWhere)) {
-                continue;
-            }
-            if ($first?->getCustomProperty('source_feature_image_url') === $imageUrl) {
+            $current = $layer->getMedia('default');
+            if ($current->first()?->getCustomProperty('source_feature_image_url') === $imageUrl) {
+                $current->skip(1)->each(fn (Media $old) => $old->delete());
+
                 continue;
             }
 
@@ -264,17 +263,7 @@ class TaxonomyWhereLayersImportService
                     ])
                     ->toMediaCollection('default');
 
-                if ($first !== null) {
-                    $media->order_column = $first->order_column;
-                    $media->save();
-                }
-
-                $layer->media()
-                    ->where('collection_name', 'default')
-                    ->whereKeyNot($media->getKey())
-                    ->get()
-                    ->filter(fn (Media $old) => $this->isAreaImage($old, $taxonomyWhere))
-                    ->each(fn (Media $old) => $old->delete());
+                $current->each(fn (Media $old) => $old->delete());
             } catch (\Throwable $e) {
                 Log::channel('import')->warning('Foto dell\'area non aggiornata nel layer: resta quella di oggi', [
                     'taxonomy_where_id' => $taxonomyWhere->id,
@@ -284,12 +273,6 @@ class TaxonomyWhereLayersImportService
                 ]);
             }
         }
-    }
-
-    /** Una foto che il layer ha preso dall'area, non una caricata a mano in Nova. */
-    private function isAreaImage(Media $media, TaxonomyWhere $taxonomyWhere): bool
-    {
-        return (string) $media->getCustomProperty('source_taxonomy_where_id') === (string) $taxonomyWhere->id;
     }
 
     private function fetchJson(string $url): array

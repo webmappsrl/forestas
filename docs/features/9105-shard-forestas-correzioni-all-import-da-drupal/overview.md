@@ -103,9 +103,7 @@ e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
   - Verifica: [NodeNamesSourceTest.php](../../../tests/Feature/Import/NodeNamesSourceTest.php) › `un nodo nato in inglese con la traduzione italiana prende il nome italiano`
 - <a id="r4"></a>**R4** — Il media del layer di ogni area importata da Geohub è la foto originale del
   media su Geohub; quando l'originale cambia, il media del layer si sostituisce. Se Geohub non dà
-  l'originale, il layer tiene l'immagine che ha. Le foto caricate a mano in Nova non si toccano: un
-  layer con davanti una foto caricata a mano resta com'è, e una foto a mano dietro quella dell'area
-  non si cancella.
+  l'originale, resta l'immagine di oggi.
   - Verifica: [AreaOriginalImageTest.php](../../../tests/Feature/Import/AreaOriginalImageTest.php) › `sostituisce la foto del layer quando l'originale è diverso`
 - <a id="r5"></a>**R5** — Un foglio del file del registro che non si scarica viene saltato, con una riga
   di livello ERROR nel log `import` che ne riporta nome e gid; gli altri fogli si leggono e i loro

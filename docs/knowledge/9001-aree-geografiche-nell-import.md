@@ -31,9 +31,9 @@ Il passo:
    avviso nel canale `import`. I layer già collegati all'area prendono la foto nuova quando
    cambia: il media `default` si riconosce da `source_feature_image_url`, e la foto vecchia si
    cancella solo dopo che la nuova è scaricata, che ne prende il posto. Un errore lascia la foto
-   di oggi, con un avviso. Si toccano solo le foto nate dall'area (`source_taxonomy_where_id`): un
-   layer con davanti una foto caricata a mano in Nova resta com'è, e una foto a mano dietro quella
-   dell'area non si cancella.
+   di oggi, con un avviso. Vince la foto della fonte: il layer resta con la sola originale, e anche
+   le foto caricate a mano in Nova si tolgono, perché finché l'import è attivo il contenuto è quello
+   di Geohub (oc:9105).
 2. **Layer.** Per ogni area senza layer, `LayerService::createLayerFromTaxonomyWhere()` del package
    con gli eventi del pivot spenti: il layer nasce vuoto, con il nome in tutte le traduzioni, la
    descrizione, il sottotitolo e la foto dell'area: l'originale, se Geohub l'ha data. Poi `setPoiMode('manual')`. Un layer già esistente non

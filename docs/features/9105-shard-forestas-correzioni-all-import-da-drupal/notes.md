@@ -5,24 +5,6 @@
 
 ## Modifiche ai requisiti
 
-### 2026-12-07 — La foto originale delle aree non tocca le foto caricate a mano
-- **Requisito:** [R4](overview.md#r4)
-- **Effetto:** modificato
-- **Decide:** agente, correzione della review finale
-- **Perché:** la review finale ha trovato che così l'import cancellava anche le foto caricate a mano
-  in Nova: sui layer catastali 1–3 del DB locale la foto mostrata nel `config.json` è una scelta da
-  un operatore, davanti alla 400×200 dell'area. Ora si toccano solo le foto nate dall'area
-  (`source_taxonomy_where_id`). Test «non tocca un layer con davanti una foto caricata a mano» e
-  «sostituisce solo la foto dell'area e lascia al suo posto quelle caricate a mano».
-- **Scartato:** sostituire tutte le foto del layer con l'originale, come diceva la versione
-  approvata: cancellerebbe le scelte fatte in Nova.
-- **Testo nuovo:**
-  > Il media del layer di ogni area importata da Geohub è la foto originale del media su Geohub;
-  > quando l'originale cambia, il media del layer si sostituisce. Se Geohub non dà l'originale, il
-  > layer tiene l'immagine che ha. Le foto caricate a mano in Nova non si toccano: un layer con
-  > davanti una foto caricata a mano resta com'è, e una foto a mano dietro quella dell'area non si
-  > cancella.
-
 ### 2026-12-09 — Il sito porta i vecchi link inglesi alla pagina nuova con l'alias inglese
 - **Requisito:** [R10](overview.md#r10)
 - **Effetto:** aggiunto
@@ -159,6 +141,13 @@ Nessuno.
 
 ## Decisioni
 
+- **La foto originale dell'area sostituisce tutte le foto del layer, anche quelle caricate a mano
+  in Nova** (Rubens, 09/12): finché l'import è attivo vince il contenuto della fonte (Drupal, e
+  Geohub per le aree), e dopo lo spegnimento di Drupal l'import non c'è più. Il layer resta con la
+  sola originale; se ce l'ha già davanti, le altre foto si tolgono senza riscaricarla. Scartata la
+  protezione delle foto caricate a mano, aggiunta dalla review finale del 07/12: per un giorno [R4](overview.md#r4)
+  ha avuto quel testo, ora torna a quello approvato. Test «sostituisce anche una foto caricata a
+  mano davanti al layer» e «con l'originale già davanti toglie le altre foto senza riscaricarla».
 - **Il messaggio del foglio saltato** è `[registro-catastale] Foglio saltato: <motivo>`, con il
   motivo che la lettura dava già prima («Il foglio «POI» (gid 1001546814) ha risposto 400.», «… non
   è un CSV: …», «Impossibile scaricare …»): nome e gid ci sono sempre. Con zero fogli scaricati

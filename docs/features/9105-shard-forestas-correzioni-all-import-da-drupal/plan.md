@@ -502,8 +502,8 @@ Dopo il merge in `develop` (deploy su dev) e il passaggio su UAT, la mattina dop
 - [ ] **[R3](overview.md#r3):** il POI 327 ha `name.it` «Centro abitato di Tonara, partenza
   itinerario GAL BMG»; i 14 nodi della copia di UAT hanno il nome italiano.
 - [ ] **[R4](overview.md#r4):** il media del layer 45 (Sulcis) su UAT è l'originale (per esempio
-  1920×1280, non 400×200); un layer che aveva davanti una foto caricata a mano in Nova la tiene
-  (vedi «Modifiche ai requisiti» in `notes.md`).
+  1920×1280, non 400×200), e i layer delle aree hanno solo quella, anche dove c'era una foto
+  caricata a mano in Nova (vedi «Decisioni» in `notes.md`).
 - [ ] **[R5](overview.md#r5):** nel log `import` c'è
   `[registro-catastale] Foglio saltato: Il foglio «Galleria Sentieri - Monitoraggio Percorsi» (gid 1543787712) ha risposto 400.`
   e poi `Import completato` con `tracks_updated` > 0.
