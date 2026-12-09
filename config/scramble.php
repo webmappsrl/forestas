@@ -419,9 +419,9 @@ return [
         | `hiking` | Escursionismo |
         | `mtb` | Mountain bike |
         | `horse` | Equitazione |
-        | `accessible-trails` | Percorsi accessibili |
+        | `accessible-trails` | Sentieri per tutti |
         | `nordic-walking` | Nordic Walking |
-        | `educational-trails` | Sentiero didattico |
+        | `educational-trails` | Sentieri didattici |
 
         Il campo 37 (`difficulty`) ha una sezione propria piu' avanti, perche' i suoi valori
         dipendono dall'attivita'.

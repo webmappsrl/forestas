@@ -6,7 +6,7 @@
 ## Cosa cambia
 
 L'import notturno da Sardegna Sentieri (`sardegnasentieri:import --reset`, ogni giorno alle 06:00
-su dev e UAT) porta nello shard dati completi e corretti su otto punti:
+su dev e UAT) porta nello shard dati completi e corretti su nove punti:
 
 - il `config.json` dell'App viene rigenerato a import finito, quindi i filtri delle attività sono completi;
 - POI e percorsi pubblicano anche l'indirizzo della pagina inglese di Drupal;
@@ -15,7 +15,9 @@ su dev e UAT) porta nello shard dati completi e corretti su otto punti:
 - il registro catastale si legge anche quando un foglio del file Google non si scarica;
 - i km del registro arrivano nell'indice;
 - il titolo degli allegati è quello che Drupal mostra;
-- i nomi non hanno spazi all'inizio e alla fine.
+- i nomi non hanno spazi all'inizio e alla fine;
+- «Sentieri per tutti», «Sentieri didattici» e le icone delle disabilità accolte restano quelli
+  concordati, invece di tornare ai vecchi a ogni import.
 
 Il sito WordPress usa due di questi dati: porta i vecchi link inglesi alla pagina nuova con
 l'indirizzo inglese, e dopo il titolo degli allegati mostra il formato del file.
@@ -30,7 +32,9 @@ Il sito WordPress e l'App leggono lo shard, e oggi l'import lascia dati sbagliat
 - 14 nodi (12 sentieri e 2 POI) hanno il nome inglese anche in italiano;
 - le aree mostrano una foto 400×200;
 - 35 percorsi e 48 POI finiscono in cima all'ordine alfabetico per uno spazio o una tabulazione davanti al nome;
-- i vecchi link inglesi di Sardegna Sentieri non si possono portare alla pagina nuova.
+- i vecchi link inglesi di Sardegna Sentieri non si possono portare alla pagina nuova;
+- i nomi «Sentieri per tutti» e «Sentieri didattici» e le icone delle disabilità, messi a mano su dev
+  e UAT il 02/12, il giorno dopo erano tornati quelli vecchi, e il 09/12 lo sono ancora.
 
 I dati sono verificati su dev e UAT il 04/12, il `config.json` il 07/12. La rigenerazione del `config.json` nello scheduler,
 e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
@@ -137,6 +141,14 @@ e non nel cron, è stata decisa da Giuseppe allo scrum del 30/11 (14:41).
   dentro il suo link, ci sono l'icona del file e il formato preso dall'estensione dell'indirizzo, in
   maiuscolo (per esempio «PDF»); un indirizzo senza estensione non mostra il formato.
   - Verifica: [dettaglio.php](../../../wp-forestas/themes/forestas-child/tests/dettaglio.php) › `allegato con il formato nel link`
+- <a id="r12"></a>**R12** — A ogni import le attività `accessible-trails` ed `educational-trails` hanno il
+  nome italiano «Sentieri per tutti» e «Sentieri didattici» (in inglese restano «Accessible trails»
+  ed «Educational trail»), e i termini `inclusivity-disabilities-physical`, `-sensory` e `-cognitive`
+  hanno le icone `txn-disability-motor`, `txn-disability-sensory` e `txn-disability-cognitive`.
+  Un'attività `accessible-trails` senza icona prende `txn-disability-motor`.
+  - Verifica: [ConfigureTaxonomyTermsCommandTest.php](../../../tests/Feature/Taxonomy/ConfigureTaxonomyTermsCommandTest.php) › `dà alle due attività di Forestas i nomi concordati, con l'inglese di prima`
+  - Verifica: [ConfigureTaxonomyTermsCommandTest.php](../../../tests/Feature/Taxonomy/ConfigureTaxonomyTermsCommandTest.php) › `dà ai tre termini delle disabilità le icone txn-disability`
+  - Verifica: [TaxonomyNamesFromDrupalTest.php](../../../tests/Feature/Import/TaxonomyNamesFromDrupalTest.php) › `accessible-trails nata dall'import prende txn-disability-motor`
 
 ## Rischi
 
@@ -157,6 +169,10 @@ Restano tutti, accettati; ognuno è scritto dove lo ritrova chi tocca quella par
 - **I percorsi che nel registro non ci sono restano a 0 km su dev e UAT**, perché l'import non
   calcola il DEM: in
   [8641-import-sardegna-sentieri-non-scrive-manual-data.md](../../knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md).
+- **Le tre icone `txn-disability-*` devono essere nel set di icone dell'ambiente**: su dev e UAT ci
+  sono (09/12); su un ambiente nuovo arrivano con la messa in opera di oc:8969. Senza, i termini
+  hanno un nome d'icona che il set non contiene: in
+  [classificazioni-e-inclusivita.md](../../knowledge/classificazioni-e-inclusivita.md).
 
 ## Out of scope
 
@@ -185,12 +201,14 @@ In forestas:
 - `app/Dto/Api/ApiPoiResponse.php`, `app/Dto/Api/ApiTrackResponse.php`,
   `app/Dto/Import/ForestasPoiData.php`, `app/Dto/Import/ForestasTrackData.php`,
   `app/Support/ForestasPoiDetail.php`, `app/Support/ForestasTrackDetail.php`
-- `app/Console/Commands/CompareSardegnaSentieriSourceCommand.php`
-- test in `tests/Feature/Import/`, `tests/Feature/RegistroCatastale/`, `tests/Feature/EcPoi/` e
-  `tests/Feature/EcTrack/`
+- `config/scramble.php`, `app/Console/Commands/CompareSardegnaSentieriSourceCommand.php`,
+  `app/Console/Commands/ConfigureTaxonomyTermsCommand.php`,
+  `app/Services/Import/SardegnaSentieriImportService.php`
+- test in `tests/Feature/Import/`, `tests/Feature/RegistroCatastale/`, `tests/Feature/EcPoi/`,
+  `tests/Feature/EcTrack/` e `tests/Feature/Taxonomy/`
 - `CLAUDE.md`, `.claude/rules/import-sardegna-sentieri.md` e le pagine di `docs/knowledge/` su
   registro catastale, dettaglio di POI e percorsi, aree geografiche, copia del DB Drupal, import
-  asincrono
+  asincrono, classificazioni e inclusività
 
 In wp-forestas, nel child `themes/forestas-child/`:
 

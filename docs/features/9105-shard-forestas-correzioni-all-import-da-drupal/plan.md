@@ -515,6 +515,11 @@ Dopo il merge in `develop` (deploy su dev) e il passaggio su UAT, la mattina dop
 - [ ] **[R8](overview.md#r8):** zero nomi con spazi o tabulazioni ai lati fra percorsi, POI ed
   enti (query su `name->>'it'` e `name->>'en'`).
 - [ ] **[R9](overview.md#r9):** `git diff origin/develop -- wm-package` vuoto.
+- [ ] **[R12](overview.md#r12):** dopo l'import, su dev e UAT le attività `accessible-trails` ed
+  `educational-trails` si chiamano «Sentieri per tutti» e «Sentieri didattici» (anche in
+  `MAP.filters.activities` del `config.json`), e i tre termini `inclusivity-disabilities-*` hanno le
+  icone `txn-disability-*`. Poi dire alla sessione «registro-modifiche-import-call» che non vanno più
+  rifatti a mano.
 - [ ] **Pagine delle lacune:** verificati i requisiti, togliere le voci segnate «in oc:9105» da
   «Lacune dello shard» (1, 2, 3, 4, 5, 7, 8, 9) e da «Lacune WordPress» (17).
 
@@ -567,3 +572,30 @@ branch del Task 11.
   il nome dentro il link, contrasto 5,74:1; visto dal dev.
 - [x] **Passo 4 (commit in wp-forestas):** `feat(oc:9105): nel dettaglio gli allegati dicono il formato
   del file` (f3702c6), nella stessa PR del Task 11.
+
+### Task 13: nomi e icone concordati dei termini — [R12](overview.md#r12)
+
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-13)
+
+Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Repo forestas.
+
+**Files:**
+- Modify: `app/Console/Commands/ConfigureTaxonomyTermsCommand.php` — `ACTIVITY_NAMES`
+  (`accessible-trails` «Sentieri per tutti», `educational-trails` «Sentieri didattici», inglese
+  invariato), icone dei tre termini di `inclusivity-disabilities` in `taxonomies()`,
+  `ACTIVITY_ICONS['accessible-trails']` `txn-disability-motor`
+- Modify: `config/scramble.php` (etichette delle due attività), `app/Services/Import/SardegnaSentieriImportService.php` —
+  `ICON_FALLBACK_MAP['accessible-trails']` `txn-disability-motor`
+- Test: `tests/Feature/Taxonomy/ConfigureTaxonomyTermsCommandTest.php`,
+  `tests/Feature/Import/TaxonomyNamesFromDrupalTest.php`
+- Docs: `docs/knowledge/classificazioni-e-inclusivita.md`
+
+- [x] **Passo 1:** test «dà alle due attività di Forestas i nomi concordati, con l'inglese di prima»,
+  «dà ai tre termini delle disabilità le icone txn-disability», «un'attività accessible-trails senza
+  icona prende txn-disability-motor» e «accessible-trails nata dall'import prende
+  txn-disability-motor» → `vendor/bin/pest` sui due file → FAIL.
+- [x] **Passo 2:** modifica → stesso comando → PASS; suite intera verde (932 passati, 13 saltati).
+  Anche le etichette di `accessible-trails` ed `educational-trails` nella documentazione API
+  (`config/scramble.php`).
+- [x] **Passo 3:** knowledge «Classificazioni e inclusività» allineata; commit
+  `fix(oc:9105): nomi e icone concordati dei termini non tornano indietro a ogni import`.

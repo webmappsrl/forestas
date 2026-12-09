@@ -54,6 +54,27 @@
   > Nessuna modifica a wm-package: il lavoro sta in forestas e, per [R10](overview.md#r10) e
   > [R11](overview.md#r11), nel child di wp-forestas.
 
+### 2026-12-09 — Nomi e icone concordati dei termini non tornano indietro a ogni import
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** il dev l'ha voluto nel ticket il 09/12, dalla voce 6 della pagina «Lacune dello
+  shard». Il 02/12 su dev e UAT nomi e icone sono stati cambiati a mano; a ogni import
+  `sardegnasentieri:configure-taxonomy-terms` riscrive i nomi delle attività da `ACTIVITY_NAMES` e le
+  icone dei termini da `taxonomies()`, e il 09/12 su dev e UAT erano di nuovo «Percorsi
+  accessibili», «Sentiero didattico», `txn-mobility-disability`, nessuna icona per la disabilità
+  sensoriale e `txn-cognitive-disability`. L'icona dell'attività «accessible-trails» invece è
+  rimasta `txn-disability-motor`, perché si scrive solo se manca: nel codice cambia per gli ambienti
+  nuovi, in `ACTIVITY_ICONS` e nella mappa di riserva dell'import (`ICON_FALLBACK_MAP`).
+- **Scartato:** rifarli a mano dopo ogni import; i nomi delle tre tipologie di disabilità (voce 23
+  della stessa pagina), che il dev non ha chiesto.
+- **Testo nuovo:**
+  > A ogni import le attività `accessible-trails` ed `educational-trails` hanno il nome italiano
+  > «Sentieri per tutti» e «Sentieri didattici» (in inglese restano «Accessible trails» ed
+  > «Educational trail»), e i termini `inclusivity-disabilities-physical`, `-sensory` e `-cognitive`
+  > hanno le icone `txn-disability-motor`, `txn-disability-sensory` e `txn-disability-cognitive`.
+  > Un'attività `accessible-trails` senza icona prende `txn-disability-motor`.
+
 ## Divergenze dal piano, task per task
 
 ### Task 2
@@ -135,6 +156,11 @@ coincide con il percorso italiano di un altro (0 collisioni su 955 POI e 776 per
 Task nuovo, non previsto dal piano: il formato degli allegati in wp-forestas, vedi
 «Modifiche ai requisiti».
 
+### Task 13
+
+Task nuovo, non previsto dal piano: nomi e icone concordati dei termini, vedi «Modifiche ai
+requisiti».
+
 ## Bug trovati
 
 Nessuno.
@@ -212,6 +238,20 @@ Lacune fuori dall'import, emerse preparando il lavoro. Sono anche nella pagina �
 - **Cosa resta da fare:** dopo la scrittura del registro, accodare `UpdateEcTrackAwsJob` per i
   percorsi aggiornati, come fa già `ImportSardegnaSentieriTrackMediaJob`. Fuori da oc:9105 per
   decisione del 04/12.
+
+### 2026-12-09 — L'import non trova le icone per nome e usa sempre la mappa di riserva
+
+- **Cosa succede:** `SardegnaSentieriImportService::getIconNames()` legge `icons.json` dello shard
+  (`/forestasdev/1/icons.json` sul dev) aspettandosi `icons[].properties.name`, ma il file è una
+  mappa con il nome dell'icona come chiave (`txn-olive-tree`, `txn-spring`…): legge 0 nomi, su dev,
+  UAT e in locale. Quindi `resolveIconNameByIdentifier()` non trova mai un'icona con il nome
+  dell'identifier e usa sempre `ICON_FALLBACK_MAP`, anche per tipi di POI e attività nuovi.
+- **Chi la usa:** l'icona di tipi di POI e attività che l'import crea senza icona.
+- **Cosa resta da fare:** leggere il formato di oggi (le chiavi), e allineare i test di
+  `TaxonomyNamesFromDrupalTest`, che scrivono ancora il formato con `icons[].properties.name`.
+  Trovato preparando [R12](overview.md#r12), che non ne dipende: la mappa di riserva ha già
+  `txn-disability-motor`.
+- **Verificato:** sul dev il 09/12, con il metodo dell'import e con la lettura del file.
 
 ## Info per altri ticket
 
