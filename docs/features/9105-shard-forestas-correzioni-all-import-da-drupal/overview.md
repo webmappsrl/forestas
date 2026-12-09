@@ -210,8 +210,9 @@ In forestas:
   registro catastale, dettaglio di POI e percorsi, aree geografiche, copia del DB Drupal, import
   asincrono, classificazioni e inclusività
 
-In wp-forestas, nel child `themes/forestas-child/`:
+In wp-forestas:
 
-- `inc/redirect-drupal.php`, `inc/dettaglio.php`, `assets/css/dettaglio.css`, `style.css` (Version)
-- `tests/redirect-drupal.php`, `tests/dettaglio.php`
+- nel child `themes/forestas-child/`: `inc/redirect-drupal.php`, `inc/dettaglio.php`,
+  `wp-package/track.php`, `wp-package/poi.php`, `assets/css/dettaglio.css`, `style.css` (Version),
+  `tests/redirect-drupal.php`, `tests/dettaglio.php`
 - `CLAUDE.md` e le pagine di conoscenza 8969 e 9018
