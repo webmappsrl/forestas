@@ -544,8 +544,9 @@ Aggiunto dopo l'approvazione (vedi «Modifiche ai requisiti» in `notes.md`). Re
   dell'import: i vecchi link inglesi danno 301 verso la pagina nuova.
 - [x] **Passo 4 (commit in wp-forestas):** `feat(oc:9105): i vecchi link inglesi di Drupal portano alla
   pagina nuova anche con l'alias inglese` (e3984b3, branch del ticket).
-- [ ] **Passo 5:** PR verso `develop` di wp-forestas. Dopo develop e main di wp-forestas, il puntatore
-  in forestas in un commit a sé, solo su indicazione del dev.
+- [x] **Passo 5:** PR verso `develop` di wp-forestas: #33, mergiata in squash il 09/12 (`738491f`);
+  `develop` → `main` con il merge commit `13e88f4`, poi `develop` in fast-forward. In forestas il
+  puntatore a `13e88f4` in un commit a sé, nella PR del ticket, su indicazione del dev.
 - [ ] **Passo 6:** sul WordPress di dev e di UAT, dopo il primo import notturno con `url_en`:
   `wp option delete wmwp_detail_legacy_done`, perché i percorsi già passati rileggano gli indirizzi
   vecchi (knowledge 9018 di wp-forestas, «Indirizzi Drupal dei dettagli»).
