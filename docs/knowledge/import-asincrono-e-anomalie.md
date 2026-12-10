@@ -41,6 +41,18 @@ correlati nel `finally` del proprio batch (oc:8959); il dettaglio è nel docbloc
 `dispatchImportBatch()`. Non parte solo quando non c'è un batch, cioè quando non c'è nessun job da
 importare.
 
+**Con il reset notturno il `config.json` dell'App si rigenera alle 08:00** (oc:9105). Lo genera
+`UpdateAppConfigJob` del package, accodato dagli observer (`TaxonomyTerm`, layer, tile) a ogni
+modifica: durante l'import si scrive più volte, anche a metà, e resta l'ultima di quelle scritture.
+Il 07/12 sul dev quella delle 06:18 aveva fra i filtri solo `hiking` invece delle 7 attività. Come
+per le anomalie, la fine del comando non è la fine dell'import, e un `->then()` sullo schedule
+non servirebbe: per questo `routes/console.php` accoda `UpdateAppConfigJob` dell'App 1 ogni giorno
+alle 08:00, solo quando `SARDEGNASENTIERI_DAILY_RESET` è acceso (scheduler e non cron, decisione di
+Giuseppe allo scrum del 30/11). Fra la scrittura a metà e le 08:00 i filtri possono restare
+incompleti; il 04/12 l'import del dev è durato dalle 06:00 alle 06:45. Il sito ha una copia sua
+del `config.json` e la rinnova ogni ora, quindi vede i filtri completi entro circa un'ora dalle
+08:00. Con l'import orario non c'è una rigenerazione a orario.
+
 **Con il reindex parte la pulizia dell'indice** (`PruneStaleTrackSearchDocumentsJob`), che toglie le
 voci il cui id non è più una traccia: dopo il reset gli id ripartono da 1, e il reindex riscrive solo
 quelli che esistono (oc:8999).

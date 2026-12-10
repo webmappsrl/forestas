@@ -83,6 +83,8 @@ final class ForestasDetailParts
      * mentre i ruoli dipendono dal contenuto e lì non ci sono. La chiave è `organizations` e non
      * `entities`: sono enti (comuni, complessi forestali, istituzioni, partner, associazioni), non
      * «entità». I gruppi vuoti non escono; un ruolo non previsto esce con il nome salvato nel DB.
+     * Il custode (oc:8566) invece non esce: per ora è un dato di Nova, che il sito e le app non
+     * mostrano.
      *
      * @param  iterable<mixed>  $entes  gli enti (`Ente`) con il pivot `ruolo`
      * @return array<string, list<array{id: int, slug: string|null, name: array<string, string>}>>
@@ -94,7 +96,7 @@ final class ForestasDetailParts
         /** @var Ente $ente */
         foreach ($sorted as $ente) {
             $role = $ente->getRelationValue('pivot')?->getAttribute('ruolo');
-            if (! is_string($role) || $role === '') {
+            if (! is_string($role) || $role === '' || $role === Ente::KEEPER_ROLE) {
                 continue;
             }
             $key = self::ORGANIZATION_ROLES[$role] ?? $role;

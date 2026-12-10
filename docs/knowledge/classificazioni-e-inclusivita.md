@@ -21,6 +21,17 @@ scrive l'import, quali dati sono manuali e quali importati, come si calcola l'in
 - **Lo lancia l'import**, nessuno deve ricordarsene: con `--reset` lo chiama con `--fresh`,
   senza `--reset` allinea soltanto (`ImportSardegnaSentieriCommand.php:150`). Sul ramo orario
   azzerare i termini romperebbe le relazioni dei sentieri non reimportati.
+- **Nomi e icone concordati con Forestas stanno nel comando, non in Nova** (oc:9105). A ogni
+  import il comando riscrive i nomi delle attività da `ACTIVITY_NAMES` (`accessible-trails`
+  «Sentieri per tutti», `educational-trails` «Sentieri didattici»; in inglese «Accessible trails» ed
+  «Educational trail») e le icone dei termini da `taxonomies()` (`inclusivity-disabilities-physical`,
+  `-sensory`, `-cognitive`: `txn-disability-motor`, `txn-disability-sensory`,
+  `txn-disability-cognitive`, le stesse del sito). Una modifica fatta in Nova a questi valori dura
+  fino all'import dopo. L'icona di un'attività invece si scrive solo se manca: da `ACTIVITY_ICONS`
+  nel comando e, quando l'import crea l'attività, dalla mappa di riserva `ICON_FALLBACK_MAP` del
+  service. Le tre icone `txn-disability-*` devono essere nel set di icone dell'ambiente, lo stesso
+  che usano Nova e l'App: su dev e UAT ci sono (09/12), su un ambiente nuovo arrivano con la messa
+  in opera di oc:8969.
 - Il reset (`resetData()`) cancella anche le relazioni di tracce e POI in `taxonomy_termables`, ma
   non la tassonomia: il pivot polimorfo non ha chiave esterna, e con `RESTART IDENTITY` le righe
   vecchie si attaccherebbero ai sentieri nuovi.

@@ -89,9 +89,10 @@ class ConfigureTaxonomyTermsCommand extends Command
                 ['AEE', 'inclusivity-difficulty-AEE', 2],
             ]],
             ['identifier' => 'inclusivity-disabilities', 'icon' => 'txn-mobility-disability', 'name' => 'Disabilità accolte', 'single_choice' => false, 'properties' => ['tab' => 'Inclusivity'], 'terms' => [
-                ['Fisica e motoria', 'inclusivity-disabilities-physical', 0, 'txn-mobility-disability'],
-                ['Sensoriale', 'inclusivity-disabilities-sensory', 1, null],
-                ['Cognitiva e psichica', 'inclusivity-disabilities-cognitive', 2, 'txn-cognitive-disability'],
+                // Le icone concordate con Forestas, le stesse del sito (oc:9105)
+                ['Fisica e motoria', 'inclusivity-disabilities-physical', 0, 'txn-disability-motor'],
+                ['Sensoriale', 'inclusivity-disabilities-sensory', 1, 'txn-disability-sensory'],
+                ['Cognitiva e psichica', 'inclusivity-disabilities-cognitive', 2, 'txn-disability-cognitive'],
             ]],
             ['identifier' => 'route-type', 'name' => 'Tipo percorso', 'single_choice' => true, 'terms' => [
                 ['Sentiero', 'route-type-trail', 0],
@@ -373,7 +374,7 @@ class ConfigureTaxonomyTermsCommand extends Command
         // Come `horse-difficulty`: la stessa cosa ha la stessa icona ovunque.
         'horse' => 'txn-horse-riding',
         'educational-trails' => 'txn-environmental-education',
-        'accessible-trails' => 'txn-wheelchair',
+        'accessible-trails' => 'txn-disability-motor',
     ];
 
     public const ACTIVITY_NAMES = [
@@ -381,9 +382,10 @@ class ConfigureTaxonomyTermsCommand extends Command
         'hiking' => ['it' => 'Escursionismo', 'en' => 'Hiking'],
         'mtb' => ['it' => 'Mountain bike', 'en' => 'Mountain bike'],
         'horse' => ['it' => 'Equitazione', 'en' => 'Horse riding'],
-        'accessible-trails' => ['it' => 'Percorsi accessibili', 'en' => 'Accessible trails'],
+        // I due nomi italiani concordati con Forestas (oc:9105)
+        'accessible-trails' => ['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'],
         'nordic-walking' => ['it' => 'Nordic Walking', 'en' => 'Nordic walking'],
-        'educational-trails' => ['it' => 'Sentiero didattico', 'en' => 'Educational trail'],
+        'educational-trails' => ['it' => 'Sentieri didattici', 'en' => 'Educational trail'],
     ];
 
     public function handle(): int

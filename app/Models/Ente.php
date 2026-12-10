@@ -34,6 +34,12 @@ class Ente extends Model implements HasMedia
         unsearchable as protected scoutUnsearchable;
     }
 
+    /**
+     * Il ruolo del custode in `enteables.ruolo` (oc:8566). Gli altri cinque ruoli li scrive anche
+     * l'import da Sardegna Sentieri; questo solo Nova, perché in Drupal non esiste.
+     */
+    public const KEEPER_ROLE = 'custode';
+
     protected $table = 'entes';
 
     protected $fillable = [
@@ -105,27 +111,50 @@ class Ente extends Model implements HasMedia
 
     public function ecTracksGestore(): MorphToMany
     {
-        return $this->ecTracks()->wherePivot('ruolo', 'gestore');
+        return $this->ecTracksWithRole('gestore');
     }
 
     public function ecTracksManutentore(): MorphToMany
     {
-        return $this->ecTracks()->wherePivot('ruolo', 'manutentore');
+        return $this->ecTracksWithRole('manutentore');
     }
 
     public function ecTracksRilevatore(): MorphToMany
     {
-        return $this->ecTracks()->wherePivot('ruolo', 'rilevatore');
+        return $this->ecTracksWithRole('rilevatore');
     }
 
     public function ecTracksOperatore(): MorphToMany
     {
-        return $this->ecTracks()->wherePivot('ruolo', 'operatore');
+        return $this->ecTracksWithRole('operatore');
     }
 
     public function ecTracksComplessoForestale(): MorphToMany
     {
-        return $this->ecTracks()->wherePivot('ruolo', 'complesso_forestale');
+        return $this->ecTracksWithRole('complesso_forestale');
+    }
+
+    /**
+     * I sentieri di cui l'ente è custode (oc:8566): il delegato del manutentore del format
+     * FORES_02, che si prende carico delle manutenzioni di uno o più sentieri. Per ora è un dato
+     * di Nova: non esce nel dettaglio della traccia né nell'API degli enti.
+     */
+    public function ecTracksKeeper(): MorphToMany
+    {
+        return $this->ecTracksWithRole(self::KEEPER_ROLE);
+    }
+
+    /**
+     * I sentieri collegati all'ente con un ruolo, il punto comune dei sei campi per ruolo di Nova
+     * (oc:8566). `withPivotValue` filtra sul ruolo e lo scrive anche quando si collega un
+     * sentiero: con il solo `wherePivot` «Attach» partiva senza ruolo e il database lo rifiutava.
+     * L'`id` della riga serve a «Detach»: Nova cancella il pivot caricato da questa relazione, e
+     * senza `id` `MorphPivot::delete()` cancella per ente e sentiero, cioè tutti i ruoli della
+     * coppia.
+     */
+    private function ecTracksWithRole(string $role): MorphToMany
+    {
+        return $this->ecTracks()->withPivot('id')->withPivotValue('ruolo', $role);
     }
 
     /**

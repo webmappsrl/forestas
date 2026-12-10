@@ -43,6 +43,8 @@ readonly class ApiPoiResponse
         public array $sentieri_collegati = [],
         /** @var list<string> nid degli itinerari citati da `field_itinerari_correlati` */
         public array $itinerari_correlati = [],
+        /** Indirizzo completo della pagina inglese su Drupal, con `/en` (oc:9105) */
+        public ?string $url_en = null,
     ) {}
 
     /**
@@ -88,6 +90,7 @@ readonly class ApiPoiResponse
             created_at: isset($props['created_at']) ? (string) $props['created_at'] : null,
             sentieri_collegati: is_array($props['sentieri_collegati'] ?? null) ? array_values(array_map('strval', $props['sentieri_collegati'])) : [],
             itinerari_correlati: is_array($props['itinerari_correlati'] ?? null) ? array_values(array_map('strval', $props['itinerari_correlati'])) : [],
+            url_en: self::optionalString($props['url_en'] ?? null),
         );
     }
 

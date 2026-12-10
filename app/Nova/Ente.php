@@ -121,16 +121,25 @@ class Ente extends Resource
                 ->forGeometryTypes(GeometryType::Point)
                 ->hideFromIndex()
                 ->nullable(),
+            // I sei campi per ruolo sono l'unico punto in cui un ente si collega a un sentiero e se
+            // ne stacca: il campo «Enti» del sentiero è in sola lettura (oc:8932, oc:8566). Si
+            // cercano (`searchable()`) invece di caricare tutti i sentieri nella select di
+            // «Attach»: Nova costruisce tutti i campi della Resource EcTrack per ogni sentiero, e su
+            // dev e UAT sono più di 770 (oc:8566).
             MorphToMany::make('Track gestiti', 'ecTracksGestore', EcTrack::class)
-                ->display('name')->hideFromIndex(),
+                ->display('name')->searchable()->hideFromIndex(),
             MorphToMany::make('Track manutentore', 'ecTracksManutentore', EcTrack::class)
-                ->display('name')->hideFromIndex(),
+                ->display('name')->searchable()->hideFromIndex(),
             MorphToMany::make('Track rilevatore', 'ecTracksRilevatore', EcTrack::class)
-                ->display('name')->hideFromIndex(),
+                ->display('name')->searchable()->hideFromIndex(),
             MorphToMany::make('Track operatore', 'ecTracksOperatore', EcTrack::class)
-                ->display('name')->hideFromIndex(),
+                ->display('name')->searchable()->hideFromIndex(),
             MorphToMany::make('Track complesso forestale', 'ecTracksComplessoForestale', EcTrack::class)
-                ->display('name')->hideFromIndex(),
+                ->display('name')->searchable()->hideFromIndex(),
+            // Il custode non viene da Drupal: l'import non lo porta, esiste solo se lo si collega
+            // da qui (oc:8566).
+            MorphToMany::make(__('Keeper tracks'), 'ecTracksKeeper', EcTrack::class)
+                ->display('name')->searchable()->hideFromIndex(),
         ];
     }
 }

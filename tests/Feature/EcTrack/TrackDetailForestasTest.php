@@ -77,6 +77,15 @@ it('espone i dati di forestas con chiavi in inglese e senza le chiavi interne', 
     ]);
 });
 
+it('porta l\'indirizzo inglese della pagina Drupal accanto a url', function () {
+    $track = forestasTrack([
+        'url' => 'https://www.sardegnasentieri.it/sentieri/salita-sul-monte-corrasi-b-401',
+        'url_en' => 'https://www.sardegnasentieri.it/en/sentieri/climb-to-monte-corrasi-b-401',
+    ]);
+
+    expect(detailForestas($track)['url_en'])->toBe('https://www.sardegnasentieri.it/en/sentieri/climb-to-monte-corrasi-b-401');
+});
+
 it('porta codice registro, data di rilievo e inclusività dentro forestas, non piatti in properties', function () {
     $track = forestasTrack(
         ['inclusivity_independent_use' => 'Sì', 'inclusivity_assistance' => 'Su richiesta'],
@@ -235,6 +244,20 @@ it('porta con il nome salvato nel DB un ruolo di ente non previsto', function ()
 
     expect(detailForestas($track)['organizations'])->toBe([
         'finanziatore' => [['id' => $ente->id, 'slug' => null, 'name' => ['it' => 'Comunità Montana']]],
+    ]);
+});
+
+it('non porta il custode fra gli enti del dettaglio', function () {
+    // Il custode (oc:8566) per ora è un dato di Nova: né il sito né le app lo mostrano.
+    $track = forestasTrack();
+    $manager = Ente::create(['sardegnasentieri_id' => '29', 'slug' => 'comunita-montana', 'name' => ['it' => 'Comunità Montana'], 'properties' => []]);
+    $keeper = Ente::create(['sardegnasentieri_id' => '17', 'slug' => 'pro-loco', 'name' => ['it' => 'Pro Loco'], 'properties' => []]);
+    $track->enti()->attach($manager->id, ['ruolo' => 'gestore']);
+    $track->enti()->attach($manager->id, ['ruolo' => Ente::KEEPER_ROLE]);
+    $track->enti()->attach($keeper->id, ['ruolo' => Ente::KEEPER_ROLE]);
+
+    expect(detailForestas($track)['organizations'])->toEqual([
+        'manager' => [['id' => $manager->id, 'slug' => 'comunita-montana', 'name' => ['it' => 'Comunità Montana']]],
     ]);
 });
 

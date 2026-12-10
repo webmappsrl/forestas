@@ -128,6 +128,7 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
                 'tipologia_itinerari' => $this->references($record, 'field_tipologia_itinerario'),
             ], fn ($v) => $v !== null && $v !== []),
             'url' => $this->url($record),
+            'url_en' => $this->englishUrl($record),
         ];
 
         return ApiTrackResponse::fromJson([
@@ -171,6 +172,7 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
                 'zona_geografica' => $this->references($record, 'field_zona_geografica'),
             ], fn ($v) => $v !== []),
             'url' => $this->url($record),
+            'url_en' => $this->englishUrl($record),
         ];
 
         return ApiPoiResponse::fromJson([
@@ -287,7 +289,8 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
             'collegamenti' => $links === [] ? null : $links,
             'immagini' => $images === [] ? null : array_values($images),
             'nid' => [['value' => $id]],
-            'title' => [['value' => $node['title']]],
+            // Come per percorsi e POI: 19 enti su 93 hanno uno spazio alla fine del nome (oc:9105).
+            'title' => [['value' => trim((string) $node['title'])]],
             'body' => $body === null ? null : [['value' => $body]],
             'field_contatti' => $contatti === null ? null : [['value' => $contatti]],
             'field_pagina_web' => $web === null ? null : [['uri' => $web]],
@@ -434,20 +437,22 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
     }
 
     /**
-     * Le lingue come le esponevano le API, nell'ordine in cui le
-     * percorrevano: chiave della risposta => langcode della traduzione.
+     * Le lingue dei testi: chiave della risposta => langcode della
+     * traduzione.
      *
-     * La chiave `it` porta sempre la traduzione originale, anche quando è
-     * `en` o `und`; le altre traduzioni compaiono con la propria lingua,
-     * tranne l'italiana di un nodo nato in un'altra lingua, che le API
-     * ignoravano (sentiero 3636: `name.it` è il titolo inglese).
+     * La chiave `it` porta la traduzione italiana quando c'è, anche per un
+     * nodo nato in un'altra lingua: le API la ignoravano e mettevano in `it`
+     * l'originale, così 14 nodi avevano il nome inglese anche in italiano
+     * (POI 327, oc:9105). Senza traduzione italiana `it` porta l'originale,
+     * anche quando è `en` o `und`. Le altre traduzioni compaiono con la
+     * propria lingua. Le bozze qui non ci sono più: le toglie record().
      *
      * @param  array<string, mixed>  $record
      * @return array<string, string>
      */
     private function languages(array $record): array
     {
-        $keys = ['it' => $record['langcode']];
+        $keys = ['it' => isset($record['translations']['it']) ? 'it' : $record['langcode']];
         foreach (array_keys($record['translations']) as $langcode) {
             $langcode = (string) $langcode;
             if (! in_array($langcode, ['it', 'und'], true)) {
@@ -459,12 +464,20 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
     }
 
     /**
+     * Il nome per lingua, senza spazi né tabulazioni ai lati: su Drupal 35
+     * percorsi e 48 POI li hanno, e finivano in cima all'ordine alfabetico
+     * (oc:9105). Una lingua con il titolo fatto solo di spazi sparisce.
+     *
      * @param  array<string, mixed>  $record
      * @return array<string, string>
      */
     private function titles(array $record): array
     {
-        return $this->byLanguage($record, fn (string $langcode) => $record['translations'][$langcode]['title'] ?? null) ?? [];
+        return $this->byLanguage($record, function (string $langcode) use ($record) {
+            $title = $record['translations'][$langcode]['title'] ?? null;
+
+            return $title === null ? null : trim((string) $title);
+        }) ?? [];
     }
 
     /**
@@ -672,10 +685,12 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
 
     /**
      * I file (documenti, video caricati) richiamati da un campo, ciascuno con
-     * il titolo che Drupal mostra: il nome del media, nella lingua del media.
-     * Passa da mediaItems(), quindi eredita il ripiego sull'inglese. L'URL è
-     * quello di fileUrl(), la chiave con cui il media sync riconosce un file
-     * già scaricato.
+     * il titolo che Drupal mostra come testo del link: la descrizione del file
+     * (`<campo>_description`), e se manca il nome del media, nella lingua del
+     * media (oc:9105). Il nome del media è il nome del file: su 1.385 documenti
+     * della copia lo è sempre. Passa da mediaItems(), quindi eredita il ripiego
+     * sull'inglese. L'URL è quello di fileUrl(), la chiave con cui il media
+     * sync riconosce un file già scaricato.
      *
      * @param  array<string, mixed>  $record
      * @return list<array{url: string, title: string}>
@@ -688,7 +703,10 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
             if ($url === null || isset($files[$url])) {
                 continue;
             }
-            $title = trim((string) ($media['translations'][$media['langcode'] ?? '']['name'] ?? ''));
+            $title = trim((string) ($file['description'] ?? ''));
+            if ($title === '') {
+                $title = trim((string) ($media['translations'][$media['langcode'] ?? '']['name'] ?? ''));
+            }
             $files[$url] = ['url' => $url, 'title' => $title];
         }
 
@@ -816,11 +834,40 @@ class SardegnaSentieriDatabaseSource implements SardegnaSentieriSource
      */
     private function url(array $record): string
     {
-        $path = $this->aliasPath($record) ?? "/node/{$record['id']}";
+        return self::SITE_URL.$this->encodedPath($this->aliasPath($record) ?? "/node/{$record['id']}");
+    }
 
-        // Le API davano l'alias codificato segmento per segmento
-        // (`san-nicol%C3%B2-…`, `pantaleo-%E2%80%93-…`).
-        return self::SITE_URL.implode('/', array_map('rawurlencode', explode('/', $path)));
+    /**
+     * L'indirizzo completo della pagina inglese su Drupal, con il prefisso
+     * `/en` della negoziazione della lingua, o null (oc:9105). Serve al sito
+     * per portare i vecchi link inglesi alla pagina nuova: l'alias inglese è
+     * diverso dall'italiano per 287 POI e 78 sentieri. Solo con la traduzione
+     * inglese pubblicata (le bozze le toglie record()), altrimenti la pagina
+     * per il visitatore non esiste; fra più alias inglesi, il più recente.
+     *
+     * @param  array<string, mixed>  $record
+     */
+    private function englishUrl(array $record): ?string
+    {
+        if (! isset($record['translations']['en'])) {
+            return null;
+        }
+
+        $alias = collect($record['aliases'])
+            ->filter(fn ($a) => (int) $a['status'] === 1 && $a['langcode'] === 'en')
+            ->sortByDesc('id')
+            ->first();
+
+        return $alias === null ? null : self::SITE_URL.'/en'.$this->encodedPath((string) $alias['alias']);
+    }
+
+    /**
+     * Le API davano l'alias codificato segmento per segmento
+     * (`san-nicol%C3%B2-…`, `pantaleo-%E2%80%93-…`).
+     */
+    private function encodedPath(string $path): string
+    {
+        return implode('/', array_map('rawurlencode', explode('/', $path)));
     }
 
     /**

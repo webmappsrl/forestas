@@ -13,9 +13,10 @@ use Wm\WmPackage\TrailRegistry\TrailRegistryClasses;
  * li fa passare per parser e matcher, e scrive mirror e anomalie in
  * un'unica transazione.
  *
- * Tutto si scarica e si valida PRIMA di cancellare: un foglio che non
- * risponde (RegistroCatastaleReadException dal reader) lascia intatto il
- * giro precedente, perche' l'eccezione arriva prima di toccare il database.
+ * Tutto si scarica e si valida PRIMA di cancellare: se il reader non
+ * scarica nessun foglio (RegistroCatastaleReadException) il giro precedente
+ * resta intatto, perche' l'eccezione arriva prima di toccare il database. Un
+ * foglio solo che non si scarica il reader lo salta (oc:9105).
  */
 class RegistroCatastaleImporter
 {
@@ -210,9 +211,9 @@ class RegistroCatastaleImporter
             }
         }
 
-        $tracksUpdated = 0;
+        $updatedTrackIds = [];
 
-        DB::transaction(function () use ($mirror, $anomalies, $writes, &$tracksUpdated) {
+        DB::transaction(function () use ($mirror, $anomalies, $writes, &$updatedTrackIds) {
             RegistroCatastaleRow::query()->delete();
             TrailRegistryClasses::anomaly()::query()->fromSource(RegistroAnomalyTypes::SOURCE)->delete();
 
@@ -226,11 +227,18 @@ class RegistroCatastaleImporter
 
             foreach ($writes as $write) {
                 if ($this->writer->apply($write)) {
-                    $tracksUpdated++;
+                    $updatedTrackIds[] = $write->trackId;
                 }
             }
         });
 
-        return new RegistroCatastaleImportResult($rowsBySheet, $consistentRows, $anomaliesByType, $sheetsLog, tracksUpdated: $tracksUpdated);
+        // Il writer scrive in SQL, e Scout non se ne accorge: senza questo la lista del sito e
+        // dell'app mostra lunghezza e tempi del giro prima (oc:9105). Dopo il commit, così
+        // l'indice legge i valori nuovi; vale per il job e per il comando, che passano da qui.
+        if ($updatedTrackIds !== []) {
+            config('wm-package.ec_track_model')::query()->whereKey($updatedTrackIds)->searchable();
+        }
+
+        return new RegistroCatastaleImportResult($rowsBySheet, $consistentRows, $anomaliesByType, $sheetsLog, tracksUpdated: count($updatedTrackIds));
     }
 }

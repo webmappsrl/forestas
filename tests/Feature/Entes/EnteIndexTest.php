@@ -172,6 +172,21 @@ it('esclude gli enti, le tracce e i POI spariti da Drupal', function () {
         ->and(array_column(array_column($data[0]['pois'], 'name'), 'it'))->toBe(['Vivo']);
 });
 
+it('non porta il custode fra i sentieri e i ruoli dell ente', function () {
+    // Il custode (oc:8566) per ora è un dato di Nova: il sito non deve vederlo nemmeno nei ruoli.
+    $ente = indexEnte('1');
+    $managedAndKept = indexTrack('A');
+    entesLinkTrack($ente, $managedAndKept, 'gestore');
+    entesLinkTrack($ente, $managedAndKept, Ente::KEEPER_ROLE);
+    entesLinkTrack($ente, indexTrack('B'), Ente::KEEPER_ROLE);
+
+    $tracks = entesJson($this)['data'][0]['tracks'];
+
+    expect(array_column($tracks, 'ref'))->toBe(['A'])
+        ->and($tracks[0]['roles'])->toBe(['gestore'])
+        ->and($tracks[0])->toHaveKey('route_type');
+});
+
 it('non fa una query per ente né per traccia', function () {
     $countFor = function (int $entes): int {
         DB::table('enteables')->delete();
