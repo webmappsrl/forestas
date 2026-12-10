@@ -38,6 +38,8 @@ final class ForestasPoiDetail
                 ?? $poi->properties['sardegnasentieri_id']
                 ?? null,
             'url' => $stored['url'] ?? null,
+            // L'indirizzo della pagina inglese, per i redirect dei vecchi link inglesi (oc:9105).
+            'url_en' => $stored['url_en'] ?? null,
             'code' => $stored['codice'] ?? null,
             'created_at' => $stored['created_at'] ?? null,
             'updated_at' => $stored['updated_at'] ?? null,

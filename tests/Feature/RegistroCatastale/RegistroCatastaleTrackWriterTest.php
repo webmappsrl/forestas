@@ -6,7 +6,9 @@ use App\Services\RegistroCatastale\RegistroCatastaleReadException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Http;
+use Laravel\Scout\Events\ModelsImported;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\TrailRegistry\Enums\TrailCodeStatus;
 use Wm\WmPackage\TrailRegistry\Models\TrailRegistryAnomaly;
@@ -148,4 +150,28 @@ it('scrive updated_at con il fuso dell\'app, non quello della sessione del datab
     }
 
     expect(DB::table('ec_tracks')->where('id', $track->id)->value('updated_at'))->toBe('2026-03-10 15:30:00');
+});
+
+// Il writer scrive in SQL e Scout non se ne accorge: senza un reindex la lista del sito e
+// dell'app mostra i km del giro prima (oc:9105). `searchable()` sulla query lancia
+// ModelsImported per ogni blocco reindicizzato.
+it('reindicizza i percorsi a cui il registro ha scritto lunghezza e tempi', function () {
+    $track = writerTrack();
+    writerFakeSheet(['lunghezza' => '4.200', 'andata' => '1:20']);
+    Event::fake([ModelsImported::class]);
+
+    app(RegistroCatastaleImporter::class)->run();
+
+    Event::assertDispatched(ModelsImported::class, fn (ModelsImported $event) => $event->models->pluck('id')->all() === [$track->id]);
+});
+
+it('non reindicizza niente se il registro non cambia nessun percorso', function () {
+    writerTrack();
+    writerFakeSheet(['lunghezza' => '4.200', 'andata' => '1:20']);
+    app(RegistroCatastaleImporter::class)->run();
+    Event::fake([ModelsImported::class]);
+
+    app(RegistroCatastaleImporter::class)->run();
+
+    Event::assertNotDispatched(ModelsImported::class);
 });

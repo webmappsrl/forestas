@@ -77,6 +77,15 @@ it('espone i dati di forestas con chiavi in inglese e senza le chiavi interne', 
     ]);
 });
 
+it('porta l\'indirizzo inglese della pagina Drupal accanto a url', function () {
+    $track = forestasTrack([
+        'url' => 'https://www.sardegnasentieri.it/sentieri/salita-sul-monte-corrasi-b-401',
+        'url_en' => 'https://www.sardegnasentieri.it/en/sentieri/climb-to-monte-corrasi-b-401',
+    ]);
+
+    expect(detailForestas($track)['url_en'])->toBe('https://www.sardegnasentieri.it/en/sentieri/climb-to-monte-corrasi-b-401');
+});
+
 it('porta codice registro, data di rilievo e inclusività dentro forestas, non piatti in properties', function () {
     $track = forestasTrack(
         ['inclusivity_independent_use' => 'Sì', 'inclusivity_assistance' => 'Su richiesta'],

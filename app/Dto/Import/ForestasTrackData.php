@@ -21,6 +21,7 @@ readonly class ForestasTrackData
         public ?string $data_rilievo,
         public ?array $info_utili,
         public bool $skip_dem_jobs = true,
+        public ?string $url_en = null,
     ) {}
 
     public static function fromApiResponse(int $externalId, ApiTrackResponse $response): self
@@ -37,6 +38,7 @@ readonly class ForestasTrackData
             codice: $response->codice,
             data_rilievo: $response->data_rilievo,
             info_utili: $response->info_utili,
+            url_en: $response->url_en,
         );
     }
 
@@ -48,6 +50,10 @@ readonly class ForestasTrackData
             'video' => self::listToAssoc($this->video),
             'gpx' => self::listToAssoc($this->gpx),
             'url' => $this->url,
+            // Solo se c'è (oc:9105), come nei POI, il cui `forestas` salvato finisce così com'è
+            // in `pois.geojson`. L'import sostituisce `forestas` per intero, quindi un alias
+            // inglese sparito non resta.
+            ...($this->url_en === null ? [] : ['url_en' => $this->url_en]),
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
             'zona_geografica' => self::listToAssoc($this->zona_geografica),

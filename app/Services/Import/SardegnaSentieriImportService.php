@@ -2000,7 +2000,7 @@ class SardegnaSentieriImportService
         'disabled-access' => 'txn-wheelchair',
         'trail' => 'txn-hiking',
         'itinerary' => 'txn-trail',
-        'accessible-trails' => 'txn-mobility-disability',
+        'accessible-trails' => 'txn-disability-motor',
         'educational-trails' => 'txn-environmental-education',
     ];
 

@@ -65,6 +65,8 @@ readonly class ApiTrackResponse
          * @var array<string, list<string>>|null
          */
         public ?array $roadbook_stages = null,
+        /** Indirizzo completo della pagina inglese su Drupal, con `/en` (oc:9105) */
+        public ?string $url_en = null,
     ) {}
 
     /**
@@ -123,6 +125,8 @@ readonly class ApiTrackResponse
             collegamenti: is_array($props['collegamenti'] ?? null) ? array_values($props['collegamenti']) : [],
             punti_di_interesse: is_array($props['punti_di_interesse'] ?? null) ? array_values(array_map('strval', $props['punti_di_interesse'])) : [],
             roadbook_stages: isset($props['roadbook_stages']) && is_array($props['roadbook_stages']) ? $props['roadbook_stages'] : null,
+            // Come ApiPoiResponse: una stringa vuota è un alias inglese che non c'è (oc:9105)
+            url_en: is_string($props['url_en'] ?? null) && $props['url_en'] !== '' ? $props['url_en'] : null,
         );
     }
 

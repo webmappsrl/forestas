@@ -104,6 +104,18 @@ it('dà nome e chiavi del package, senza id di Drupal e layer', function () {
         ->and($detail['properties'])->not->toHaveKeys(['out_source_feature_id', 'layers']);
 });
 
+it('porta l\'indirizzo inglese della pagina Drupal subito dopo url', function () {
+    $poi = detailPoi(['forestas' => [
+        'url' => 'https://www.sardegnasentieri.it/da-vedere/nuraghe-serbissi-osini',
+        'url_en' => 'https://www.sardegnasentieri.it/en/da-vedere/serbissi-nuraghe-osini',
+    ]]);
+
+    expect(array_slice(poiDetail($poi)['properties']['forestas'], 0, 2))->toBe([
+        'url' => 'https://www.sardegnasentieri.it/da-vedere/nuraghe-serbissi-osini',
+        'url_en' => 'https://www.sardegnasentieri.it/en/da-vedere/serbissi-nuraghe-osini',
+    ]);
+});
+
 it('costruisce forestas in uscita con chiavi in inglese e senza id di Drupal', function () {
     $poi = detailPoi(['forestas' => [
         'url' => 'https://www.sardegnasentieri.it/da-vedere/nuraghe-serbissi-osini',

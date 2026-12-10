@@ -11,6 +11,7 @@ da `App\Models\EcTrack::getDetailGeojson()`. Le tassonomie stanno invece in
 ```json
 "forestas": {
   "url": "https://www.sardegnasentieri.it/sentieri/salita-sul-monte-corrasi-b-401",
+  "url_en": "https://www.sardegnasentieri.it/en/…",
   "created_at": "2013-07-02 18:12:40",
   "updated_at": "2024-03-20 15:58:28",
   "useful_info": {"it": ["…"], "en": ["…"]},
@@ -39,9 +40,10 @@ da `App\Models\EcTrack::getDetailGeojson()`. Le tassonomie stanno invece in
 | Chiave | Fonte |
 |---|---|
 | `url`, `created_at`, `updated_at` | `properties.forestas` salvato dall'import (pagina e date di Drupal) |
+| `url_en` | `properties.forestas.url_en` salvato dall'import: l'indirizzo completo della pagina inglese di Drupal, con `/en`, codificato come `url`. Lo usa il sito per portare i vecchi link inglesi alla pagina nuova (`inc/redirect-drupal.php` di wp-forestas). La chiave non c'è se il nodo non ha un alias inglese pubblicato o la traduzione inglese è in bozza; fra più alias inglesi vince il più recente (oc:9105) |
 | `useful_info` | `properties.forestas.info_utili` (traducibile, lista di testi per lingua) |
 | `videos` | `properties.forestas.video` (YouTube, `title` nullo) e la collection `videos` della media library |
-| `attachments` | collection `attachments` della media library; `title` = `custom_properties.sardegnasentieri_title`, `null` se manca |
+| `attachments` | collection `attachments` della media library; `title` = `custom_properties.sardegnasentieri_title`, `null` se manca. L'import ci scrive il testo del link di Drupal, cioè la descrizione del file, e se manca il nome del media, che è il nome del file con `.pdf` (oc:9105). Il sito mette dopo il titolo il formato, preso dall'estensione dell'indirizzo (`inc/dettaglio.php` di wp-forestas) |
 | `registry_code`, `survey_date` | colonne `forestas_registry_code`, `forestas_survey_date` |
 | `inclusivity` | colonne `forestas_inclusivity_*`, punteggio e classe da `InclusivityScore` (solo con tutti e tre i valori), `independent_use` e `assistance` scritti a mano in Nova |
 | `organizations` | relazione `enti()` (`enteables`), raggruppata per `ruolo`: `manager` (gestore), `maintainer` (manutentore), `surveyor` (rilevatore), `operator` (operatore), `forest_complex` (complesso forestale). Ogni ente ha `id`, `slug` (l'indirizzo della scheda, `/enti/<slug>`) e `name` in tutte le lingue, e compare in ogni gruppo in cui ha un ruolo; i gruppi vuoti non escono, un ruolo non previsto esce con il nome del DB. Il custode (`custode`, oc:8566) non esce: è un dato di Nova ([8566-ruoli-degli-enti-sui-sentieri.md](8566-ruoli-degli-enti-sui-sentieri.md)). Il resto della scheda dell'ente lo dà l'API degli enti, che i ruoli non li ha perché dipendono dalla traccia. La chiave non è `entities` perché sono enti (comuni, complessi forestali, istituzioni, partner, associazioni), non «entità» |

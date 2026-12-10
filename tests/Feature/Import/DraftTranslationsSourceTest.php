@@ -91,8 +91,9 @@ it('porta la traduzione pubblicata', function () {
 it('non toglie mai la lingua originale, anche quando non è l\'italiano', function () {
     $detail = draftTranslationTrack('en', ['en' => 1, 'it' => 0]);
 
-    // La chiave `it` porta sempre la lingua originale, e un nodo nato in inglese la ripete sotto `en`
-    // (languages(), come le vecchie API). La traduzione italiana in bozza non compare.
+    // Senza traduzione italiana pubblicata la chiave `it` porta la lingua originale, e un nodo nato
+    // in inglese la ripete sotto `en` (languages()). La traduzione italiana in bozza non compare: con
+    // quella pubblicata `it` sarebbe l'italiano (oc:9105, NodeNamesSourceTest).
     expect($detail->name)->toBe(['it' => 'Trail', 'en' => 'Trail'])
         ->and($detail->roadbook_stages)->toBe([
             'it' => ['<p>Tappa originale</p>'],

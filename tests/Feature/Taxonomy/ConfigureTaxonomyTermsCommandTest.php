@@ -29,9 +29,35 @@ it('crea le dodici tassonomie e i loro termini', function () {
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-difficulty')->first()->single_choice)->toBeTrue()
         ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities')->first()->single_choice)->toBeFalse()
         ->and(TaxonomyTerm::where('identifier', 'mtb-difficulty')->first()->children)->toHaveCount(5)
-        ->and(TaxonomyTerm::where('identifier', 'mtb-difficulty-MC')->first()->getTranslation('name', 'it'))->toBe('MC')
-        ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities-sensory')->first()->icon)->toBeNull()
-        ->and(TaxonomyTerm::where('identifier', 'inclusivity-disabilities-physical')->first()->icon)->toBe('txn-mobility-disability');
+        ->and(TaxonomyTerm::where('identifier', 'mtb-difficulty-MC')->first()->getTranslation('name', 'it'))->toBe('MC');
+});
+
+// Nomi e icone concordati con Forestas (oc:9105): il comando li riscrive a ogni import.
+it('dà ai tre termini delle disabilità le icone txn-disability', function () {
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+    TaxonomyTerm::where('identifier', 'inclusivity-disabilities-physical')->update(['icon' => 'txn-mobility-disability']);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect(TaxonomyTerm::whereIn('identifier', [
+        'inclusivity-disabilities-physical',
+        'inclusivity-disabilities-sensory',
+        'inclusivity-disabilities-cognitive',
+    ])->orderBy('identifier')->pluck('icon', 'identifier')->all())->toBe([
+        'inclusivity-disabilities-cognitive' => 'txn-disability-cognitive',
+        'inclusivity-disabilities-physical' => 'txn-disability-motor',
+        'inclusivity-disabilities-sensory' => 'txn-disability-sensory',
+    ]);
+});
+
+it("dà alle due attività di Forestas i nomi concordati, con l'inglese di prima", function () {
+    $accessible = TaxonomyActivity::create(['identifier' => 'accessible-trails', 'name' => ['it' => 'Percorsi accessibili', 'en' => 'Accessible trails']]);
+    $educational = TaxonomyActivity::create(['identifier' => 'educational-trails', 'name' => ['it' => 'Sentiero didattico', 'en' => 'Educational trail']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($accessible->fresh()->getTranslations('name'))->toBe(['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'])
+        ->and($educational->fresh()->getTranslations('name'))->toBe(['it' => 'Sentieri didattici', 'en' => 'Educational trail']);
 });
 
 it('è rilanciabile e non duplica niente, id compresi', function () {
@@ -379,4 +405,12 @@ it("lascia stare un'attività che non è nella mappa", function () {
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
     expect($other->fresh()->getAttribute('icon'))->toBeNull();
+});
+
+it("un'attività accessible-trails senza icona prende txn-disability-motor", function () {
+    $accessible = TaxonomyActivity::create(['identifier' => 'accessible-trails', 'name' => ['it' => 'Sentieri per tutti']]);
+
+    $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
+
+    expect($accessible->fresh()->getAttribute('icon'))->toBe('txn-disability-motor');
 });
