@@ -15,6 +15,7 @@ use App\Models\Ente;
 use App\Models\User;
 use App\Services\Import\GeographicAreasImportService;
 use App\Services\Import\SardegnaSentieriImportService;
+use App\Services\Import\SardegnaSentieriMediaSyncService;
 use App\Services\Import\Source\DrupalDumpLock;
 use App\Services\Import\Source\SardegnaSentieriSource;
 use App\Services\TrailRegistry\WalkabilityInconsistencyService;
@@ -33,6 +34,7 @@ use Wm\WmPackage\Jobs\TaxonomyWhere\SyncTaxonomyWhereJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcPoi;
 use Wm\WmPackage\Models\EcTrack;
+use Wm\WmPackage\TrailRegistry\Models\TrailApplication;
 
 class ImportSardegnaSentieriCommand extends Command
 {
@@ -183,7 +185,9 @@ class ImportSardegnaSentieriCommand extends Command
             }
 
             $this->info('Resetting all imported data...');
-            $this->resetData();
+            if (! $this->resetData($source, $runId)) {
+                return self::FAILURE;
+            }
             $this->info('Reset completed.');
         }
 
@@ -898,8 +902,25 @@ class ImportSardegnaSentieriCommand extends Command
         return false;
     }
 
-    private function resetData(): void
+    /**
+     * Quota massima dei media importati che il reset puo' cancellare in un
+     * giro. Oltre quella non cancella niente e si ferma: una fonte che
+     * risponde male non deve poter portare via l'archivio delle foto.
+     */
+    private const MAX_MEDIA_DELETION_RATIO = 0.2;
+
+    /**
+     * Restituisce `false` se il reset si e' fermato senza toccare niente.
+     */
+    private function resetData(SardegnaSentieriSource $source, string $runId): bool
     {
+        // Le foto prima del troncamento: dopo, i contenuti a cui i media sono
+        // attaccati non esistono piu' e non si saprebbe piu' a chi appartengono
+        // (oc:9093).
+        if (! $this->handOverImportedMedia($source, $runId)) {
+            return false;
+        }
+
         // Truncate in order: tables with FKs first, then referenced tables.
         // CASCADE handles junction tables automatically.
 
@@ -907,6 +928,8 @@ class ImportSardegnaSentieriCommand extends Command
         // CASCADE qui sotto non le tocca: senza questa riga resterebbero in
         // piedi mentre i codici che avevano riservato spariscono insieme a
         // trail_registry_codes (oc:8607).
+        $this->deleteTrailApplicationMedia($runId);
+
         DB::statement('TRUNCATE TABLE trail_applications RESTART IDENTITY CASCADE');
         $this->info('Truncated trail_applications.');
 
@@ -956,6 +979,171 @@ class ImportSardegnaSentieriCommand extends Command
             ->whereIn('termable_type', self::TRACK_AND_POI_MORPH_TYPES)
             ->delete();
         $this->info('Cleared track and POI links from taxonomy_termables.');
+
+        return true;
+    }
+
+    /**
+     * Prepara i media importati al troncamento: cancella quelli dei contenuti
+     * che la fonte non ha piu', stacca gli altri.
+     *
+     * Staccare vuol dire portarli a `model_id = 0`, dove `getMedia()` di
+     * nessun contenuto li restituisce: per tutto l'import sono invisibili, e
+     * ogni contenuto si riprende i suoi per nid quando il suo job gira. Chi
+     * resta staccato — i job falliti, e sono la norma su un reset — viene
+     * ripreso al giro dopo senza riscaricarlo, oppure cancellato quando il suo
+     * contenuto sparisce dalla fonte.
+     *
+     * La cancellazione si decide qui, confrontando i nid con quelli che la
+     * fonte elenca, e non a fine import su «chi non e' stato reclamato»: il
+     * batch e' `allowFailures()`, e li' un job caduto sarebbe indistinguibile
+     * da un contenuto cancellato in Drupal (oc:9093).
+     *
+     * Restituisce `false` se una guardia ha fermato tutto.
+     */
+    private function handOverImportedMedia(SardegnaSentieriSource $source, string $runId): bool
+    {
+        $mediaModel = config('media-library.media_model');
+
+        // Solo tracce e POI: sono le tabelle che il reset tronca con
+        // RESTART IDENTITY, quindi le sole in cui un id torna libero e un
+        // media ereditato finisce sul contenuto sbagliato. `entes` non si
+        // tronca — il reset svuota `enteables`, non gli enti (oc:8513) —
+        // quindi staccare un logo non lo protegge da niente e lo lascia
+        // invisibile fino al job del suo ente, per sempre se quel job non
+        // gira (oc:9093).
+        $importedQuery = fn () => $mediaModel::query()
+            ->whereRaw("custom_properties->>'sardegnasentieri_import' = 'true'")
+            ->whereIn('model_type', [\App\Models\EcTrack::class, \App\Models\EcPoi::class]);
+
+        $importedCount = $importedQuery()->count();
+        $withNid = $importedQuery()
+            ->whereRaw("custom_properties->>'".SardegnaSentieriMediaSyncService::SOURCE_NID."' IS NOT NULL")
+            ->get();
+
+        // Nessun media porta ancora il nid: non c'e' niente da cancellare ne'
+        // da staccare, e nemmeno da proteggere. E' la condizione del primo
+        // reset dopo il rilascio.
+        if ($withNid->isEmpty()) {
+            return true;
+        }
+
+        $liveNids = $this->liveSourceNids($source);
+
+        if ($liveNids === []) {
+            $this->error('La fonte non ha elencato nessun contenuto: reset interrotto senza toccare i media.');
+            Log::channel('import')->error("[sardegnasentieri:{$runId}] Reset interrotto: la lista dei contenuti della fonte e' vuota.");
+
+            return false;
+        }
+
+        $live = array_flip($liveNids);
+        $toDelete = $withNid->filter(
+            fn ($media) => ! isset($live[(string) $media->custom_properties[SardegnaSentieriMediaSyncService::SOURCE_NID]])
+        );
+
+        // Il residuo del primo reset: media importati prima che il nid
+        // esistesse, rimasti su un id che il troncamento non ha piu'
+        // assegnato. Non li reclama nessuno — senza nid il sync non sa che
+        // sono loro — e il command di pulizia salta i loro file, perche' la
+        // riga c'e'. Qui e' l'unico momento in cui «il contenuto non esiste»
+        // significa qualcosa: dopo il TRUNCATE lo sembrerebbero tutti. In
+        // locale erano 266 per 565 MB; e' un insieme che si svuota da solo,
+        // perche' ogni media nuovo nasce con il nid (oc:9093).
+        $orphaned = $importedQuery()
+            ->whereRaw("custom_properties->>'".SardegnaSentieriMediaSyncService::SOURCE_NID."' IS NULL")
+            ->where('model_id', '<>', SardegnaSentieriMediaSyncService::DETACHED_MODEL_ID)
+            ->where(function ($query) {
+                $query->where(function ($query) {
+                    $query->where('model_type', \App\Models\EcTrack::class)
+                        ->whereNotExists(fn ($sub) => $sub->selectRaw('1')->from('ec_tracks')->whereColumn('ec_tracks.id', 'media.model_id'));
+                })->orWhere(function ($query) {
+                    $query->where('model_type', \App\Models\EcPoi::class)
+                        ->whereNotExists(fn ($sub) => $sub->selectRaw('1')->from('ec_pois')->whereColumn('ec_pois.id', 'media.model_id'));
+                });
+            })
+            ->get();
+
+        $toDelete = $toDelete->concat($orphaned->all());
+
+        if ($importedCount > 0 && ($toDelete->count() / $importedCount) > self::MAX_MEDIA_DELETION_RATIO) {
+            $ratio = round($toDelete->count() / $importedCount * 100);
+            $this->error("Il reset cancellerebbe {$toDelete->count()} media su {$importedCount} ({$ratio}%): interrotto senza toccare niente.");
+            Log::channel('import')->error("[sardegnasentieri:{$runId}] Reset interrotto: cancellerebbe il {$ratio}% dei media importati.");
+
+            return false;
+        }
+
+        // Uno per uno, mai una delete di massa: solo `delete()` sul modello
+        // porta via anche i file dal bucket, ed e' il difetto che ha riempito
+        // il disco di UAT (oc:9093).
+        foreach ($toDelete as $media) {
+            $media->delete();
+        }
+
+        // I media senza la chiave del nid non si staccano: nessuno potrebbe
+        // piu' reclamarli, e resterebbero invisibili per sempre. Seguono la
+        // strada di prima — il sync li riconosce per URL finche' sono sul
+        // contenuto giusto — ed e' la condizione del primo reset dopo il
+        // rilascio, quando nessun media ha ancora il nid.
+        $detached = $importedQuery()
+            ->whereRaw("custom_properties->>'".SardegnaSentieriMediaSyncService::SOURCE_NID."' IS NOT NULL")
+            ->update(['model_id' => SardegnaSentieriMediaSyncService::DETACHED_MODEL_ID]);
+
+        $this->info("Media: {$toDelete->count()} cancellati ({$orphaned->count()} residui senza contenuto), {$detached} staccati in attesa del loro contenuto.");
+        Log::channel('import')->info("[sardegnasentieri:{$runId}] Media preparati al reset: {$toDelete->count()} cancellati, {$detached} staccati su {$importedCount} importati.");
+
+        return true;
+    }
+
+    /**
+     * Gli allegati delle istanze di accatastamento, cancellati prima del
+     * troncamento che li lascerebbe senza padrone.
+     *
+     * `trail_applications` si tronca con RESTART IDENTITY (oc:8607) e i suoi
+     * media non hanno una chiave esterna che li segua: resterebbero appesi a
+     * id che la prossima istanza riceve, e quella si ritroverebbe gli
+     * allegati di qualcun altro. Non vengono dall'import, quindi il nid non
+     * li riguarda e nessun sync puo' reclamarli: si cancellano sempre, uno
+     * per uno con `delete()`, l'unica strada che porta via anche i file dal
+     * bucket (oc:9093).
+     */
+    private function deleteTrailApplicationMedia(string $runId): int
+    {
+        $mediaModel = config('media-library.media_model');
+        $media = $mediaModel::query()
+            ->where('model_type', TrailApplication::class)
+            ->get();
+
+        foreach ($media as $item) {
+            $item->delete();
+        }
+
+        if ($media->isNotEmpty()) {
+            $this->info("Media: {$media->count()} allegati delle istanze cancellati.");
+            Log::channel('import')->info("[sardegnasentieri:{$runId}] Allegati delle istanze cancellati prima del troncamento: {$media->count()}.");
+        }
+
+        return $media->count();
+    }
+
+    /**
+     * I nid che la fonte ha ancora, enti compresi.
+     *
+     * Sono le stesse tre liste che `importEnti()`, `importPois()` e
+     * `importTracks()` rileggeranno poco dopo: `resetData()` gira prima di
+     * loro, e il costo di tre letture in piu' su un reset da tre quarti d'ora
+     * e' trascurabile rispetto al tenersi la lista in giro per il comando.
+     *
+     * @return list<string>
+     */
+    private function liveSourceNids(SardegnaSentieriSource $source): array
+    {
+        return array_map('strval', array_merge(
+            array_keys($source->getPoiList()),
+            array_keys($source->getTrackList()),
+            array_keys($source->getEnteList()),
+        ));
     }
 
     private function ensurePrerequisites(): bool
