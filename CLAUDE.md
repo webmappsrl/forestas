@@ -105,6 +105,7 @@ customizzazione di Forestas.
 | Aggiornare dev e il collaudo (deploy automatico, cosa resta a mano) | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |
+| Sincronizzare o ritrovare la copia di sola lettura del sito Drupal su UAT (drupal.forestas.uat) | [docs/howto/copia-drupal-sardegna-sentieri-uat.md](docs/howto/copia-drupal-sardegna-sentieri-uat.md) |
 | Mettere in opera, aggiornare o azzerare WordPress su UAT | [docs/howto/messa-in-opera-wordpress-uat.md](docs/howto/messa-in-opera-wordpress-uat.md) |
 | Mettere in opera, aggiornare o azzerare WordPress su dev | [docs/howto/messa-in-opera-wordpress-dev.md](docs/howto/messa-in-opera-wordpress-dev.md) |
 
