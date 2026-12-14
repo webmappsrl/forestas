@@ -5,7 +5,23 @@
 
 ## Modifiche ai requisiti
 
+- **[R3](overview.md#r3) — `reports` si svuota con un `TRUNCATE` esplicito** (conseguenza della
+  relazione polimorfica chiesta dal dev il 2026-12-14). Effetto: senza la chiave esterna verso
+  `ec_tracks` il `CASCADE` non svuota più `reports`, quindi il reset la tronca a parte, dopo aver
+  cancellato gli allegati. Il risultato per chi usa il collaudo non cambia. Testo nuovo per intero:
+
+  > Sul collaudo il reset notturno azzera le segnalazioni, come gli avvisi: la tabella `reports` si
+  > svuota con un `TRUNCATE` esplicito, e prima si cancellano gli allegati delle segnalazioni, così
+  > nessuna segnalazione nuova eredita i file di una vecchia con lo stesso id.
+
 ## Divergenze dal piano, task per task
+
+- **Task 1 — migrazioni pubblicate.** Oltre ai due stub delle segnalazioni, il bump porta lo stub
+  delle tiles di oc:9085 (`source_type`), già in `develop` del package e non ancora pubblicato su
+  forestas: senza, il controllo `publish-missing-migrations` della CI fallirebbe. È solo additivo.
+- **Task 3 — reset notturno.** Gli allegati si cancellano con il `Media` del package (il percorso dei
+  file dipende dall'App del media), scorrendo per id; poi `TRUNCATE TABLE reports RESTART IDENTITY`,
+  vedi [R3](overview.md#r3).
 
 ## Bug trovati
 

@@ -920,9 +920,11 @@ class ImportSardegnaSentieriCommand extends Command
         // non passa dal modello, quindi i file resterebbero sul disco e le righe di `media` finirebbero
         // sulle segnalazioni nuove con lo stesso id. Si cancellano dal modello, che porta via anche i
         // file (oc:9129). Con il `Media` del package, non con quello di Spatie: il percorso dei file
-        // dipende dall'App del media, e con la classe base il file resta.
+        // dipende dall'App del media, e con la classe base il file resta. `lazyById()` pagina per id:
+        // `each()` pagina con OFFSET e, cancellando mentre scorre, oltre il primo blocco salterebbe righe.
         Media::query()
             ->where('model_type', (new Report)->getMorphClass())
+            ->lazyById()
             ->each(fn (Media $media) => $media->delete());
         $this->info('Deleted report media.');
 
