@@ -35,11 +35,11 @@ class ReclaimFileDownloader implements Downloader
  */
 function reclaimItems(string ...$urls): array
 {
-    return array_values(array_map(
+    return array_map(
         fn (string $url, int $index) => ['url' => $url, 'autore' => '', 'credits' => '', 'order' => $index],
         $urls,
         array_keys($urls),
-    ));
+    );
 }
 
 function trackWithNid(?string $nid): EcTrack

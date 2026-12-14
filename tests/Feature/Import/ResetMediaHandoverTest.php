@@ -77,7 +77,7 @@ function mediaWithNid(?string $nid, string $file = 'foto.jpg'): Media
 }
 
 it('cancella i media il cui nid la fonte non ha piu', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     // Cinque media buoni e uno solo da cancellare: sotto la soglia del 20%,
     // oltre la quale la guardia fermerebbe tutto.
@@ -91,7 +91,7 @@ it('cancella i media il cui nid la fonte non ha piu', function () {
 });
 
 it('cancella anche i media staccati il cui nid la fonte non ha piu', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     collect(range(1, 5))->each(fn (int $i) => mediaWithNid('4321', "ok{$i}.jpg"));
     $gone = mediaWithNid('7777', 'b.jpg');
@@ -102,18 +102,22 @@ it('cancella anche i media staccati il cui nid la fonte non ha piu', function ()
 });
 
 it('stacca i media che restano', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     $media = mediaWithNid('4321');
+    // La relazione morph e' tipizzata Model: l'annotazione dice a PHPStan che
+    // qui e' una traccia, quindi che ha i media. App\Models\EcTrack estende
+    // quella del package, percio' vale per entrambe.
+    /** @var EcTrack $track */
     $track = $media->model;
 
     expect(handOverMedia())->toBeTrue()
         ->and($media->fresh()->model_id)->toBe(SardegnaSentieriMediaSyncService::DETACHED_MODEL_ID)
-        ->and($track->fresh()->getMedia('default'))->toHaveCount(0);
+        ->and($track->refresh()->getMedia('default'))->toHaveCount(0);
 });
 
 it('non tocca i media senza nid', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     $withNid = mediaWithNid('4321', 'a.jpg');
     $withoutNid = mediaWithNid(null, 'b.jpg');
@@ -149,7 +153,7 @@ it('si ferma senza cancellare se la fonte non elenca nulla', function () {
 });
 
 it('si ferma se dovrebbe cancellare piu di un quinto dei media importati', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     $survivors = collect(range(1, 4))->map(fn (int $i) => mediaWithNid('4321', "ok{$i}.jpg"));
     $doomed = mediaWithNid('7777', 'via.jpg');
@@ -203,7 +207,7 @@ it('non tocca i media degli altri modelli', function () {
 });
 
 it('non stacca i loghi degli enti, che il troncamento non tocca', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     collect(range(1, 5))->each(fn (int $i) => mediaWithNid('4321', "traccia{$i}.jpg"));
     $logo = mediaWithNid('4321', 'logo.png');
@@ -214,7 +218,7 @@ it('non stacca i loghi degli enti, che il troncamento non tocca', function () {
 });
 
 it('cancella i media senza nid il cui contenuto non esiste piu', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     collect(range(1, 5))->each(fn (int $i) => mediaWithNid('4321', "buona{$i}.jpg"));
     $orphan = mediaWithNid(null, 'residuo.jpg');
@@ -225,7 +229,7 @@ it('cancella i media senza nid il cui contenuto non esiste piu', function () {
 });
 
 it('non cancella i media senza nid ancora attaccati al loro contenuto', function () {
-    fakeSardegnaSentieriSource(tracks: ['4321' => 1]);
+    fakeSardegnaSentieriSource(tracks: ['4321' => '2026-12-14 10:00:00']);
 
     collect(range(1, 5))->each(fn (int $i) => mediaWithNid('4321', "buona{$i}.jpg"));
     $senzaNid = mediaWithNid(null, 'vecchia.jpg');
