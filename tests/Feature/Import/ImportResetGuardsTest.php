@@ -4,6 +4,7 @@ use App\Console\Commands\ImportSardegnaSentieriCommand;
 use App\Models\User;
 use App\Services\Import\SardegnaSentieriImportService;
 use App\Services\Import\Source\SardegnaSentieriApiSource;
+use App\Services\Import\Source\SardegnaSentieriSource;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Artisan;
@@ -164,7 +165,7 @@ it('il reset non cancella le relazioni dei termini di altri modelli', function (
         ['taxonomy_term_id' => $term->id, 'termable_type' => Layer::class, 'termable_id' => $layerId],
     ]);
 
-    $method->invoke($command);
+    $method->invoke($command, app(SardegnaSentieriSource::class), 'test');
 
     expect(DB::table('taxonomy_termables')->where('termable_type', Layer::class)->count())->toBe(1)
         ->and(TaxonomyTerm::where('identifier', 'not like', 'walkability-status%')
