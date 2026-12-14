@@ -33,7 +33,7 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
 - **Le colonne scritte nelle migration di creazione gia' eseguite.** La regola del repo e' «si
   modifica la create della tabella»: `migrate` non riesegue una migration gia' eseguita, quindi su
   un database esistente quelle colonne vanno aggiunte a mano, prima del deploy: per UAT, prima
-  del merge su `main`, perche' il deploy parte da solo.
+  del merge su `main`, perché il deploy parte da solo.
 - **I rilasci di WordPress con passi propri**, come `applica --conferma` e `pagine --conferma` di
   `wp-forestas/bin/wordpress-config.sh`: vedi [messa-in-opera-wordpress-uat.md](messa-in-opera-wordpress-uat.md).
 - **Il primo deploy che esclude le bozze di Drupal (oc:8999)**, su dev e su UAT: import subito o
@@ -48,6 +48,11 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
   subito si lancia una volta l'Action Nova «Update Tracks on AWS» sulla lista delle EC Tracce.
   Se su un server il reset notturno venisse spento (`SARDEGNASENTIERI_DAILY_RESET`), quell'Action
   diventerebbe obbligatoria dopo ogni deploy che introduce una versione nuova.
+- **Il token delle segnalazioni (oc:9129)**, su ogni server: `WM_REPORTS_CLIENT_TOKEN` nel `.env`
+  del server, con lo stesso valore di `WP_API_TOKEN` (in `.env-example` e `.env-deploy` è scritto
+  come `"${WP_API_TOKEN}"`, ma sul server si può mettere il valore). Il sito WordPress usa un solo
+  token per entrambe le API. Dopo averlo scritto, o dopo averlo ruotato, serve `php artisan
+  optimize`, perché la configurazione è congelata: senza, il package non legge il valore nuovo.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
   1. **prima del deploy**, scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato
      da `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Il deploy esegue
