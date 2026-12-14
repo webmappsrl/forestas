@@ -33,6 +33,8 @@ use Wm\WmPackage\Jobs\TaxonomyWhere\SyncTaxonomyWhereJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcPoi;
 use Wm\WmPackage\Models\EcTrack;
+use Wm\WmPackage\Models\Media;
+use Wm\WmPackage\Models\Report;
 
 class ImportSardegnaSentieriCommand extends Command
 {
@@ -909,6 +911,25 @@ class ImportSardegnaSentieriCommand extends Command
         // trail_registry_codes (oc:8607).
         DB::statement('TRUNCATE TABLE trail_applications RESTART IDENTITY CASCADE');
         $this->info('Truncated trail_applications.');
+
+        // Le segnalazioni degli utenti si azzerano come gli avvisi che vivono sul sentiero. Il loro
+        // riferimento al contenuto (`reportable_type`, `reportable_id`) e' polimorfo e senza chiavi
+        // esterne, quindi il CASCADE su ec_tracks ed ec_pois non le tocca piu': senza il TRUNCATE
+        // esplicito resterebbero agganciate, dopo RESTART IDENTITY, ai contenuti nuovi con lo stesso
+        // id. Prima i loro allegati: anche `media` e' polimorfa e senza chiavi esterne, e un TRUNCATE
+        // non passa dal modello, quindi i file resterebbero sul disco e le righe di `media` finirebbero
+        // sulle segnalazioni nuove con lo stesso id. Si cancellano dal modello, che porta via anche i
+        // file (oc:9129). Con il `Media` del package, non con quello di Spatie: il percorso dei file
+        // dipende dall'App del media, e con la classe base il file resta. `lazyById()` pagina per id:
+        // `each()` pagina con OFFSET e, cancellando mentre scorre, oltre il primo blocco salterebbe righe.
+        Media::query()
+            ->where('model_type', (new Report)->getMorphClass())
+            ->lazyById()
+            ->each(fn (Media $media) => $media->delete());
+        $this->info('Deleted report media.');
+
+        DB::statement('TRUNCATE TABLE reports RESTART IDENTITY');
+        $this->info('Truncated reports.');
 
         DB::statement('TRUNCATE TABLE ec_tracks RESTART IDENTITY CASCADE');
         $this->info('Truncated ec_tracks.');

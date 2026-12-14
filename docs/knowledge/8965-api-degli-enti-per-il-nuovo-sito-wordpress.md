@@ -15,6 +15,9 @@ Come il sito WordPress legge gli enti dallo shard: rotte, token, forma del JSON,
   mancante o sbagliato → 401: la stessa semantica di `EnsureExportToken` del package (export per
   Orchestrator, oc:8242). Il token appartiene al sito WordPress e va su ogni rotta che il sito
   chiamerà; un altro server avrà il suo.
+- Lo stesso token serve anche alle segnalazioni del package (oc:9129): `WM_REPORTS_CLIENT_TOKEN` è
+  scritta come `"${WP_API_TOKEN}"` in `.env-example` e `.env-deploy`, quindi i due valori
+  coincidono. Sul server si imposta come `WP_API_TOKEN` e dopo ogni cambio serve `php artisan optimize`.
 - Throttle: 60 chiamate al minuto sul JSON, 600 sulla ricerca. Tutto il sito passa da un solo
   client, quindi il limite vale per l'intero sito; il limite per visitatore spetta a WordPress.
 - I passi del primo deploy (token prima del deploy, `scout:import` subito dopo, miniature, reimport
