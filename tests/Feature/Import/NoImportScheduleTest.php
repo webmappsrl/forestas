@@ -53,8 +53,8 @@ it('non pianifica nessun import da Sardegna Sentieri', function (bool $reset) {
 
     expect($scheduled)->toBe([]);
 })->with([
-    'con l\'interruttore del reset acceso' => true,
-    'con l\'interruttore del reset spento' => false,
+    'con l\'interruttore del reset acceso' => [true],
+    'con l\'interruttore del reset spento' => [false],
 ]);
 
 it('non pianifica la rigenerazione del config.json', function (bool $reset) {
@@ -63,6 +63,6 @@ it('non pianifica la rigenerazione del config.json', function (bool $reset) {
 
     expect($scheduled)->toBeNull();
 })->with([
-    'con l\'interruttore del reset acceso' => true,
-    'con l\'interruttore del reset spento' => false,
+    'con l\'interruttore del reset acceso' => [true],
+    'con l\'interruttore del reset spento' => [false],
 ]);
