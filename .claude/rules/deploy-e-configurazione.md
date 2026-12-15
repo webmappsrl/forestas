@@ -7,9 +7,12 @@ paths:
 
 # Trappole: deploy e configurazione
 
-- **`scripts/deploy_prod.sh` esegue `php artisan optimize`, che congela la configurazione.** Se il
-  `.env` del server perde `WM_TRAIL_REGISTRY_ENABLED`, route e Nova resource del Catasto spariscono
-  mentre la tabella resta piena di dati, e il SUS riceve 404. **Se il Catasto smette di rispondere
+- **Il deploy è uno solo per tutti gli ambienti, `scripts/deploy.sh`**: `deploy_dev.sh` e
+  `deploy_prod.sh` sono rimandi con il nome storico, e non vanno riempiti di passi propri. La vecchia
+  copia di `deploy_prod.sh` lasciava il sito in manutenzione al primo passo fallito (`php artisan
+  down` con `set -e`) e congelava la configurazione con `php artisan optimize` (oc:9142)
+- **Se il `.env` del server perde `WM_TRAIL_REGISTRY_ENABLED`**, route e Nova resource del Catasto
+  spariscono mentre la tabella resta piena di dati, e il SUS riceve 404. **Se il Catasto smette di rispondere
   senza motivo apparente, la causa va cercata qui per prima.** Una verifica automatica al deploy è
   stata valutata e scartata: rischio accettato consapevolmente (oc:8492)
 - **Non impostare `EC_TRACK_MODEL=Wm\WmPackage\Models\EcTrack` nel `.env`**: il package userebbe il

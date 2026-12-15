@@ -72,8 +72,6 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
 
 - **Prima del deploy**, nel `.env` del server: `WM_PRINT_QUEUE=print` (è anche il default). Il supervisor
   `print` di Horizon c'è sempre; `WM_PRINT_ENABLED` non esiste più e, se è rimasta nel `.env`, si può togliere.
-  Dove la configurazione è congelata (`php artisan optimize` di `deploy_prod.sh`), un cambio di queste
-  variabili vale solo dal deploy successivo.
 - **Il primo deploy ricostruisce l'immagine** (TeX Live): qualche minuto, entro il `command_timeout`
   di 30m del workflow. Dai deploy successivi la build usa la cache.
 - Sull'host servono Docker Compose >= 2.17 (`additional_contexts`) e `bash` (lo script remoto usa
