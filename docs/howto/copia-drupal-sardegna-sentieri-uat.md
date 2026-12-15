@@ -1,16 +1,27 @@
-# Copia di sola lettura del Drupal di Sardegna Sentieri su UAT
+# Copia di sola lettura del Drupal di Sardegna Sentieri su UAT e in produzione
 
-> Ticket: oc:9122. Da non confondere con la copia del **database** Drupal che legge l'import
+> Ticket: oc:9122, oc:9153 (password di accesso). Da non confondere con la copia del **database** Drupal che legge l'import
 > ([copia-database-drupal.md](copia-database-drupal.md)): questa è una copia **funzionante del sito**,
 > per consultare e confrontare il vecchio Drupal con il nuovo WordPress.
 
-Indirizzo: https://drupal.forestas.uat.maphub.it — copia di `www.sardegnasentieri.it` (Drupal 10.1.6),
-con contenuti, grafica, immagini e file privati.
+Copia di `www.sardegnasentieri.it` (Drupal 10.1.6), con contenuti, grafica, immagini e file privati,
+dietro una password (vedi [Password di accesso](#password-di-accesso)):
+
+| Server | Indirizzo | Vhost Apache (in `/etc/apache2/sites-available/`) |
+|---|---|---|
+| UAT | https://drupal.forestas.uat.maphub.it | `zz-drupal.forestas.uat.maphub.it.conf` e `…-le-ssl.conf` |
+| produzione | https://drupal.forestas.prod.maphub.it | `zz-drupal.forestas.prod.maphub.it.conf` e `…-le-ssl.conf` |
+| produzione | https://legacy.forestas.maphub.it | `legacy.forestas.maphub.it.conf` e `…-le-ssl.conf` |
+
+In produzione la copia c'è dal 14/12/2026, e lì le due righe del crontab di root
+(`drupal-dump-sync.sh` e `drupal-mirror-sync.sh`) sono commentate dal 15/12/2026: Drupal è
+dismesso e la copia non va più aggiornata (oc:9139). Quanto scritto sotto sulla sincronizzazione
+vale quindi solo per UAT.
 
 ## Dove sta
 
-Solo sul server UAT, fuori dal repo: nel repo c'è soltanto lo script di sincronizzazione
-(`scripts/drupal-mirror-sync.sh`), che il deploy non esegue.
+Sui server UAT e produzione, con la stessa struttura, fuori dal repo: nel repo c'è soltanto lo script
+di sincronizzazione (`scripts/drupal-mirror-sync.sh`), che il deploy non esegue.
 
 | Cosa | Dove |
 |---|---|
@@ -18,9 +29,10 @@ Solo sul server UAT, fuori dal repo: nel repo c'è soltanto lo script di sincron
 | Codice Drupal (dallo zip di produzione `/root/sardegnasentieri.zip`) | `app/` |
 | File pubblici e privati | `files/`, `private/` |
 | Compose, immagine, configurazione | `compose.yml` (progetto `drupal-sardegnasentieri`), `Dockerfile`, `php-copy.ini`, `settings.local.php` |
-| Password del MySQL della copia | `.env` (permessi `600`) |
+| Password del MySQL della copia e password di accesso | `.env` (permessi `600`) |
+| File delle credenziali di Apache (solo hash) | `/etc/apache2/htpasswd-drupal-sardegnasentieri` (`root:www-data`, `640`) |
 | Container | `drupal-sardegnasentieri` (su `127.0.0.1:8091`), `mysql-drupal-sardegnasentieri` (volume `drupal-sardegnasentieri-mysql`) |
-| Vhost Apache | `/etc/apache2/sites-available/zz-drupal.forestas.uat.maphub.it.conf` e `…-le-ssl.conf` |
+| Vhost Apache | vedi la tabella degli indirizzi sopra; in `sites-enabled/` ci sono symlink, i file si modificano in `sites-available/` |
 | Script e log | `scripts/drupal-mirror-sync.sh`, `drupal-mirror-sync.log` |
 
 Il progetto compose è separato da quello dello shard: un `docker compose` lanciato nella cartella di
@@ -30,11 +42,41 @@ I vhost hanno il prefisso `zz-` di proposito: Apache usa come vhost predefinito 
 alfabetico, e senza prefisso le richieste fatte all'IP del server finirebbero al Drupal invece che
 a `forestas.uat.maphub.it`.
 
+## Password di accesso
+
+Ogni pagina e ogni file della copia, su tutti e tre gli indirizzi, chiede utente e password con la
+finestra del browser (basic auth di Apache); senza credenziali risponde `401`. Serve a tenere fuori
+chi capita sul sito per caso: la copia è per il team e per il cliente (oc:9153).
+
+- **Utente** `root`, **password** unica per tutti e tre gli indirizzi e per i due server. Il testo
+  in chiaro sta nel `.env` della copia, variabile `LEGACY_BASIC_AUTH_PASSWORD`; il file htpasswd ne
+  contiene solo l'hash. La password non va mai nel repo. Per leggerla, da root sul server:
+  `grep '^LEGACY_BASIC_AUTH_PASSWORD=' /var/www/html/drupal-sardegnasentieri/.env`.
+- **Dove è configurata:** nel `<Location />` dei soli vhost `-le-ssl.conf`, in un `<RequireAll>`
+  con `Require valid-user`. I vhost della porta 80 restano senza password: fanno solo il redirect a
+  HTTPS e servono `/.well-known/acme-challenge/`, e con una password lì il rinnovo dei certificati
+  Let's Encrypt fallirebbe senza avvisi.
+- **Per cambiarla:** scrivi il valore nuovo nel `.env` di **tutti e due** i server, poi su ciascuno
+  `grep '^LEGACY_BASIC_AUTH_PASSWORD=' .env | cut -d= -f2- | htpasswd -ciB /etc/apache2/htpasswd-drupal-sardegnasentieri root`
+  (da stdin: `-b` la lascerebbe nella cronologia dei comandi) e ricontrolla `root:www-data` e `640`.
+  Non serve ricaricare Apache. I browser ricordano le credenziali fino alla chiusura: chi è già
+  entrato resta dentro finché non chiude il browser.
+- **Se `www-data` non legge il file** le pagine rispondono `500`, e `apache2ctl configtest` non se
+  ne accorge: dopo ogni modifica prova un indirizzo con `curl -u root:<password>` (atteso `200`) e
+  senza credenziali (atteso `401`).
+
 ## Sola lettura
 
-- Apache accetta solo `GET` e `HEAD` e risponde `403` su `/user` e `/admin` (anche sotto `/en`):
-  nessun login e nessun invio di form, anche con le credenziali di produzione. Drupal 10.1.6 è fuori
-  supporto e il dump contiene gli utenti di produzione.
+- Dietro la password, sui due indirizzi `drupal.forestas.*` Apache accetta solo `GET` e `HEAD`
+  (`Require method GET HEAD` nello stesso `<RequireAll>` della password) e risponde `403` su `/user`
+  e `/admin` (anche sotto `/en`): nessun login e nessun invio di form, anche con le credenziali di
+  produzione. Drupal 10.1.6 è fuori supporto e il dump contiene gli utenti di produzione.
+- Su `legacy.forestas.maphub.it` invece il login di Drupal è aperto, sempre dietro la password: i
+  metodi di scrittura sono negati (`Require not method POST PUT …`) tranne `GET`, `HEAD` e `POST`
+  su `/user/login` (anche sotto `/en`).
+- Le regole stanno dentro `<RequireAll>` insieme a `Require valid-user` di proposito: una
+  `Require valid-user` accanto a un `<Limit>`/`<LimitExcept>` verrebbe messa in OR con lui, e un
+  `POST` con la password passerebbe.
 - Il cron di Drupal è spento (`settings.local.php`).
 - `X-Robots-Tag: noindex, nofollow` su ogni risposta: la copia resta fuori dai motori di ricerca.
 
