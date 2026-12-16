@@ -19,7 +19,7 @@ Il workflow riutilizzabile `deploy.yml` si collega al server via SSH e fa, sull'
 
 1. `git pull --ff-only` del branch e `git submodule update --init wm-package`;
 2. `docker compose build php horizon` (sempre: con la cache e' quasi istantanea) e `up -d php`;
-3. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, `migrate --force`, cache,
+3. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, `migrate --force`, svuotamento delle cache,
    riavvio di Horizon, con il sito in manutenzione solo durante quei passi, anche se uno fallisce
    (oc:9142); poi `up -d horizon`;
 4. `scripts/wordpress-up.sh`, solo se il puntatore di `wp-forestas` e' cambiato;
@@ -50,9 +50,9 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
   Se su un server il reset notturno venisse spento (`SARDEGNASENTIERI_DAILY_RESET`), quell'Action
   diventerebbe obbligatoria dopo ogni deploy che introduce una versione nuova.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
-  1. **prima del deploy**, scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato
-     da `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Senza token le
-     rotte `api/v1/entes` rispondono 403;
+  1. scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato da
+     `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Lo legge ogni
+     richiesta, quindi vale subito; senza token le rotte `api/v1/entes` rispondono 403;
   2. **subito dopo il deploy, prima del prossimo import** (orario sul dev, alle 06:00 su UAT),
      creare l'indice della ricerca degli enti, altrimenti `api/v1/entes/search` risponde 503:
      `docker exec php-forestas php artisan scout:import "App\Models\Ente"`.

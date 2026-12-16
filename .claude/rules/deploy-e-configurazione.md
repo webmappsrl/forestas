@@ -9,13 +9,16 @@ paths:
 
 - **Il deploy è uno solo per tutti gli ambienti, `scripts/deploy.sh`**: `deploy_dev.sh` e
   `deploy_prod.sh` sono rimandi con il nome storico, e non vanno riempiti di passi propri (oc:9142)
-- **Non togliere il `trap … ERR` dopo `php artisan down` in `deploy.sh`**: con `set -e` un passo
-  fallito dopo la manutenzione chiuderebbe lo script prima di `php artisan up`, e il sito resterebbe
-  in 503 finché qualcuno non se ne accorge (oc:9142)
-- **Il deploy non mette in cache la configurazione** (`deploy.sh` fa `optimize:clear` e
-  `config:clear`): un `.env` modificato vale dalla richiesta successiva, mentre i worker di Horizon
-  lo leggono solo quando ripartono, cioè al deploy. `env()` si usa comunque solo nei file di
-  `config/`: se un giorno si aggiungesse `php artisan optimize`, fuori da lì restituirebbe null (oc:9142)
+- **Non togliere i `trap` dopo `php artisan down` in `deploy.sh`**: con `set -e` un passo fallito
+  chiuderebbe lo script prima di `php artisan up`, e il sito resterebbe in 503 finché qualcuno non
+  se ne accorge (oc:9142)
+- **Non estendere a `migrate` il `trap` che riporta su il sito**: le migrazioni del batch già
+  applicate restano, e il sito servirebbe il codice nuovo su uno schema a metà mentre i worker di
+  Horizon, fermi in manutenzione, ripartirebbero con il codice vecchio (oc:9142)
+- **Usa `env()` solo nei file di `config/`**: il deploy non mette in cache la configurazione
+  (`optimize:clear`), ma se un giorno si aggiungesse `php artisan optimize` fuori da lì
+  restituirebbe null. Un `.env` modificato vale dalla richiesta successiva; i worker di Horizon
+  lo rileggono solo quando ripartono, cioè al deploy (oc:9142)
 - **Se il `.env` del server perde `WM_TRAIL_REGISTRY_ENABLED`**, route e Nova resource del Catasto
   spariscono mentre la tabella resta piena di dati, e il SUS riceve 404. **Se il Catasto smette di
   rispondere senza motivo apparente, la causa va cercata qui per prima.** Una verifica automatica

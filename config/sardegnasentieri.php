@@ -12,6 +12,7 @@ return [
     | (CalculateNearbyTracksChunkJob) a fine import. Va letto da
     | qui e non con env(): con la configurazione in cache
     | (`php artisan optimize`) env() fuori da config/ restituisce null.
+    | Oggi il deploy non la mette in cache (oc:9142).
     |
     */
 
