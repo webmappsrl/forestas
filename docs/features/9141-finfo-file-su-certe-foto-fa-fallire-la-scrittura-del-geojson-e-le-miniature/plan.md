@@ -1,5 +1,5 @@
 > Ticket: oc:9141
-> Stato: approvato il 2026-12-16
+> Stato: seguito, con 7 divergenze annotate in notes.md
 
 # Miniature e GeoJSON delle tracce — piano di implementazione (forestas)
 

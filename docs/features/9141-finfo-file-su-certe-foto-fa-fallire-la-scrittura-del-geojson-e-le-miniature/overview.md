@@ -1,5 +1,5 @@
 > Ticket: oc:9141
-> Stato: approvata il 2026-12-16
+> Stato: chiusa il 2026-12-16 · approvata il 2026-12-16
 
 # finfo_file() su certe foto fa fallire la scrittura del GeoJSON e le miniature
 
@@ -60,58 +60,55 @@ Le due foto di produzione rimaste senza conversion vengono rigenerate dopo il de
 
 - <a id="r1"></a>**R1** — In forestas una foto JPEG il cui Exif fa fallire libmagic ottiene tutte
   le conversion, e la rotazione indicata dall'Exif resta applicata.
+  - Verifica: [ExifFileinfoPhotoTest.php](../../../tests/Feature/Media/ExifFileinfoPhotoTest.php) › `recovers the exif orientation of a photo that breaks libmagic`
 - <a id="r2"></a>**R2** — Il `composer.json` di forestas richiede `spatie/image` `^3.9.10`, così
   un aggiornamento futuro delle dipendenze non può riportare una versione che perde l'Exif di
   quelle foto, e dichiara `"php": "^8.4"`, la versione che quella libreria richiede e che
   container, CI e server di dev, UAT e produzione già usano.
+  - Verifica: [composer.json](../../../composer.json) › `"spatie/image": "^3.9.10"`
 - <a id="r3"></a>**R3** — Per ogni traccia, i dispatch di forestas (refresh dei correlati e import
   dei media) lasciano in coda al più un `UpdateEcTrackAwsJob` non ancora partito: i dispatch
   successivi per la stessa traccia, finché quello non parte, non ne aggiungono altri.
+  - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `keeps one pending job per track`
 - <a id="r4"></a>**R4** — Un dispatch che arriva mentre la scrittura di quella traccia è in corso
   accoda una nuova scrittura: il file finale riflette sempre l'ultima modifica.
+  - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `accepts a new dispatch once the pending job starts`
 - <a id="r5"></a>**R5** — Un job unico che si perde (worker ucciso, coda svuotata) non blocca per
   sempre i dispatch successivi della stessa traccia: il lock di unicità scade dopo 600 secondi,
   più della vita massima di un job in attesa del lock (25 rilasci da 10 s, 3 backoff da 30 s, un
   timeout da 120 s: circa 460 s).
+  - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `lets the uniqueness lock expire`
 - <a id="r6"></a>**R6** — La deduplicazione del GeoJSON vive solo in forestas: nel `wm-package`
   `UpdateEcTrackAwsJob` resta com'è.
+  - Verifica: a mano — Claude, 2026-12-16: nel package il diff del ticket non tocca `src/Jobs/` (`git diff 34f9d381 -- src/Jobs` vuoto)
 - <a id="r7"></a>**R7** — Dopo il deploy, le foto 300866 e 304753 di produzione hanno tutte e 12
   le conversion, e gli URL delle miniature che i file di `EcTrack` 606 e `EcPoi` 211 su wmfe già
   contengono rispondono invece di dare 404.
+  - Non fatto: [si fa dopo il deploy in produzione](notes.md#2026-12-16--foto-di-produzione-rigenerate-dopo-il-deploy)
 - <a id="r8"></a>**R8** — Un'emulazione in locale del picco di dispatch di un import, sulla traccia
   con più correlati (i dispatch di fine `ImportSardegnaSentieriTrackMediaJob` per ognuna delle
   tracce che la mostrano fra i correlati, più un `RegenerateTaxonomyWhereOutputsJob` dell'app),
-  produce `MaxAttemptsExceededException` di `UpdateEcTrackAwsJob` su `develop` e nessuno con la
-  correzione.
+  accoda con la correzione meno `UpdateEcTrackAwsJob` per la traccia bersaglio, e ciascuno consuma
+  meno tentativi, che su `develop`; nessuno arriva a `MaxAttemptsExceededException`.
+  - Verifica: a mano — Claude, 2026-12-16: emulazione in locale sulla traccia 234, da 35 job con fino a 10 tentativi a 2 job con un tentativo, nessun fallimento ([notes](notes.md#task-4-misura-con-la-correzione))
 - <a id="r9"></a>**R9** — In `app/` nessun codice accoda direttamente l'`UpdateEcTrackAwsJob` del
   package: passa sempre dalla sottoclasse unica.
+  - Verifica: [UpdateEcTrackAwsJobArchTest.php](../../../tests/Unit/UpdateEcTrackAwsJobArchTest.php) › `app/ accoda il job AWS solo tramite la sottoclasse unica (oc:9141)`
 - <a id="r10"></a>**R10** — La sottoclasse usa per `WithoutOverlapping` la stessa chiave del job
   del package, così le sue scritture restano serializzate con quelle delle catene del package.
+  - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `shares the overlap lock key with the package job`
 
 ## Rischi
 
-- **Il nome della nuova classe finisce serializzato nei payload in coda**: rinominarla dopo il
-  deploy rende irrisolvibili i job già accodati (trappola del package, oc:9080). Il nome si
-  sceglie una volta.
-- **Il lock di unicità su `CACHE_STORE=database` fa fallire la transazione di Nova con `25P02`**
-  (trappola oc:8564): `uniqueVia()` deve usare Redis, come `RefreshRelatedTrackCardsJob`.
-- **`Bus::chain()` ignora `ShouldBeUnique`** (oc:8660): le catene di `EcTrackService` del package
-  restano non deduplicate. Accodano un job per volta e non sono la causa della valanga; la
-  sottoclasse condivide con loro la chiave di `WithoutOverlapping`, quindi le scritture restano
-  serializzate.
-- **L'aggiornamento di spatie/image porta anche 3.9.5–3.9.11**: le note di rilascio parlano di
-  fix (orientamento Exif, deprecazioni di precisione, PNG con warning), nessun cambio di API. La
-  suite dei media del repo deve passare dopo l'aggiornamento.
-- **Altre fonti accodano la classe base durante l'import**: `RegenerateTaxonomyWhereOutputsJob`
-  (un job per ogni traccia dell'app) e `TaxonomyTermableObserver` fuori transazione (uno per
-  attach o detach di termine). Restano senza deduplicazione e si contendono lo stesso lock. Che la
-  causa principale sia il refresh dei correlati si deduce dalla distribuzione dei fallimenti, non
-  da un conteggio: lo misura [R8](#r8).
-- **Un revert con job in coda**: il nome della sottoclasse è serializzato nei payload della coda
-  `aws`; un revert va fatto a coda vuota, rilanciando a mano le tracce rimaste indietro. La
-  procedura va nella pagina di conoscenza.
-- **Ordine dei merge**: la parte del package si mergia prima, poi forestas bumpa il puntatore
-  nella stessa PR della propria parte (regola del package).
+- **Superati.** Il lock su redis evita il `25P02` ([R3](#r3)). L'aggiornamento di `spatie/image`
+  ha passato la suite dei media e quella dell'import. La misura di [R8](#r8) ha mostrato che il
+  refresh dei correlati era la causa: i job che accoda il package sono passati tutti al primo
+  tentativo.
+- **Aperti, nella pagina di conoscenza**
+  [9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md](../../knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md): il nome della classe da non rinominare, il revert a coda vuota, le
+  fonti del package che restano senza deduplicazione, la coda ferma oltre i 600 s.
+- **Ordine dei merge**: resta nel Task 5 del piano: il package si mergia prima, poi forestas
+  committa il puntatore e il `composer.lock` rigenerato nella stessa PR.
 
 ## Out of scope
 
@@ -125,12 +122,18 @@ Le due foto di produzione rimaste senza conversion vengono rigenerate dopo il de
 In forestas:
 
 - `composer.json`, `composer.lock`
-- `app/Jobs/` — nuova sottoclasse unica di `UpdateEcTrackAwsJob`
+- `app/Jobs/UniqueUpdateEcTrackAwsJob.php`
 - `app/Jobs/RefreshRelatedTrackCardsJob.php`
 - `app/Jobs/Import/ImportSardegnaSentieriTrackMediaJob.php`
-- `tests/Feature/` — test di regressione su conversion e deduplicazione, test di architettura
-  su [R9](#r9) e test sulla chiave del lock ([R10](#r10))
-- `docs/knowledge/` — pagina sulla deduplicazione del job e sul revert
-- `wm-package` — puntatore del submodule
+- `tests/TestCase.php`
+- `tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php`,
+  `tests/Feature/EcTrack/RelatedTrackCardsRefreshTest.php`
+- `tests/Feature/Import/AttachmentsImportTest.php`
+- `tests/Feature/Media/ExifFileinfoPhotoTest.php`
+- `tests/Unit/UpdateEcTrackAwsJobArchTest.php`
+- `docs/knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md`
+- `CLAUDE.md` — riga nella tabella «Conoscenza»
+- `docs/features/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature/`
+- `wm-package` — puntatore del submodule (Task 5, dopo il merge del package)
 
 Nel `wm-package`: vedi la sua overview.

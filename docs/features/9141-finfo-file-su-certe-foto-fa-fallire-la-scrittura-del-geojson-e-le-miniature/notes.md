@@ -21,6 +21,13 @@
   > correzione meno `UpdateEcTrackAwsJob` per la traccia bersaglio, e ciascuno consuma meno
   > tentativi, che su `develop`; nessuno arriva a `MaxAttemptsExceededException`.
 
+### 2026-12-16 — Foto di produzione rigenerate dopo il deploy
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** le due foto si rigenerano in produzione, con il codice nuovo già in linea: è il Task 6
+  del piano, dopo il deploy e con il via del dev. Fino ad allora il ticket non va chiuso come `done`.
+
 ## Divergenze dal piano, task per task
 
 ### Task 0: misura di partenza dell'emulazione (prima di toccare il codice)
