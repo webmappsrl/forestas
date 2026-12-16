@@ -42,20 +42,17 @@ da GeoHub. Comando `sardegnasentieri:import`, service
   le relazioni dei layer, che con l'import non c'entrano. I termini rinascono con id nuovi e i layer
   restano senza filtri. L'allineamento senza opzioni fa già tutto: cerca per `identifier`, e le
   righe fuori elenco le tolgono `renameIdentifiers()` e `removeRetired()` (oc:8910)
-- **Il troncamento notturno porta via anche ciò che non viene da Drupal**, per vincolo a cascata: la
-  storia dei cambi di stato dei codici e le istanze di accatastamento. Oggi è **deliberato**:
-  `--reset` tronca esplicitamente anche `trail_applications`, che altrimenti sopravvivrebbe ai
-  codici che aveva riservato lasciando istanze orfane. Finché il reset notturno esiste, un'istanza
-  presentata su collaudo non sopravvive alla notte, e i codici `reserved` che aveva prenotato non
-  sono ricalcolabili da nessun comando. Quando il reset verrà spento, la sincronizzazione va
-  cambiata in rimozione dei soli tracciati spariti alla fonte (oc:8489, oc:8607)
-- **Chi fa il troncamento notturno lo decide `SARDEGNASENTIERI_DAILY_RESET`, non `APP_ENV`**: i
-  server si chiamano `develop` e `production`, con il collaudo che gira come `production` perché una
-  produzione vera non esiste ancora. Legarlo ai nomi degli ambienti farebbe cancellare i dati ogni
-  notte alla produzione vera il giorno che nascerà (oc:8489)
-- **L'import orario non cancella**: marca i record spariti alla fonte con
-  `properties->forestas->deleted_from_source = true`. È il motivo per cui serviva comunque un
-  troncamento per avere lo specchio esatto di Drupal, e anche la strada per farne a meno (oc:8489)
+- **Nessun ambiente importa da solo, e nessuno scheduling va rimesso in `routes/console.php`**:
+  forestas è la sorgente del dato, e un import che riparte da solo riscriverebbe il lavoro fatto
+  in Nova. `NoImportScheduleTest` lo verifica. Il comando si lancia a mano, mai in produzione — vedi
+  [docs/knowledge/ambienti-e-import.md](../../docs/knowledge/ambienti-e-import.md) (oc:9139)
+- **`--reset` porta via anche ciò che non viene da Drupal**, per vincolo a cascata: la storia dei
+  cambi di stato dei codici e le istanze di accatastamento. È **deliberato**: tronca esplicitamente
+  anche `trail_applications`, che altrimenti sopravvivrebbe ai codici che aveva riservato lasciando
+  istanze orfane, e i codici `reserved` non sono ricalcolabili da nessun comando. Su un ambiente con
+  dati veri `--reset` non si lancia (oc:8489, oc:8607, oc:9139)
+- **Senza `--reset` l'import non cancella**: marca i record spariti alla fonte con
+  `properties->forestas->deleted_from_source = true` (oc:8489)
 - **Il comando accoda e ritorna: quando termina, il database è ancora vuoto.** Nulla che dipenda
   dai dati importati va agganciato alla sua fine — va agganciato alla fine dei job. È il difetto
   che lasciava il Catasto senza anomalie dopo ogni reset:
@@ -81,19 +78,18 @@ da GeoHub. Comando `sardegnasentieri:import`, service
 - **L'import scrive il codice del sentiero in `properties['ref']`** e il catasto lo legge da lì: il
   service non è parametrizzato, cambiare quella chiave richiede di aggiornare
   `WM_TRAIL_LEGACY_CODE_PROPERTY` — vedi [docs/knowledge/catasto-sentieri.md](../../docs/knowledge/catasto-sentieri.md) (oc:8489)
-- **Il job del registro catastale non aspetta il normalize nel regime orario**: con `--reset`
+- **Il job del registro catastale non aspetta il normalize senza `--reset`**: con `--reset`
   parte solo dopo un normalize riuscito, ma nell'import incrementale (senza `--reset`) parte
   **sempre**, a ogni giro: a fine batch, o subito dal comando se non c'è nessun job da accodare,
-  perché lì non c'è un troncamento da ricalcolare prima — con un giro all'ora scarica il foglio
-  Google ~24 volte al giorno, voluto dallo spec ma da tenere d'occhio. Con `--only`, e con
-  `--reset` senza job, non parte:
+  perché lì non c'è un troncamento da ricalcolare prima. Con `--only`, e con `--reset` senza job,
+  non parte:
   [docs/knowledge/registro-catastale.md](../../docs/knowledge/registro-catastale.md) (oc:8539)
 - **`REGISTRO_CATASTALE_URL` va aggiunta a mano anche nel `.env` di ogni server**: non è coperta
   dal gate di `WM_TRAIL_REGISTRY_ENABLED`, e senza di essa il job del registro fallisce in lettura
   a ogni giro (oc:8539)
 - **Un sentiero importato non ha lunghezza, dislivello, tempi né quote, ed è voluto**: l'import non
   scrive `manual_data` e non accoda il DEM. Non rimettere la mappatura dai campi di Drupal né
-  accodare la catena DEM dall'import — con il reset notturno ricalcolerebbe tutto ogni giorno:
+  accodare la catena DEM dall'import — a ogni `--reset` ricalcolerebbe tutti i sentieri:
   [docs/knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md](../../docs/knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md) (oc:8641)
 - **La copia Drupal non c'è per forza**: prima di scrivere codice su
   `DB::connection('sardegnasentieri')` verifica che il container `mysql-sardegnasentieri-dump`
@@ -110,15 +106,16 @@ da GeoHub. Comando `sardegnasentieri:import`, service
 - **Il reindex di fine import non toglie le voci delle tracce sparite**: lo fa
   `PruneStaleTrackSearchDocumentsJob`, accodato da `CalculateNearbyTracksJob::regenerateOutputs()`.
   Un nuovo percorso che rigenera l'indice dopo un reset deve accodarlo anche lui, altrimenti gli id
-  in più restano nella lista come doppioni della notte prima (oc:8999)
+  in più restano nella lista come doppioni dell'import prima (oc:8999)
 - **Date della copia convertite in PHP, mai con `FROM_UNIXTIME`**: usa il fuso della sessione
   MySQL, e un `changed` spostato di un'ora fa reimportare tutto al primo giro (oc:8900)
 - **URL dei file codificati segmento per segmento con `rawurlencode`**: l'URL è la chiave con cui
   `SardegnaSentieriMediaSyncService` riconosce un'immagine già scaricata, e un carattere diverso
   le fa cancellare e riscaricare tutte (oc:8900)
 - **Gli enti sono uno specchio di Drupal**: l'import li riscrive quando cambia il loro `changed`,
-  svuotando anche i campi svuotati là; una modifica fatta in Nova si perde al primo aggiornamento
-  dell'ente in Drupal, e su UAT ogni notte con il reset. È voluto finché Drupal è vivo (oc:8513)
+  svuotando anche i campi svuotati là; una modifica fatta in Nova si perde al primo import che
+  trova l'ente cambiato in Drupal, e a ogni `--reset`. Con Drupal congelato (oc:9139) succede solo
+  se qualcuno lancia l'import a mano (oc:8513)
 - **Il `--reset` svuota `enteables` ma non `entes`**: i collegamenti non hanno chiavi esterne e
   dopo `RESTART IDENTITY` punterebbero ai tracciati nuovi con lo stesso id; gli enti restano con il
   loro id e le loro immagini e vengono riscritti tutti (oc:8513)
@@ -144,7 +141,7 @@ da GeoHub. Comando `sardegnasentieri:import`, service
   da lì deve chiamare `searchable()`, altrimenti la lista del sito e dell'app mostra i km vecchi. Il
   file del dettaglio su AWS invece il registro non lo rigenera — vedi
   [docs/knowledge/registro-catastale.md](../../docs/knowledge/registro-catastale.md) (oc:9105)
-- **Con il reset notturno il `config.json` si rigenera alle 08:00, non a fine import**
-  (`routes/console.php`): il 04/12 l'import del dev è finito alle 06:45. Se un giorno superasse le
-  08:00, la rigenerazione cadrebbe a metà import — vedi
-  [docs/knowledge/import-asincrono-e-anomalie.md](../../docs/knowledge/import-asincrono-e-anomalie.md) (oc:9105)
+- **Dopo un import a mano il `config.json` va rigenerato a mano, a batch chiuso**: gli observer lo
+  riscrivono a metà import e l'ultima copia può avere i filtri incompleti, e da oc:9139 non c'è più
+  la rigenerazione delle 08:00 — vedi
+  [docs/howto/import-sardegna-sentieri-a-mano.md](../../docs/howto/import-sardegna-sentieri-a-mano.md) (oc:9105, oc:9139)

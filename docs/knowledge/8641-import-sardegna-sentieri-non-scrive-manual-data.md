@@ -16,13 +16,14 @@ nel package: `wm-package/docs/knowledge/dati-dem-e-valori-manuali.md`.
   nessuno li legge (oc:8641).
 - **L'import non calcola nemmeno il DEM**: salva con `saveQuietly()` e non accoda la catena di
   `EcTrackService`, quindi un sentiero appena importato non ha né `manual_data` né `dem_data`. È
-  voluto: con il reset notturno ricalcolare il DEM di tutti i sentieri ogni giorno caricherebbe il
-  server per niente; lato client i valori arrivano con la chiamata API del dettaglio del sentiero
+  voluto: con il reset notturno, che c'era fino a oc:9139, ricalcolare il DEM di tutti i sentieri
+  ogni giorno avrebbe caricato il server per niente; lato client i valori arrivano con la chiamata API del dettaglio del sentiero
   (oc:8641). Il DEM si calcola la prima volta che qualcuno apre il dettaglio del sentiero in Nova,
   perché il package lo ricalcola quando manca (oc:8660).
-- **Sui DB con il reset spento i valori di Drupal già importati restano** finché qualcuno non li
-  cancella: il codice nuovo smette di scriverli, non li toglie. Su sviluppo e UAT li porta via il
-  reset delle 06:00; la produzione partirà con il codice nuovo (oc:8641).
+- **Su un DB importato con il codice vecchio i valori di Drupal restano** finché qualcuno non li
+  cancella: il codice nuovo smette di scriverli, non li toglie. Sviluppo e UAT li hanno persi con
+  i reset notturni successivi a oc:8641; la produzione è nata il 15/12/2026 da un `--reset` con il
+  codice nuovo, quindi non li ha mai avuti (oc:8641, oc:9139).
 
 ## Perché così
 
@@ -30,8 +31,8 @@ nel package: `wm-package/docs/knowledge/dati-dem-e-valori-manuali.md`.
   popolati con il vecchio calcolo di Webmapp, a volte sbagliato. Call tecnica Sardegna Sentieri del
   14/09/2026: «ignoriamo i valori presi da Drupal». Sui sentieri restano il calcolo automatico e il
   valore del registro storico (Excel), portato da oc:8540 ([registro-catastale.md](registro-catastale.md)).
-- **Nessun comando di pulizia** (oc:8641): il sistema non è in produzione e il reset notturno
-  ricrea i sentieri da zero.
+- **Nessun comando di pulizia** (oc:8641): il sistema non era in produzione e il reset notturno
+  ricreava i sentieri da zero. Con la produzione nata da un `--reset` (oc:9139) non è servito.
 
 ## Come ci siamo arrivati
 

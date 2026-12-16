@@ -8,14 +8,14 @@ sentiero (oc:8540, vedi «Scrittura sui sentieri»).
 ## Come funziona oggi
 
 **Quando parte.** Alla fine della catena `sardegnasentieri:import`, ora sempre raggruppata in un
-`Bus::batch()` sia con `--reset` sia nel regime orario, la callback del batch (`dispatchImportBatch()`
+`Bus::batch()` sia con `--reset` sia senza, la callback del batch (`dispatchImportBatch()`
 in `ImportSardegnaSentieriCommand`) accoda `ImportRegistroCatastaleJob` sulla coda dedicata
-`sardegnasentieri-import` — ma la condizione dipende dal regime:
+`sardegnasentieri-import` — ma la condizione dipende da `--reset`:
 
 - con `--reset`, solo dopo un `normalize` del Catasto riuscito (soglia dei job falliti non
   superata): un archivio appena troncato e ancora incompleto produrrebbe anomalie del registro
   false;
-- nell'import incrementale (regime orario, senza `--reset`), **sempre**, a ogni giro: lì non c'è
+- nell'import incrementale (senza `--reset`), **sempre**, a ogni giro: lì non c'è
   stato nessun troncamento da ricalcolare prima, quindi non c'è un normalize da attendere. Vale
   anche quando da Sardegna Sentieri non arriva nulla di nuovo e non c'è nessun job da accodare:
   senza batch, il comando accoda il job del registro direttamente, perché il foglio Google cambia
@@ -47,9 +47,9 @@ scrivono in una riga sul canale `import`, e l'eccezione arriva prima di qualunqu
 (oc:8539, oc:9105).
 
 Un foglio saltato manca dal giro: le sue righe escono dal mirror con le loro anomalie, e i suoi
-sentieri non ricevono valori. Dopo un reset notturno sono quindi senza lunghezza e tempi fino al
-giro successivo che lo legge; nell'import orario tengono quelli del giro prima, perché il writer non
-svuota mai un valore (oc:9105).
+sentieri non ricevono valori. Dopo un `--reset` sono quindi senza lunghezza e tempi fino al
+giro successivo che lo legge; in un import senza `--reset` tengono quelli del giro prima, perché il
+writer non svuota mai un valore (oc:9105).
 
 **Riconoscimento e parsing.** `RegistroCatastaleRowParser` riconosce un registro dalle quattro
 colonne chiave (area, `SETTORE`, `Numero`, link a Sardegna Sentieri), cercate per intestazione
@@ -191,9 +191,9 @@ vedono solo Administrator ed Editor, con la regola del Catasto del package
   la scheda del codice è dove lo cerca chi lavora sul catasto (oc:8539).
 - **Lettura dinamica delle colonne**, non una mappa fissa: i fogli delle diverse aree non hanno le
   stesse colonne nella stessa posizione, e il foglio Gallura ripete un'intestazione (oc:8539).
-- **Foreign key fra riga e codice**, non un riferimento libero: la tabella si svuota da sola con
-  il reset notturno dei codici e si ricostruisce nella stessa catena, senza un passo di pulizia a
-  parte (oc:8539).
+- **Foreign key fra riga e codice**, non un riferimento libero: la tabella si svuota da sola
+  quando `--reset` tronca i codici e si ricostruisce nella stessa catena, senza un passo di pulizia
+  a parte (oc:8539).
 - **Un foglio che non si scarica si salta con un ERROR, non ferma gli altri** (oc:9105). Dal 01/12
   il file ha un foglio, «Galleria Sentieri - Monitoraggio Percorsi» (gid 1543787712), che all'export
   CSV risponde 400: con l'arresto al primo errore, il registro non si è più letto su dev e UAT. Il
@@ -229,7 +229,7 @@ Scelte iniziali superate durante l'esecuzione, a beneficio di chi rilegge il tic
 - **Lista di anomalie separata per il registro** → estesa la lista di anomalie già esistente del
   catasto, con provenienza (`source`) distinta invece di una Resource Nova a parte (oc:8539).
 - **Tabella del mirror senza foreign key verso il codice** → aggiunta la FK con `cascadeOnDelete`,
-  per farla ricostruire dal reset notturno invece che da un passo di pulizia dedicato (oc:8539).
+  per farla ricostruire dal `--reset` invece che da un passo di pulizia dedicato (oc:8539).
 - **Nuova migration per la colonna `source` delle anomalie** → richiesta del dev: fusa nello stub
   di creazione della tabella anomalie del package, invece di un secondo stub pubblicato in coda
   (oc:8539).

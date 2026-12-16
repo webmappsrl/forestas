@@ -83,7 +83,7 @@ si scaricano, quindi 2 worker e questi limiti sono quelli del piano, non misurat
   l'indirizzo non cambia se l'elemento viene rinominato e c'è anche per gli elementi creati in Nova. Non si usa
   `properties.forestas.url`: è l'indirizzo di Drupal, che porta alle pagine vecchie e serve ai redirect dal vecchio
   sito (oc:9018), quindi non va sovrascritto. Il QR contiene l'id dello shard: un PDF stampato resta valido finché
-  l'id non cambia (su UAT cambia a ogni reset notturno). Senza dominio, o se non è http(s), niente QR né indirizzo. Il QR code è del pacchetto `qrcode`, che vuole escaped `# % & _ ~ $ ^ { } \`.
+  l'id non cambia (cambia solo con un `sardegnasentieri:import --reset`, che da oc:9139 nessun ambiente lancia da solo). Senza dominio, o se non è http(s), niente QR né indirizzo. Il QR code è del pacchetto `qrcode`, che vuole escaped `# % & _ ~ $ ^ { } \`.
 - **Scale come il sito** (registro degli stati del tema, `inc/statuses.php`, branch di oc:9000; lo stato di
   assenza vale 0): validazione 0-5 (non verificato 0, in revisione 2, pre-accatastamento 3, validato 4,
   certificato 5); percorribilità 0-4 (sconosciuta o assente 0, non percorribile 2, parzialmente 3,

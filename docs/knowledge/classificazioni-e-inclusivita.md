@@ -90,10 +90,11 @@ sono più un campo a sé: stanno nel tab «Classifications» con le altre tasson
 
 Le tassonomie create da Nova (tematismi, tipo percorso) non sono toccate dall'import.
 
-**I dati compilati a mano si perdono al reset notturno**: `ec_tracks` viene troncata
-(`resetData()`), su UAT ogni mattina alle 06:00. È stato accettato in questa fase (non siamo in
-produzione e al cliente serve provare il funzionamento); le strade per proteggerli sono in
-`docs/features/8910-modello-dati-unico-classificazioni-accessibilita/notes.md`.
+**I dati compilati a mano si perdono solo con un `sardegnasentieri:import --reset` lanciato a
+mano**: `ec_tracks` viene troncata (`resetData()`). Fino a oc:9139 succedeva su UAT ogni mattina
+alle 06:00, ed era accettato finché non c'era una produzione; oggi nessun ambiente importa da solo
+([ambienti-e-import.md](ambienti-e-import.md)). Le strade che erano state pensate per
+proteggerli sono in `docs/features/8910-modello-dati-unico-classificazioni-accessibilita/notes.md`.
 
 ## «Accessibile» non è un campo, è una conseguenza
 
@@ -223,6 +224,6 @@ ogni POI.
 Il meccanismo è del package e si cambia dalla scheda dell'App, tab «Tassonomie», che ha due
 elenchi: «Tassonomie EC Track» e «Tassonomie EC Poi». Una modifica fatta lì **sopravvive** agli
 allineamenti: il comando usa `enableTaxonomiesForModel()`, che accende solo ciò che manca e non
-tocca l'ambito di ciò che c'è già. Non sopravvive invece al reset notturno su UAT, che ricrea
-tutto da zero: una scelta che deve durare va messa nel comando. Sui Layer l'ambito non si
+tocca l'ambito di ciò che c'è già. Non sopravvive invece a un `--reset`, che ricrea tutto da
+zero: una scelta che deve durare va messa nel comando. Sui Layer l'ambito non si
 applica, perché lì le tassonomie sono filtri che scelgono i contenuti (oc:8910).

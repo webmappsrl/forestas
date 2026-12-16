@@ -37,24 +37,23 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
   del merge su `main`, perche' il deploy parte da solo.
 - **I rilasci di WordPress con passi propri**, come `applica --conferma` e `pagine --conferma` di
   `wp-forestas/bin/wordpress-config.sh`: vedi [messa-in-opera-wordpress-uat.md](messa-in-opera-wordpress-uat.md).
-- **Il primo deploy che esclude le bozze di Drupal (oc:8999)**, su dev e su UAT: import subito o
-  alle 06:00, controllo dello shard e `forget` degli indirizzi puliti delle bozze sul sito, in
+- **Il primo deploy che esclude le bozze di Drupal (oc:8999)**, su dev e su UAT: import a mano,
+  controllo dello shard e `forget` degli indirizzi puliti delle bozze sul sito, in
   [messa-in-opera-wordpress-uat.md](messa-in-opera-wordpress-uat.md#bozze-fuori-dallimport-oc8999).
 - **Le variabili nuove nei `.env`** dei server.
 - **Il primo deploy delle versioni del JSON della traccia (oc:8997)**, su ogni server:
   **prima del deploy**, scrivere nel `.env` del server `WMFE_TRACK_VERSIONS=legacy,v1`. La
   configurazione non è in cache, ma i worker di Horizon rileggono il `.env` solo quando ripartono,
   cioè al deploy: senza la variabile lo shard continua a scrivere il solo file senza versione,
-  senza nessun segnale. I file della `v1` nascono poi da soli al primo reset notturno; per vederli
-  subito si lancia una volta l'Action Nova «Update Tracks on AWS» sulla lista delle EC Tracce.
-  Se su un server il reset notturno venisse spento (`SARDEGNASENTIERI_DAILY_RESET`), quell'Action
-  diventerebbe obbligatoria dopo ogni deploy che introduce una versione nuova.
+  senza nessun segnale. Da oc:9139 nessun import parte da solo, quindi i file della `v1` non
+  nascono senza un intervento: dopo ogni deploy che introduce una versione nuova si lancia una
+  volta l'Action Nova «Update Tracks on AWS» sulla lista delle EC Tracce.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
   1. scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato da
      `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Lo legge ogni
      richiesta, quindi vale subito; senza token le rotte `api/v1/entes` rispondono 403;
-  2. **subito dopo il deploy, prima del prossimo import** (orario sul dev, alle 06:00 su UAT),
-     creare l'indice della ricerca degli enti, altrimenti `api/v1/entes/search` risponde 503:
+  2. **subito dopo il deploy, prima del prossimo import o salvataggio da Nova**, creare l'indice
+     della ricerca degli enti, altrimenti `api/v1/entes/search` risponde 503:
      `docker exec php-forestas php artisan scout:import "App\Models\Ente"`.
      Se un import o un salvataggio da Nova arriva prima, Elasticsearch crea da solo un indice vero
      chiamato `entes`, senza il mapping degli enti, e `scout:import` fallisce perché non può creare
@@ -65,8 +64,7 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
      `docker exec php-forestas php artisan media-library:regenerate "App\Models\Ente" --only-missing --force`
      (`--force` perché il comando chiede conferma in produzione, e UAT gira come `production`);
   4. riscrivere le descrizioni con la loro formattazione, che l'import prima toglieva:
-     `docker exec php-forestas php artisan sardegnasentieri:import --only=enti --force`. Su UAT
-     il reset notturno riscrive comunque gli enti ogni notte, ma il passo evita di aspettarlo.
+     `docker exec php-forestas php artisan sardegnasentieri:import --only=enti --force`.
 
 ## Il primo deploy della stampa PDF (oc:8982)
 
