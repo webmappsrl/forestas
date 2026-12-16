@@ -111,6 +111,17 @@ Zero righe nuove in `failed_jobs`. `forestas/tracks/234.json` su MinIO ha `lastM
   da un file del package; il numero di conversion viene da `getThumbnailSizes()` e non è scritto
   a mano.
 
+### Test della rotazione tolto
+
+Il test `recovers the exif orientation of a photo that breaks libmagic` passava nel container e su
+un `php:8.4-cli` ufficiale (8.4.28, la versione della CI), ma sul runner di GitHub `exif()`
+restituiva vuoto: libmagic emette lo stesso warning (il test non veniva saltato), `spatie/image` è
+3.9.11 e il driver GD anche lì, e aggiungere l'estensione `exif` al workflow non è servito. Il
+motivo non è stato chiarito. Il dev ha deciso di togliere il test e lasciare la rotazione verificata
+a mano; resta in CI il test delle miniature sulla stessa foto. Restano anche la precondizione su
+libmagic in `ExifFileinfoPhotoTest` e `extensions: exif` in `run-tests.yml`, che allineano la CI ai
+server.
+
 ## Bug trovati
 
 ## Decisioni

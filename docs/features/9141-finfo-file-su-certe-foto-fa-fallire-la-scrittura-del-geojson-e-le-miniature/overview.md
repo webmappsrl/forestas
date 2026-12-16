@@ -60,7 +60,7 @@ Le due foto di produzione rimaste senza conversion vengono rigenerate dopo il de
 
 - <a id="r1"></a>**R1** — In forestas una foto JPEG il cui Exif fa fallire libmagic ottiene tutte
   le conversion, e la rotazione indicata dall'Exif resta applicata.
-  - Verifica: [ExifFileinfoPhotoTest.php](../../../tests/Feature/Media/ExifFileinfoPhotoTest.php) › `recovers the exif orientation of a photo that breaks libmagic`
+  - Verifica: a mano — Claude, 2026-12-16: `Image::load()` sulla foto di prova restituisce Orientation 6 nel container (PHP 8.4.27, come i server) e su `php:8.4-cli` (8.4.28); il test automatico è stato tolto, vedi [notes.md](notes.md#test-della-rotazione-tolto)
   - Verifica: [ExifFileinfoPhotoTest.php](../../../tests/Feature/Media/ExifFileinfoPhotoTest.php) › `generates every conversion of a photo that breaks libmagic`
 - <a id="r2"></a>**R2** — Il `composer.json` di forestas richiede `spatie/image` `^3.9.10`, così
   un aggiornamento futuro delle dipendenze non può riportare una versione che perde l'Exif di
