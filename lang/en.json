@@ -146,5 +146,8 @@
     "Validation: registration completed": "Registration completed (added to the regional register)",
     "Validation: validated stage by stage": "Validated stage by stage",
     "Validation: complete and managed": "Complete and managed trail",
-    "Keeper tracks": "Keeper tracks"
+    "Keeper tracks": "Keeper tracks",
+    "Legacy site (read only)": "Legacy site (read only)",
+    "Website": "Website",
+    "Webapp": "Webapp"
 }

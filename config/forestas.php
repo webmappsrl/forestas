@@ -149,4 +149,29 @@ return [
         'A6' => ['min' => 0, 'max' => 14],
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Collegamenti ai sistemi che circondano il catasto (oc:9159)
+    |--------------------------------------------------------------------------
+    |
+    | Indirizzi che la dashboard di Nova offre a chi entra nel catasto: il sito
+    | Drupal dismesso tenuto in sola lettura, la web app e il sito WordPress.
+    | Cambiano per ambiente — locale, dev, UAT e produzione puntano a sistemi
+    | diversi — quindi vivono nel `.env` e non qui.
+    |
+    | Vuoto significa nessun collegamento: un ambiente non configurato non manda
+    | nessuno sulla produzione del cliente per sbaglio. Il sito prende il valore
+    | di FORESTAS_WEBSITE_URL, la variabile del QR code, perché nel `.env` è
+    | scritto `FORESTAS_LINKS_WEBSITE="${FORESTAS_WEBSITE_URL}"`: il legame sta
+    | dove si legge, e il giorno che il QR dovesse puntare altrove basta dare a
+    | questa un valore suo.
+    |
+    */
+
+    'links' => [
+        'legacy' => env('FORESTAS_LINKS_LEGACY'),
+        'webapp' => env('FORESTAS_LINKS_WEBAPP'),
+        'website' => env('FORESTAS_LINKS_WEBSITE'),
+    ],
+
 ];

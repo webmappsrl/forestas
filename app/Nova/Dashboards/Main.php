@@ -3,11 +3,11 @@
 namespace App\Nova\Dashboards;
 
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
+use App\Nova\Cards\PlatformLinksCard;
 use App\Models\EcTrack;
 use Laravel\Nova\Card;
 use Laravel\Nova\Dashboards\Main as Dashboard;
 use Wm\WmPackage\TrailRegistry\Nova\Cards\TaxonomyDistributionCard;
-use Wm\WmPackage\TrailRegistry\Nova\Cards\TrailRegistryInconsistenciesCard;
 
 class Main extends Dashboard
 {
@@ -25,6 +25,10 @@ class Main extends Dashboard
         // singolo contenuto, e in Nova entrano solo i ruoli che li possono
         // vedere — `Guest` e `Sus` li ferma il gate.
         return [
+            // In testa: è il punto da cui si raggiungono gli altri sistemi, e chi entra nel
+            // catasto ci passa prima di mettersi a lavorare (oc:9159). Sta qui e non nel menu
+            // per non allungarlo ancora.
+            new PlatformLinksCard,
             // La validazione prima: è l'asse della pratica catastale, quello su cui
             // Forestas lavora da anni. La percorribilità è il dato nuovo, e gli sta
             // accanto perché i due si leggono insieme (oc:8989).
@@ -48,7 +52,6 @@ class Main extends Dashboard
                 (string) config('wm-package.features.trail_registry.walkability_taxonomy', 'walkability-status'),
                 __('Trail walkability'),
             ),
-            new TrailRegistryInconsistenciesCard,
         ];
     }
 }
