@@ -3,8 +3,8 @@
 namespace App\Nova\Dashboards;
 
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
-use App\Nova\Cards\PlatformLinksCard;
 use App\Models\EcTrack;
+use App\Nova\Cards\PlatformLinksCard;
 use Laravel\Nova\Card;
 use Laravel\Nova\Dashboards\Main as Dashboard;
 use Wm\WmPackage\TrailRegistry\Nova\Cards\TaxonomyDistributionCard;
