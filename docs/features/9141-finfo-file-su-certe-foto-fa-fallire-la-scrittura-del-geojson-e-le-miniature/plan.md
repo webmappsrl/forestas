@@ -1,5 +1,5 @@
 > Ticket: oc:9141
-> Stato: seguito, con 7 divergenze annotate in notes.md
+> Stato: seguito, con 8 divergenze annotate in notes.md
 
 # Miniature e GeoJSON delle tracce — piano di implementazione (forestas)
 
@@ -106,6 +106,7 @@ git commit -m "fix(oc:9141): spatie/image 3.9.11, le foto con Exif che manda in 
 ### Task 2: `UniqueUpdateEcTrackAwsJob`
 
 > ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#task-2-uniqueupdateectrackawsjob)
+> ⚠️ L'implementazione ha deviato da questo task: [notes.md](notes.md#review-formale-wm-review-ticket)
 
 Realizza [R3](overview.md#r3), [R4](overview.md#r4), [R5](overview.md#r5), [R10](overview.md#r10).
 

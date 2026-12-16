@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 

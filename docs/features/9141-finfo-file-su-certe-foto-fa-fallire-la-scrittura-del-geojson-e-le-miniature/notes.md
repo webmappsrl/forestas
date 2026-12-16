@@ -96,6 +96,21 @@ Zero righe nuove in `failed_jobs`. `forestas/tracks/234.json` su MinIO ha `lastM
   `develop` nel submodule, e il lock entra nel commit del puntatore: oggi registra il package come
   `dev-feature/oc-9141-…`.
 
+### Review formale (wm-review-ticket)
+
+- **Il test della seconda scrittura prova la seconda scrittura.** Il Task 3 portava
+  `assertDispatchedTimes` da 2 a 1, perché sotto `Bus::fake` il lock di unicità scarta il secondo
+  dispatch. Così però il test non provava più che allegati e video entrano nel file: in
+  `AttachmentsImportTest` una sottoclasse anonima del service libera il lock fra foto e file
+  pesanti, come fa il worker quando il primo job parte, e il test torna ad aspettarsi 2 dispatch.
+- **`failed()` nella sottoclasse libera il lock.** `CallQueuedHandler::failed()` di Laravel non lo
+  fa per gli `UntilProcessing`: un job rimandato indietro da `WithoutOverlapping` fino a esaurire
+  i tentativi avrebbe tenuto la traccia bloccata fino a 600 s. Test
+  `frees the track when the pending job fails before starting`.
+- **La foto di prova è copiata anche in `tests/fixtures/`**, così il test di forestas non dipende
+  da un file del package; il numero di conversion viene da `getThumbnailSizes()` e non è scritto
+  a mano.
+
 ## Bug trovati
 
 ## Decisioni

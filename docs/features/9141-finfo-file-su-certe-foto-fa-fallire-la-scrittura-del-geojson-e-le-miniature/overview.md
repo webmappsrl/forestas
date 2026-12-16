@@ -61,11 +61,13 @@ Le due foto di produzione rimaste senza conversion vengono rigenerate dopo il de
 - <a id="r1"></a>**R1** — In forestas una foto JPEG il cui Exif fa fallire libmagic ottiene tutte
   le conversion, e la rotazione indicata dall'Exif resta applicata.
   - Verifica: [ExifFileinfoPhotoTest.php](../../../tests/Feature/Media/ExifFileinfoPhotoTest.php) › `recovers the exif orientation of a photo that breaks libmagic`
+  - Verifica: [ExifFileinfoPhotoTest.php](../../../tests/Feature/Media/ExifFileinfoPhotoTest.php) › `generates every conversion of a photo that breaks libmagic`
 - <a id="r2"></a>**R2** — Il `composer.json` di forestas richiede `spatie/image` `^3.9.10`, così
   un aggiornamento futuro delle dipendenze non può riportare una versione che perde l'Exif di
   quelle foto, e dichiara `"php": "^8.4"`, la versione che quella libreria richiede e che
   container, CI e server di dev, UAT e produzione già usano.
   - Verifica: [composer.json](../../../composer.json) › `"spatie/image": "^3.9.10"`
+  - Verifica: a mano — Claude, 2026-12-16: `php -v` via SSH su dev, UAT e produzione dà PHP 8.4.27; container e CI di forestas sono su PHP 8.4
 - <a id="r3"></a>**R3** — Per ogni traccia, i dispatch di forestas (refresh dei correlati e import
   dei media) lasciano in coda al più un `UpdateEcTrackAwsJob` non ancora partito: i dispatch
   successivi per la stessa traccia, finché quello non parte, non ne aggiungono altri.
@@ -78,6 +80,7 @@ Le due foto di produzione rimaste senza conversion vengono rigenerate dopo il de
   più della vita massima di un job in attesa del lock (25 rilasci da 10 s, 3 backoff da 30 s, un
   timeout da 120 s: circa 460 s).
   - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `lets the uniqueness lock expire`
+  - Verifica: [UniqueUpdateEcTrackAwsJobTest.php](../../../tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php) › `frees the track when the pending job fails before starting`
 - <a id="r6"></a>**R6** — La deduplicazione del GeoJSON vive solo in forestas: nel `wm-package`
   `UpdateEcTrackAwsJob` resta com'è.
   - Verifica: a mano — Claude, 2026-12-16: nel package il diff del ticket non tocca `src/Jobs/` (`git diff 34f9d381 -- src/Jobs` vuoto)
@@ -129,7 +132,7 @@ In forestas:
 - `tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php`,
   `tests/Feature/EcTrack/RelatedTrackCardsRefreshTest.php`
 - `tests/Feature/Import/AttachmentsImportTest.php`
-- `tests/Feature/Media/ExifFileinfoPhotoTest.php`
+- `tests/Feature/Media/ExifFileinfoPhotoTest.php`, `tests/fixtures/exif-fileinfo-limit.jpg`
 - `tests/Unit/UpdateEcTrackAwsJobArchTest.php`
 - `docs/knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md`
 - `CLAUDE.md` — riga nella tabella «Conoscenza»

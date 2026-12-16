@@ -54,6 +54,18 @@ it('accepts a new dispatch once the pending job starts', function () {
     Bus::assertDispatchedTimes(UniqueUpdateEcTrackAwsJob::class, 2);
 });
 
+it('frees the track when the pending job fails before starting', function () {
+    $a = uniqueAwsTrack();
+
+    // Un job rimandato indietro da WithoutOverlapping fino a esaurire i tentativi fallisce senza
+    // essere mai partito, e Laravel non libera il lock degli UntilProcessing in failed().
+    UniqueUpdateEcTrackAwsJob::dispatch($a);
+    (new UniqueUpdateEcTrackAwsJob($a))->failed(new RuntimeException('attempted too many times'));
+    UniqueUpdateEcTrackAwsJob::dispatch($a);
+
+    Bus::assertDispatchedTimes(UniqueUpdateEcTrackAwsJob::class, 2);
+});
+
 it('lets the uniqueness lock expire', function () {
     expect((new UniqueUpdateEcTrackAwsJob(uniqueAwsTrack()))->uniqueFor)->toBe(600);
 });

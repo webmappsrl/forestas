@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Jobs;
 
+use Illuminate\Bus\UniqueLock;
 use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Support\Facades\Cache;
+use Throwable;
 use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 
 /**
@@ -44,5 +46,17 @@ class UniqueUpdateEcTrackAwsJob extends UpdateEcTrackAwsJob implements ShouldBeU
     public function uniqueVia(): Repository
     {
         return Cache::store('redis');
+    }
+
+    /**
+     * Libera la traccia quando il job fallisce. Laravel non lo fa per gli `UntilProcessing`
+     * (`CallQueuedHandler::failed()`): un job rimandato indietro da `WithoutOverlapping` fino a
+     * esaurire i tentativi fallisce senza essere mai partito, e terrebbe il lock fino a 600 s,
+     * scartando ogni nuova scrittura della traccia. Se il job era già partito, il lock può essere di
+     * un job successivo: liberarlo permette al più un secondo job in attesa, mai una scrittura persa.
+     */
+    public function failed(?Throwable $exception = null): void
+    {
+        (new UniqueLock(Cache::store('redis')))->release($this);
     }
 }

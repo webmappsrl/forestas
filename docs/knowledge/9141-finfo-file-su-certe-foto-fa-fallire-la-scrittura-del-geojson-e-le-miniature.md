@@ -9,7 +9,8 @@ Ogni dispatch di forestas che riscrive il file di una traccia su wmfe passa da
 `ImportSardegnaSentieriTrackMediaJob` (dopo le foto, dopo allegati e video, in `failed()`). Un test
 di architettura, `tests/Unit/UpdateEcTrackAwsJobArchTest.php`, fallisce se qualcosa in `app/` usa
 di nuovo la classe del package. Le scelte sul lock (unico finché il job non parte, redis, 600 s,
-stessa chiave di `WithoutOverlapping` del padre) e il loro perché sono nel docblock della classe.
+stessa chiave di `WithoutOverlapping` del padre, liberato anche quando il job fallisce) e il loro
+perché sono nel docblock della classe.
 
 Restano senza deduplicazione i job accodati dal package, fra gli altri `RegenerateTaxonomyWhereOutputsJob`
 (uno per ogni traccia dell'app), `TaxonomyTermableObserver`, l'azione Nova `UpdateTracksOnAws` ed

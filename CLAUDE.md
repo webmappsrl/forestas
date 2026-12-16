@@ -1,7 +1,8 @@
 # Forestas — CLAUDE.md
 
 Backend Laravel per FoReSTAS (Sardegna). Stack: Laravel 12, PHP 8.4 (`composer.json` richiede
-`^8.4`, imposto da `spatie/image` 3.9.10+), PostgreSQL + PostGIS, Nova 5.7.6, Elasticsearch 8, Redis, Horizon.
+`^8.4`, imposto da `spatie/image` 3.9.10+), PostgreSQL + PostGIS, Nova 5.7.6, Elasticsearch 8,
+Redis, Horizon.
 
 ## Regole che precedono tutte le altre
 

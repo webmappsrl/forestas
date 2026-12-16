@@ -7,11 +7,13 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Spatie\Image\Image;
 use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
+use Wm\WmPackage\Services\Models\MediaService;
 
 /**
  * Alcune foto hanno un Exif che fa lanciare a libmagic «finfo_file(): Failed identify data»:
- * spatie/image fino alla 3.9.4 lo trasforma in eccezione e la foto perde miniature e rotazione.
- * Dalla 3.9.10 il warning è tollerato (oc:9141).
+ * spatie/image prima della 3.9.10 lo trasforma in eccezione e la foto perde miniature e rotazione.
+ * Dalla 3.9.10 il warning è tollerato e l'Exif si legge comunque (oc:9141). La foto di prova è la
+ * stessa dei test di spatie/image (licenza MIT), copiata anche nel package.
  */
 uses(RefreshDatabase::class);
 
@@ -23,7 +25,7 @@ beforeEach(function () {
 
 function exifLimitFixture(): string
 {
-    return base_path('wm-package/tests/fixtures/exif-fileinfo-limit.jpg');
+    return base_path('tests/fixtures/exif-fileinfo-limit.jpg');
 }
 
 it('recovers the exif orientation of a photo that breaks libmagic', function () {
@@ -36,5 +38,5 @@ it('generates every conversion of a photo that breaks libmagic', function () {
 
     $media = $track->addMedia(exifLimitFixture())->preservingOriginal()->toMediaCollection('default');
 
-    expect(array_filter($media->fresh()->generated_conversions))->toHaveCount(12);
+    expect(array_filter($media->fresh()->generated_conversions))->toHaveCount(count(MediaService::make()->getThumbnailSizes()));
 });
