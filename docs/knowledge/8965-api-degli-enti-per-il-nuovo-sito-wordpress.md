@@ -44,9 +44,10 @@ Come il sito WordPress legge gli enti dallo shard: rotte, token, forma del JSON,
   (`Y-m-d H:i:s`, senza fuso).
 - `type` è il valore grezzo salvato dall'import (`Ente::tipoEnteValue()`): può essere fuori da
   `TipoEnte` quando un termine Drupal non è mappato.
-- **Il sito deve tenere il JSON in cache al massimo un'ora.** Su UAT il reset notturno delle 06:00
-  ricrea tracce e POI con id nuovi, e per qualche ora i collegamenti sono parziali: con una cache
-  breve il sito si riallinea da solo. `generated_at` dice di quando è il dato.
+- **Il sito deve tenere il JSON in cache al massimo un'ora.** Un import lanciato a mano, e un
+  `--reset` in particolare, ricrea tracce e POI con id nuovi, e finché il batch non si chiude i
+  collegamenti sono parziali: con una cache breve il sito si riallinea da solo. Fino a oc:9139
+  succedeva su UAT ogni mattina alle 06:00. `generated_at` dice di quando è il dato.
 
 ### La ricerca
 

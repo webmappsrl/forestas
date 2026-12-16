@@ -74,10 +74,10 @@ combina con `--reset`, che troncherebbe tracce e POI senza reimportarli.
   `aree_geografiche` esiste già ed è in `config_overlays` (in `upload` fino al primo giro, verificato
   il 22/11); su un ambiente nuovo il passo la crea (con i colori e l'etichetta di Geohub) e va
   aggiunta a mano agli overlay dell'App in Nova.
-- **Senza `SARDEGNASENTIERI_DAILY_RESET` l'import è orario** (`routes/console.php`), come in
-  produzione e sulle macchine di sviluppo: ogni ora il passo scarica i due file da Geohub, riscrive
-  le 39 aree e rifà `syncTaxonomyWhere()` su tutte le tracce, anche quando su Geohub non è cambiato
-  niente. È voluto per ora: saltare le scritture quando Geohub non cambia è un follow-up annotato
+- **A ogni import il passo scarica i due file da Geohub**, riscrive le 39 aree e rifà
+  `syncTaxonomyWhere()` su tutte le tracce, anche quando su Geohub non è cambiato niente. Finché
+  l'import girava ogni ora, sulle macchine senza `SARDEGNASENTIERI_DAILY_RESET`, succedeva ogni
+  ora; da oc:9139 l'import si lancia solo a mano. È voluto per ora: saltare le scritture quando Geohub non cambia è un follow-up annotato
   in `docs/features/9001-aree-geografiche-nell-import/notes.md`, insieme alla cancellazione delle
   aree sparite da Geohub, che oggi restano. Ogni giro chiede a Geohub anche la foto originale di
   ogni area, una volta per foto, e riscarica la foto di un layer solo se l'originale è cambiato e

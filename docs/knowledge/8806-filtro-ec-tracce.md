@@ -105,7 +105,7 @@ accessibilità, qualunque sia». «Accessibile» non è un'attività né un camp
   `RecalculateSardegnaSentieriLayersJob` ricalcola i layer automatici dell'app che hanno attività o aree: `layerables` con
   `assignTracksByTaxonomy()`, POI solo sui layer delle aree, `properties.layers` allineato in modo
   sincrono, geometria e PBF una volta per layer e solo se qualcosa è cambiato;
-- **il reset notturno** non tronca più `taxonomy_activities`: le attività restano con il loro id,
+- **`--reset`** non tronca più `taxonomy_activities`: le attività restano con il loro id,
   e con loro le relazioni dei layer; cancella a mano le righe di tracce e POI in
   `taxonomy_activityables` e `layerables`, che dopo `RESTART IDENTITY` indicherebbero altri record.
   Toglie anche i legami di tracce e POI in `taxonomy_termables` (i termini restano): l'import li
@@ -132,7 +132,8 @@ Vincoli:
 - **svuotare `taxonomy_terms` svuota anche i layer**: il pivot `taxonomy_termables` ha
   `cascadeOnDelete` sul termine, quindi un `configure-taxonomy-terms --fresh` porta via relazioni
   che con i termini ricreati non tornano, perché gli id sono nuovi. Per questo l'import non passa
-  più `--fresh`: era il motivo per cui ogni notte le mappe dei layer si svuotavano (oc:8910);
+  più `--fresh`: era il motivo per cui, con il reset notturno, ogni notte le mappe dei layer si
+  svuotavano (oc:8910);
 - **un errore sugli effetti di un layer non si ripete da solo**: è nel log `import`; se
   `properties.layers` è già allineato il giro dopo non riaccoda PBF e geometria;
 - **una traccia senza aree catastali nel suo `taxonomy_where` non esce dal filtro per area**: succede
@@ -173,9 +174,9 @@ Vincoli:
 - **Si legge la sorgente della voce, non solo la chiave** (oc:8806): la chiave da sola collide con
   gli `osm2cai_id` (in locale ZNUB2 ha `osm2cai_id = 81`, l'id di Area T).
 - **Il reset riconfigura i layer da sé** (oc:8910): `configure-layers` lo chiama l'import prima
-  del batch. Il passo manuale dopo il reset notturno non c'è più, ed era l'unico modo di rimediare
+  del batch. Il passo manuale dopo il reset non c'è più, ed era l'unico modo di rimediare
   ai layer rimasti senza filtri. Con oc:9086 lo chiama a ogni import e non solo con `--reset`:
-  la regola precedente («solo col reset, perché un `sync()` a ogni ora sovrascrive le modifiche
+  la regola precedente («solo col reset, perché un `sync()` dell'import orario sovrascrive le modifiche
   fatte in Nova») è caduta, perché su questi filtri comanda il codice, e un layer rimasto
   agganciato a un'attività tolta filtrava su un id inesistente restando vuoto in silenzio.
 - **Itinerario, Sentiero e Cammini come attività** (oc:8827, superata da oc:9086): l'import le
@@ -195,7 +196,8 @@ Vincoli:
 - **Un cammino resta anche un itinerario** (oc:8827): è così anche in Drupal; Itinerari conta i
   cammini.
 - **Il reset conserva le attività** (oc:8827): con il `TRUNCATE ... CASCADE` le relazioni
-  layer→attività sparivano ogni notte, e la configurazione dei layer andava rifatta.
+  layer→attività sparivano a ogni reset, allora ogni notte, e la configurazione dei layer andava
+  rifatta.
 - **Ricalcolo a fine batch, non job per traccia** (oc:8827): gli observer del package, con il
   reset, avrebbero accodato per ogni riga una catena PBF del layer intero, e per ogni traccia un
   ricalcolo con 5 minuti di attesa sulla coda `default`. Il job sta prima del reindex perché il

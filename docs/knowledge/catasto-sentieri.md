@@ -123,7 +123,7 @@ sentiero. (oc:8489)
   registro. Sostituita dal conteggio delle anomalie `codice_gia_assegnato`.
 - **Una Resource `Sentiero` astratta**, che selezionava i tracciati con un codice assegnato invece
   di filtrare per tassonomia (oc:8489) — scritta e poi rimossa: stesso doppione dell'altra.
-- **«Le istanze sono zero, il troncamento notturno non morde»** (oc:8489) — non regge più: al
-  2026-09-12 `trail_applications` ha 2 righe in locale. Il rischio descritto in
-  [.claude/rules/import-sardegna-sentieri.md](../../.claude/rules/import-sardegna-sentieri.md) è
-  quindi attuale, non futuro.
+- **«Le istanze sono zero, il troncamento notturno non morde»** (oc:8489) — non reggeva più: al
+  2026-09-12 `trail_applications` aveva 2 righe in locale. Il troncamento notturno è stato tolto
+  con oc:9139; resta il rischio di un `--reset` lanciato a mano, descritto in
+  [.claude/rules/import-sardegna-sentieri.md](../../.claude/rules/import-sardegna-sentieri.md).
