@@ -11758,7 +11758,7 @@
         },
         {
             "name": "wm/wm-package",
-            "version": "dev-feature/oc-9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature",
+            "version": "dev-develop",
             "dist": {
                 "type": "path",
                 "url": "./wm-package",
