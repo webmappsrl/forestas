@@ -1,13 +1,15 @@
 > Ticket: oc:9159
-> Stato: in approvazione
+> Stato: chiusa il 16/12/2026
 
 # Catasto: collegamenti a legacy Drupal, web app e sito WordPress
 
 ## Cosa cambia
 
-La dashboard del catasto porta una card con i collegamenti ai tre sistemi che circondano il
-catasto: il sito Drupal dismesso, tenuto in sola lettura, la web app e il sito WordPress. Si aprono
-in una scheda nuova, e gli indirizzi vengono dalla configurazione dell'ambiente.
+La dashboard del catasto porta in testa una card con i collegamenti agli altri pezzi della
+piattaforma Sardegna Sentieri: il sito Drupal dismesso, tenuto in sola lettura, il sito WordPress e
+la webapp, in quest'ordine. Si aprono in una scheda nuova, e gli indirizzi vengono dalla
+configurazione dell'ambiente. Dalla stessa dashboard sono state tolte le incongruenze catastali,
+che al cliente non servono più.
 
 ## Perché
 
@@ -38,15 +40,22 @@ sempre solo su catasto» (Giuseppe Bonfanti, call del 15/12/2026, 00:22:33).
   il sito WordPress, ciascuno in una scheda nuova del browser. La card deve comparire davvero sulla
   dashboard: Nova vi mostra solo le card con `onlyOnDetail` a `false`, e la card del package ce
   l'ha a `true`.
+  - Verifica: [MainDashboardTest.php](../../../tests/Feature/Nova/MainDashboardTest.php) › `monta la card dei collegamenti esterni`, `compare sulla dashboard e non solo nelle detail view`
 - <a id="r2"></a>**R2** — Ogni indirizzo viene dalla configurazione dell'ambiente: nessuno è scritto
   nel codice, perché locale, dev, UAT e produzione puntano a sistemi diversi.
+  - Verifica: [MainDashboardTest.php](../../../tests/Feature/Nova/MainDashboardTest.php) › `mostra i tre collegamenti configurati`
 - <a id="r3"></a>**R3** — Un indirizzo non configurato non produce un collegamento, invece di
   mostrarne uno che non porta da nessuna parte; se non ne è configurato nessuno dei tre, la card non
   compare affatto.
+  - Verifica: [MainDashboardTest.php](../../../tests/Feature/Nova/MainDashboardTest.php) › `salta il collegamento il cui indirizzo non è configurato`, `non si autorizza quando non ha nessun collegamento da mostrare`
 - <a id="r4"></a>**R4** — La card è visibile a chiunque entri in Nova, senza distinzione di ruolo,
   come le altre card della dashboard.
-- <a id="r5"></a>**R5** — Il titolo della card e le etichette dei tre collegamenti esistono in
-  italiano e in inglese.
+  - Verifica: [MainDashboardTest.php](../../../tests/Feature/Nova/MainDashboardTest.php) › `si costruisce senza errori per ogni ruolo che entra in Nova`
+- <a id="r5"></a>**R5** — Le etichette dei tre collegamenti esistono in italiano e in inglese. La
+  card non ha titolo.
+  - Verifica: [TranslationKeysTest.php](../../../tests/Unit/TranslationKeysTest.php) › `ha in en e it ogni chiave convertita, con il testo italiano di oggi`
+- <a id="r6"></a>**R6** — La dashboard non mostra più le incongruenze catastali.
+  - Verifica: [MainDashboardTest.php](../../../tests/Feature/Nova/MainDashboardTest.php) › `non mostra più le incongruenze catastali`
 
 ## Rischi
 
@@ -80,11 +89,16 @@ sempre solo su catasto» (Giuseppe Bonfanti, call del 15/12/2026, 00:22:33).
 
 Previsti, in questo repo:
 
-- `config/forestas.php` — il gruppo `links` con le tre chiavi `legacy`, `webapp` e `website`;
-  quest'ultima ripiega su `FORESTAS_WEBSITE_URL`, la variabile del QR code, quando la sua è vuota
-- `.env-example` e `.env-deploy` — le variabili corrispondenti, vuote
-- `app/Nova/Cards/` — la sottoclasse della card generica del package, con `onlyOnDetail` a `false`
-- `app/Nova/Dashboards/Main.php` — il montaggio della card
-- `lang/it.json`, `lang/en.json` — le etichette
+- `config/forestas.php` — il gruppo `links` con le tre chiavi `legacy`, `webapp` e `website`
+- `.env-example` e `.env-deploy` — le tre variabili, con
+  `FORESTAS_LINKS_WEBSITE="${FORESTAS_WEBSITE_URL}"` subito dopo la variabile del QR code:
+  l'interpolazione la risolve phpdotenv, leggendo dall'alto
+- `app/Nova/Cards/PlatformLinksCard.php` — la sottoclasse della card generica del package, con
+  `onlyOnDetail` a `false`, larghezza `1/3` e nessun titolo
+- `app/Nova/Dashboards/Main.php` — il montaggio della card in testa, e la rimozione delle
+  incongruenze catastali
+- `lang/it.json`, `lang/en.json` — le tre etichette
+- `tests/Feature/Nova/MainDashboardTest.php` — i test della card
 
-Nel submodule `wm-package`: il titolo della card, descritto nella sua overview.
+Nel submodule `wm-package`: la card generica e il titolo opzionale, descritti nella sua overview.
+Il puntatore del submodule si bumpa dopo il merge di quel branch.

@@ -114,6 +114,9 @@ only)')`, `__('Web app')`, `__('Website')`.
 
 ### Task 2: il montaggio sulla dashboard
 
+⚠️ Eseguito diversamente: vedi [notes.md](notes.md#task-2--la-card-sta-in-testa-non-in-coda).
+
+
 **File**
 - Modifica: `app/Nova/Dashboards/Main.php`
 - Test: `tests/Feature/Nova/MainDashboardTest.php`
@@ -165,6 +168,9 @@ dismesso e riservato ([rischio del basic auth](overview.md#rischi)).
 `vendor/bin/pest tests/Unit/TranslationKeysTest.php tests/Feature/Nova/MainDashboardTest.php`
 
 ### Task 4: il puntatore del submodule
+
+⚠️ Non eseguito in questa sessione: vedi [notes.md](notes.md#task-4--il-puntatore-del-submodule).
+
 
 - [ ] **Passo 1: il package va mergiato per primo**
 

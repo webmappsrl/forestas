@@ -5,32 +5,37 @@
 
 ## Modifiche ai requisiti
 
-### 2026-12-16 — la card non ha titolo, e non si chiama più «esterni»
-- **Chiede:** dev, a implementazione finita
-- **Cosa cambia rispetto a [R2](overview.md#r2):** l'overview approvata dava alla card il titolo
-  «Collegamenti esterni». Il dev ha fatto notare che esterni non lo sono — legacy, web app e sito
-  sono pezzi della stessa piattaforma — e ha scelto di non avere nessun titolo. La classe si chiama
-  `PlatformLinksCard`, non `ExternalLinksCard`, e le chiavi di traduzione del titolo sono state
-  tolte da `lang/it.json` e `lang/en.json`.
-- **Cosa è costato:** il titolo vuoto non bastava, perché il componente del package ripiega su
-  «API Links» quando non gli arriva niente. Nel package l'intestazione è diventata condizionale
-  (`v-if`), con un test che tiene distinto il titolo vuoto dal titolo assente.
+### 2026-12-16 — la card non ha titolo
+- **Requisito:** [R5](overview.md#r5)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Testo nuovo:**
+  > Le etichette dei tre collegamenti esistono in italiano e in inglese. La card non ha titolo.
 
-### 2026-12-16 — la card sta in testa alla dashboard
-- **Chiede:** dev
-- **Cosa cambia rispetto al piano:** era montata in coda, dopo le card del Catasto. Ora è la prima.
-- **Perché:** è il punto da cui si raggiungono gli altri sistemi, e chi entra ci passa prima di
-  mettersi a lavorare.
+  In approvazione la card si intitolava «Collegamenti esterni». Il dev ha fatto notare che esterni
+  non lo sono — legacy, sito e webapp sono pezzi della stessa piattaforma — e ha scelto di non
+  avere nessun titolo. Di conseguenza la classe si chiama `PlatformLinksCard`, non
+  `ExternalLinksCard`, e le chiavi del titolo sono sparite dai due file di lingua. Il titolo vuoto
+  da solo non bastava: il componente del package ripiegava su «API Links», e lì l'intestazione è
+  diventata condizionale.
 
 ### 2026-12-16 — via le incongruenze catastali dalla dashboard
-- **Chiede:** dev, durante l'implementazione («togli la card incongruenze catastali non serve più»)
-- **Cosa cambia:** `TrailRegistryInconsistenciesCard` non è più montata in `Main::cards()`. È
-  fuori dall'ambito dichiarato in [overview.md](overview.md), che parlava solo di aggiungere i
-  collegamenti: è una modifica chiesta a parte e portata in questa stessa PR.
-- **Cosa resta:** la card vive nel package e gli altri shard continuano a usarla; qui è solo
-  smontata, e un test lo verifica.
+- **Requisito:** [R6](overview.md#r6)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Testo nuovo:**
+  > La dashboard non mostra più le incongruenze catastali.
+
+  Chiesto a lavoro avviato, fuori dall'ambito dichiarato in [overview.md](overview.md): «togli la
+  card incongruenze catastali non serve più». `TrailRegistryInconsistenciesCard` non è più montata
+  in `Main::cards()`; resta nel package, dove la usano gli altri shard.
 
 ## Divergenze dal piano, task per task
+
+### Task 2 — la card sta in testa, non in coda
+Il piano la montava dopo le card del Catasto. Su richiesta del dev è la prima: è il punto da cui si
+raggiungono gli altri sistemi, e chi entra nel catasto ci passa prima di mettersi a lavorare. Le tre
+card sono tutte `1/3` e stanno su una riga sola.
 
 ### Task 4 — il puntatore del submodule
 Non eseguito, e non è una divergenza dal piano ma il suo ordine: il bump si fa quando il branch del
