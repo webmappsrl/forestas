@@ -25,7 +25,7 @@ beforeEach(function () {
 
 function exifLimitFixture(): string
 {
-    return base_path('tests/fixtures/exif-fileinfo-limit.jpg');
+    return base_path('tests/Fixtures/exif-fileinfo-limit.jpg');
 }
 
 it('recovers the exif orientation of a photo that breaks libmagic', function () {

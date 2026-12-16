@@ -132,7 +132,7 @@ In forestas:
 - `tests/Feature/EcTrack/UniqueUpdateEcTrackAwsJobTest.php`,
   `tests/Feature/EcTrack/RelatedTrackCardsRefreshTest.php`
 - `tests/Feature/Import/AttachmentsImportTest.php`
-- `tests/Feature/Media/ExifFileinfoPhotoTest.php`, `tests/fixtures/exif-fileinfo-limit.jpg`
+- `tests/Feature/Media/ExifFileinfoPhotoTest.php`, `tests/Fixtures/exif-fileinfo-limit.jpg`
 - `tests/Unit/UpdateEcTrackAwsJobArchTest.php`
 - `docs/knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md`
 - `CLAUDE.md` — riga nella tabella «Conoscenza»

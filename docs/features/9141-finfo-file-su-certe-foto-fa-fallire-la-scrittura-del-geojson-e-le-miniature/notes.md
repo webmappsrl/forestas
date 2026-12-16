@@ -107,7 +107,7 @@ Zero righe nuove in `failed_jobs`. `forestas/tracks/234.json` su MinIO ha `lastM
   fa per gli `UntilProcessing`: un job rimandato indietro da `WithoutOverlapping` fino a esaurire
   i tentativi avrebbe tenuto la traccia bloccata fino a 600 s. Test
   `frees the track when the pending job fails before starting`.
-- **La foto di prova è copiata anche in `tests/fixtures/`**, così il test di forestas non dipende
+- **La foto di prova è copiata anche in `tests/Fixtures/`**, così il test di forestas non dipende
   da un file del package; il numero di conversion viene da `getThumbnailSizes()` e non è scritto
   a mano.
 
