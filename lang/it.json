@@ -156,5 +156,8 @@
     "Validation: registration completed": "Iter di accatastamento completato (inserito nel catasto regionale)",
     "Validation: validated stage by stage": "Tracciato validato tappa per tappa",
     "Validation: complete and managed": "Tracciato completo e gestito",
-    "Keeper tracks": "Track custode"
+    "Keeper tracks": "Track custode",
+    "Legacy site (read only)": "Sito legacy (sola lettura)",
+    "Website": "Sito web",
+    "Webapp": "Webapp"
 }
