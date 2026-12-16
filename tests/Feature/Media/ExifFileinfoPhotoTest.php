@@ -21,6 +21,22 @@ beforeEach(function () {
     config(['filesystems.disks.s3.region' => 'eu-west-1', 'filesystems.disks.wmfe.region' => 'eu-west-1']);
     Storage::fake('wmfe');
     Storage::fake('s3');
+
+    // Il test ha senso solo dove la foto fa fallire libmagic, come sui server di forestas (libmagic
+    // 545). Altrove finfo la descrive senza errore, spatie/image segue un'altra strada e il test non
+    // proverebbe niente: si salta, come i test gemelli del package.
+    $message = '';
+    set_error_handler(function (int $level, string $text) use (&$message): bool {
+        $message = $text;
+
+        return true;
+    });
+    finfo_file(finfo_open(FILEINFO_RAW), exifLimitFixture());
+    restore_error_handler();
+
+    if (! str_starts_with($message, 'finfo_file(): Failed identify data')) {
+        $this->markTestSkipped('La libmagic di questo PHP non emette il warning su exif-fileinfo-limit.jpg');
+    }
 });
 
 function exifLimitFixture(): string
