@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Jobs\RefreshRelatedTrackCardsJob;
+use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use App\Models\EcTrack;
 use App\Services\Import\SardegnaSentieriImportService;
 use App\Support\RelatedTrackCards;
@@ -12,7 +13,6 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Wm\WmPackage\Jobs\BuildAppPoisGeojsonJob;
 use Wm\WmPackage\Jobs\TaxonomyWhere\RegenerateTaxonomyWhereOutputsJob;
-use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 use Wm\WmPackage\Jobs\UpdateAppConfigJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\TaxonomyTerm;
@@ -32,7 +32,7 @@ beforeEach(function () {
     // Sostituisce il fake di TestCase: la lista deve ripeterne i job.
     Bus::fake([
         RefreshRelatedTrackCardsJob::class,
-        UpdateEcTrackAwsJob::class,
+        UniqueUpdateEcTrackAwsJob::class,
         UpdateAppConfigJob::class,
         BuildAppPoisGeojsonJob::class,
         RegenerateTaxonomyWhereOutputsJob::class,
@@ -89,9 +89,9 @@ it('riscrive i file delle sole tracce che mostrano quella modificata', function 
 
     (new RefreshRelatedTrackCardsJob($changed->id))->handle();
 
-    Bus::assertDispatched(UpdateEcTrackAwsJob::class, 1);
-    Bus::assertDispatched(UpdateEcTrackAwsJob::class, fn ($job) => $job->getEcTrack()->id === $viewer->id);
-    Bus::assertNotDispatched(UpdateEcTrackAwsJob::class, fn ($job) => $job->getEcTrack()->id === $other->id);
+    Bus::assertDispatched(UniqueUpdateEcTrackAwsJob::class, 1);
+    Bus::assertDispatched(UniqueUpdateEcTrackAwsJob::class, fn ($job) => $job->getEcTrack()->id === $viewer->id);
+    Bus::assertNotDispatched(UniqueUpdateEcTrackAwsJob::class, fn ($job) => $job->getEcTrack()->id === $other->id);
 });
 
 it('non accoda nulla se la traccia non è fra i correlati di nessuno', function () {
@@ -99,7 +99,7 @@ it('non accoda nulla se la traccia non è fra i correlati di nessuno', function 
 
     (new RefreshRelatedTrackCardsJob($alone->id))->handle();
 
-    Bus::assertNotDispatched(UpdateEcTrackAwsJob::class);
+    Bus::assertNotDispatched(UniqueUpdateEcTrackAwsJob::class);
 });
 
 it('parte quando cambia un dato della card: nome, codice, lunghezza', function () {
@@ -109,7 +109,7 @@ it('parte quando cambia un dato della card: nome, codice, lunghezza', function (
     $track->fresh()->update(['name' => ['it' => 'Nome nuovo']]);
     Bus::assertDispatched(RefreshRelatedTrackCardsJob::class, fn ($job) => $job->trackId === $track->id);
 
-    Bus::fake([RefreshRelatedTrackCardsJob::class, UpdateEcTrackAwsJob::class]);
+    Bus::fake([RefreshRelatedTrackCardsJob::class, UniqueUpdateEcTrackAwsJob::class]);
     releaseCardLocks();
     $fresh = $track->fresh();
     $fresh->update(['properties' => [...$fresh->properties, 'manual_data' => ['distance' => 12.5]]]);

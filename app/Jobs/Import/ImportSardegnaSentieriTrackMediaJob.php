@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Jobs\Import;
 
+use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use App\Models\EcTrack;
 use App\Services\Import\SardegnaSentieriMediaSyncService;
 use App\Support\RelatedTrackCards;
@@ -13,7 +14,6 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Queue\SerializesModels;
-use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 
 class ImportSardegnaSentieriTrackMediaJob implements ShouldQueue
 {
@@ -78,7 +78,7 @@ class ImportSardegnaSentieriTrackMediaJob implements ShouldQueue
         // Subito dopo le foto e prima dei file pesanti: EcTrackResource deve includere gli URL media,
         // e lo scaricamento di allegati e video (fino a 78 MB) può portare il job a sforare il timeout:
         // l'upload AWS non deve restarne travolto.
-        UpdateEcTrackAwsJob::dispatch($track);
+        UniqueUpdateEcTrackAwsJob::dispatch($track);
 
         $sync->syncImportedFiles($track, SardegnaSentieriMediaSyncService::ATTACHMENTS_COLLECTION, $this->attachments);
         $sync->syncImportedFiles($track, SardegnaSentieriMediaSyncService::VIDEOS_COLLECTION, $this->videos);
@@ -86,7 +86,7 @@ class ImportSardegnaSentieriTrackMediaJob implements ShouldQueue
         // Seconda scrittura, a contenuto completo: la prima e' avvenuta prima dei file pesanti e
         // porta solo le foto, quindi allegati e video non entrerebbero mai nel file — fino al
         // giro di import successivo, che li troverebbe gia' scaricati e non riscriverebbe niente.
-        UpdateEcTrackAwsJob::dispatch($track);
+        UniqueUpdateEcTrackAwsJob::dispatch($track);
 
         // Le card delle tracce vicine: le foto si sincronizzano dentro `withoutRefresh()`,
         // contando sulla passata di fine import. Ma questo job gira fuori dal batch, e se le foto
@@ -108,7 +108,7 @@ class ImportSardegnaSentieriTrackMediaJob implements ShouldQueue
         $track = EcTrack::query()->find($this->ecTrackId);
 
         if ($track !== null) {
-            UpdateEcTrackAwsJob::dispatch($track);
+            UniqueUpdateEcTrackAwsJob::dispatch($track);
         }
     }
 }
