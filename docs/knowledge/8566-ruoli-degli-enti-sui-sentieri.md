@@ -13,9 +13,10 @@ Come un ente si collega a un sentiero con un ruolo, da dove si fa in Nova e cosa
   `complesso_forestale`) e `custode` (oc:8566), che Drupal non ha. Il custode è il soggetto del
   format FORES_02 che si prende cura di uno o più sentieri; nell'istanza del SUS è
   `keeping_subjects`, e l'operatore lo collega a mano a un ente dopo l'approvazione.
-- Su dev e UAT `sardegnasentieri:import --reset` delle 06:00 svuota `enteables` e la riempie da
-  Drupal: i collegamenti fatti a mano, custode compreso, spariscono. In produzione l'import non ci
-  sarà.
+- `sardegnasentieri:import --reset` svuota `enteables` e la riempie da Drupal: i collegamenti
+  fatti a mano, custode compreso, spariscono. Fino a oc:9139 succedeva su dev e UAT ogni giorno
+  alle 06:00; oggi nessun ambiente importa da solo, e in produzione l'import non si lancia
+  ([ambienti-e-import.md](ambienti-e-import.md)).
 
 ### In Nova
 

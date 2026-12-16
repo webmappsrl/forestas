@@ -203,7 +203,7 @@ shard si allinea da solo al primo import. Il sito no: tre elementi pubblicati ch
 doppione in bozza restano su `-2` finché non si liberano a mano gli indirizzi puliti delle bozze.
 Si fa una volta sola, dopo il deploy, che riavvia già Horizon (`scripts/deploy.sh`). Dall'host:
 
-1. **Import.** Si aspetta quello delle 06:00, o lo si lancia subito:
+1. **Import.** Lo si lancia a mano (da oc:9139 nessun import parte da solo):
    `docker exec php-forestasuat php artisan sardegnasentieri:import --reset`. Fa il backup del DB,
    svuota e reimporta; il comando accoda e ritorna. L'import è finito quando
    `storage/logs/import-AAAA-MM-GG.log` ha la riga

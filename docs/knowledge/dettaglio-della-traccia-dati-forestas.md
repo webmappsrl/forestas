@@ -95,7 +95,7 @@ senza cambiare forma (decisione del dev, oc:8959).
 L'id del nodo Drupal esce come `forestas.sardegnasentieri_id`, e con lo stesso nome, piatto, nel
 `_source` di ogni traccia dell'indice Elasticsearch (`App\Models\EcTrack::toSearchableArray()`,
 `null` se la traccia non viene da Drupal); fuori da `forestas` non esce. È la chiave stabile della
-traccia per il WordPress: l'id dello shard su dev e UAT cambia a ogni reset notturno, e con il nid
+traccia per il WordPress: l'id dello shard cambia a ogni `--reset` (fino a oc:9139, su dev e UAT ogni notte), e con il nid
 il WordPress aggancia segnalazioni e recensioni, importa quelle ricevute da Drupal (che indicano il
 sentiero con il nid) e tiene stabili gli slug delle pagine con lo stesso nome. All'inizio di oc:8959
 era stato tolto dal dettaglio perché «Drupal verrà spento»: è tornato su richiesta del WordPress,
@@ -142,8 +142,8 @@ del package è `App\Models\EcTrack`, come su camminiditalia e maphub; la regola 
   shard, oc:8953), `skip_dem_jobs`, `classificazioni_anomale`, `enti_mancanti`,
   `deleted_from_source`; fuori da `forestas`, `sardegnasentieri_id`, poi rimesso (sotto).
 - **`sardegnasentieri_id` torna, in `forestas` e nell'indice** (oc:8959, 2026-11-13): il WordPress
-  lo usa come chiave stabile della traccia, perché l'id dello shard su dev e UAT cambia a ogni
-  reset notturno. Stesso nome nei POI. Gli altri id di Drupal restano fuori.
+  lo usa come chiave stabile della traccia, perché l'id dello shard su dev e UAT cambiava a ogni
+  reset notturno, e cambia ancora a ogni `--reset`. Stesso nome nei POI. Gli altri id di Drupal restano fuori.
 - **I POI vicini non ci sono** (oc:8959): i POI del dettaglio sono un pezzo a parte, dai dati di
   `pois.geojson`.
 - **`EC_TRACK_MODEL` al modello di forestas** (oc:8959): è il default del package e degli altri

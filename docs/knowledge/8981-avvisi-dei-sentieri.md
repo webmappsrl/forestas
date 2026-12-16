@@ -54,10 +54,11 @@ Come un operatore pubblica l'avviso di un sentiero e come il sito WordPress lo l
 
 - **`published_at` è l'ultimo aggiornamento del testo italiano**, non la prima pubblicazione:
   correggere un refuso riporta l'avviso in cima. È in UTC (`+00:00`): il sito converte l'ora.
-- **Su UAT gli avvisi si perdono ogni mattina alle 06:00**, con il reset notturno che tronca
-  `ec_tracks`, e `track_id` cambia per il `RESTART IDENTITY`: un avviso inserito per prova non
-  sopravvive alla notte, e un `track_id` tenuto in cache a cavallo delle 06:00 punta a un altro
-  sentiero.
+- **Gli avvisi si perdono solo con un `sardegnasentieri:import --reset` lanciato a mano**, che
+  tronca `ec_tracks`; `track_id` cambia per il `RESTART IDENTITY`, quindi un `track_id` tenuto in
+  cache prima di un reset punta a un altro sentiero. Fino a oc:9139 succedeva su UAT ogni mattina
+  alle 06:00; oggi nessun ambiente importa da solo
+  ([ambienti-e-import.md](ambienti-e-import.md)).
 - **Il sito deve distinguere un errore dell'API (5xx, timeout) da un elenco vuoto**: «nessun
   avviso» mostrato per un errore sembra un'informazione corretta.
 
@@ -72,7 +73,8 @@ Come un operatore pubblica l'avviso di un sentiero e come il sito WordPress lo l
 - **API in Forestas e pubblica** (oc:8981, dev 17/11): serve al solo sito di Forestas; i dati sono
   già pubblici nel dettaglio della traccia.
 - **Perdita notturna su UAT accettata** (oc:8981, dev 17/11), come per l'inclusività
-  ([classificazioni-e-inclusivita.md](classificazioni-e-inclusivita.md)).
+  ([classificazioni-e-inclusivita.md](classificazioni-e-inclusivita.md)). Il reset notturno non
+  esiste più da oc:9139.
 
 ## Come ci siamo arrivati
 

@@ -21,7 +21,7 @@ quei campi segnala differenze attese.
 Mentre `scripts/drupal-dump-reload.sh` ricarica la copia, il lock `storage/drupal-dump/reload.lock`
 ferma l'import: il comando salta il giro, i job si rimettono in coda dopo dieci minuti. Il lock si
 toglie solo a ricarica riuscita; oltre le due ore il comando esce in errore, perché un import fermo
-in silenzio non lo noterebbe nessuno. Anche nell'import orario il comando controlla prima che la
+in silenzio non lo noterebbe nessuno. Anche senza `--reset` il comando controlla prima che la
 copia abbia sentieri e POI: con liste vuote marcherebbe ogni record come sparito alla fonte.
 
 ### Dove sta
@@ -623,8 +623,9 @@ WHERE t.vid = 'tipologia_poi' AND t.langcode = 'it';
   produzione serve sempre; in locale è un'opzione, e un container sempre acceso occuperebbe la
   porta 3307 del tunnel verso UAT. In produzione però non è previsto nessun import (oc:8999):
   lì la copia non serve all'import.
-- **Ritardo di un giorno accettato** (oc:8900): finché Drupal è vivo una modifica fatta lì arriva
-  dopo il dump giornaliero e non entro un'ora; su UAT l'import gira già una volta al giorno.
+- **Ritardo di un giorno accettato** (oc:8900): finché Drupal era vivo una modifica fatta lì
+  arrivava dopo il dump giornaliero e non entro un'ora; su UAT l'import girava già una volta al
+  giorno. Dal 14/12/2026 Drupal è congelato e l'import si lancia solo a mano (oc:9139).
 - **Caricamento solo dallo script** (oc:8705): una strada sola, che crea anche `readonly` con il
   solo `SELECT`; la copia è una fonte da leggere, e una query sbagliata non deve poterla
   modificare.
@@ -661,8 +662,9 @@ WHERE t.vid = 'tipologia_poi' AND t.langcode = 'it';
   cliente le chiederà, si riaggiungono. Un nodo con la lingua originale in bozza resta fuori anche
   se ha una traduzione pubblicata: nello shard ogni nodo è costruito attorno alla lingua originale.
 - **Nessun import in produzione** (oc:8999): l'import serve a tenere dev e UAT allineati a Drupal
-  durante il lavoro; in produzione resterà l'ultima copia importata. Lo schedule orario di
-  `routes/console.php` (oc:8489) resta nel codice, con la nota che al passaggio va spento.
+  durante il lavoro; in produzione resterà l'ultima copia importata. Con oc:9139 lo scheduling di
+  `routes/console.php` è stato tolto del tutto, su ogni ambiente: vedi
+  [ambienti-e-import.md](ambienti-e-import.md).
 
 ## Come ci siamo arrivati
 

@@ -10,7 +10,9 @@ return [
     | Distanza in metri entro cui due percorsi si considerano vicini e quindi
     | correlati. Lo leggono i blocchi di CalculateNearbyTracksJob
     | (CalculateNearbyTracksChunkJob) a fine import. Va letto da
-    | qui e non con env(): il deploy esegue `php artisan optimize`.
+    | qui e non con env(): con la configurazione in cache
+    | (`php artisan optimize`) env() fuori da config/ restituisce null.
+    | Oggi il deploy non la mette in cache (oc:9142).
     |
     */
 
