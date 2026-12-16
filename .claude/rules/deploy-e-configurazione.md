@@ -8,13 +8,18 @@ paths:
 # Trappole: deploy e configurazione
 
 - **Il deploy è uno solo per tutti gli ambienti, `scripts/deploy.sh`**: `deploy_dev.sh` e
-  `deploy_prod.sh` sono rimandi con il nome storico, e non vanno riempiti di passi propri. La vecchia
-  copia di `deploy_prod.sh` lasciava il sito in manutenzione al primo passo fallito (`php artisan
-  down` con `set -e`) e congelava la configurazione con `php artisan optimize` (oc:9142)
+  `deploy_prod.sh` sono rimandi con il nome storico, e non vanno riempiti di passi propri (oc:9142)
+- **Non togliere il `trap … ERR` dopo `php artisan down` in `deploy.sh`**: con `set -e` un passo
+  fallito dopo la manutenzione chiuderebbe lo script prima di `php artisan up`, e il sito resterebbe
+  in 503 finché qualcuno non se ne accorge (oc:9142)
+- **Il deploy non mette in cache la configurazione** (`deploy.sh` fa `optimize:clear` e
+  `config:clear`): un `.env` modificato vale dalla richiesta successiva, mentre i worker di Horizon
+  lo leggono solo quando ripartono, cioè al deploy. `env()` si usa comunque solo nei file di
+  `config/`: se un giorno si aggiungesse `php artisan optimize`, fuori da lì restituirebbe null (oc:9142)
 - **Se il `.env` del server perde `WM_TRAIL_REGISTRY_ENABLED`**, route e Nova resource del Catasto
-  spariscono mentre la tabella resta piena di dati, e il SUS riceve 404. **Se il Catasto smette di rispondere
-  senza motivo apparente, la causa va cercata qui per prima.** Una verifica automatica al deploy è
-  stata valutata e scartata: rischio accettato consapevolmente (oc:8492)
+  spariscono mentre la tabella resta piena di dati, e il SUS riceve 404. **Se il Catasto smette di
+  rispondere senza motivo apparente, la causa va cercata qui per prima.** Una verifica automatica
+  al deploy è stata valutata e scartata: rischio accettato consapevolmente (oc:8492)
 - **Non impostare `EC_TRACK_MODEL=Wm\WmPackage\Models\EcTrack` nel `.env`**: il package userebbe il
   suo modello al posto di `App\Models\EcTrack`, e il dettaglio su AWS perderebbe `properties.forestas`
   costruito da forestas, oltre a inclusività nell'indice e legami traccia-layer. La variabile va

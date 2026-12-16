@@ -1,7 +1,8 @@
 #!/bin/bash
-# Deploy di dev e di UAT, dentro il container PHP dello shard. Lo lanciano i
-# workflow di GitHub Actions (deploy-dev.yml, deploy-uat.yml) dopo il `git pull`
-# sull'host; si puo' lanciare anche a mano: docker exec php-<APP_NAME> bash scripts/deploy.sh
+# Il deploy di ogni ambiente, dentro il container PHP dello shard. Su dev e UAT lo
+# lanciano i workflow di GitHub Actions (deploy-dev.yml, deploy-uat.yml) dopo il
+# `git pull` sull'host; si puo' lanciare anche a mano: docker exec php-<APP_NAME> bash scripts/deploy.sh
+# deploy_dev.sh e deploy_prod.sh sono rimandi a questo script con il nome storico.
 set -e
 
 echo "Deployment started ..."
@@ -16,6 +17,13 @@ git submodule update --init wm-package
 # Enter maintenance mode or return true
 # if already is in maintenance mode
 (php artisan down) || true
+
+# Se un passo dopo la manutenzione fallisce, il sito torna su comunque: con set -e lo
+# script uscirebbe prima di `php artisan up`, lasciandolo in 503 (oc:9142). Su PostgreSQL
+# ogni migrazione gira in una transazione, quindi una fallita non lascia lo schema a meta'.
+# Il deploy resta fallito: il trap non cambia il codice di uscita, il workflow va in rosso
+# e Slack lo segnala.
+trap 'echo "Deploy fallito: riporto il sito fuori dalla manutenzione"; php artisan up' ERR
 
 # Install composer dependencies
 composer install  --no-interaction --prefer-dist --optimize-autoloader

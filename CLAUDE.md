@@ -64,7 +64,7 @@ Regole path-scoped, si caricano quando tocchi i file corrispondenti:
 | Import da Sardegna Sentieri, `--reset`, troncamento notturno | [.claude/rules/import-sardegna-sentieri.md](.claude/rules/import-sardegna-sentieri.md) |
 | Nova: gate, menu, trait, policy | [.claude/rules/nova.md](.claude/rules/nova.md) |
 | Test e isolamento del database | [.claude/rules/test.md](.claude/rules/test.md) |
-| Deploy, configurazione congelata, CI, licenza Nova | [.claude/rules/deploy-e-configurazione.md](.claude/rules/deploy-e-configurazione.md) |
+| Deploy, `.env` e cache della configurazione, CI, licenza Nova | [.claude/rules/deploy-e-configurazione.md](.claude/rules/deploy-e-configurazione.md) |
 
 Le trappole del dominio Catasto Sentieri stanno nel package: sezione «Trappole» di
 `wm-package/docs/resources/TrailRegistry.md`.
