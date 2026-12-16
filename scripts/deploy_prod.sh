@@ -1,21 +1,4 @@
 #!/bin/bash
-set -e
-
-echo "Prod deployment started ..."
-
-php artisan down
-
-git submodule update --init --recursive
-
-composer install --no-interaction --prefer-dist --optimize-autoloader
-
-php artisan optimize
-
-php artisan migrate --force
-
-# gracefully terminate laravel horizon
-php artisan horizon:terminate
-
-php artisan up
-
-echo "Deployment finished!"
+# Nome storico: il deploy e' uno solo per tutti gli ambienti, scripts/deploy.sh.
+# Qui non vanno passi propri (oc:9142).
+exec bash "$(dirname "$0")/deploy.sh" "$@"

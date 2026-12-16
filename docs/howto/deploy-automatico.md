@@ -19,8 +19,9 @@ Il workflow riutilizzabile `deploy.yml` si collega al server via SSH e fa, sull'
 
 1. `git pull --ff-only` del branch e `git submodule update --init wm-package`;
 2. `docker compose build php horizon` (sempre: con la cache e' quasi istantanea) e `up -d php`;
-3. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, `migrate --force`, cache,
-   riavvio di Horizon, con il sito in manutenzione solo durante quei passi; poi `up -d horizon`;
+3. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, `migrate --force`, svuotamento delle cache,
+   riavvio di Horizon, con il sito in manutenzione solo durante quei passi, anche se uno fallisce
+   (oc:9142); poi `up -d horizon`;
 4. `scripts/wordpress-up.sh`, solo se il puntatore di `wp-forestas` e' cambiato;
 5. uno smoke test: `/up` e `/docs/api/sus` devono rispondere.
 
@@ -41,18 +42,17 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
   [messa-in-opera-wordpress-uat.md](messa-in-opera-wordpress-uat.md#bozze-fuori-dallimport-oc8999).
 - **Le variabili nuove nei `.env`** dei server.
 - **Il primo deploy delle versioni del JSON della traccia (oc:8997)**, su ogni server:
-  **prima del deploy**, scrivere nel `.env` del server `WMFE_TRACK_VERSIONS=legacy,v1`. Il deploy
-  esegue `php artisan optimize`, che congela la configurazione: una variabile aggiunta dopo non
-  viene letta, e senza di essa lo shard continua a scrivere il solo file senza versione, senza
-  nessun segnale. I file della `v1` nascono poi da soli al primo reset notturno; per vederli
+  **prima del deploy**, scrivere nel `.env` del server `WMFE_TRACK_VERSIONS=legacy,v1`. La
+  configurazione non è in cache, ma i worker di Horizon rileggono il `.env` solo quando ripartono,
+  cioè al deploy: senza la variabile lo shard continua a scrivere il solo file senza versione,
+  senza nessun segnale. I file della `v1` nascono poi da soli al primo reset notturno; per vederli
   subito si lancia una volta l'Action Nova «Update Tracks on AWS» sulla lista delle EC Tracce.
   Se su un server il reset notturno venisse spento (`SARDEGNASENTIERI_DAILY_RESET`), quell'Action
   diventerebbe obbligatoria dopo ogni deploy che introduce una versione nuova.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
-  1. **prima del deploy**, scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato
-     da `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Il deploy esegue
-     `php artisan optimize`, che congela la configurazione: una variabile aggiunta dopo non viene
-     letta, e senza token le rotte `api/v1/entes` rispondono 403;
+  1. scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato da
+     `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Lo legge ogni
+     richiesta, quindi vale subito; senza token le rotte `api/v1/entes` rispondono 403;
   2. **subito dopo il deploy, prima del prossimo import** (orario sul dev, alle 06:00 su UAT),
      creare l'indice della ricerca degli enti, altrimenti `api/v1/entes/search` risponde 503:
      `docker exec php-forestas php artisan scout:import "App\Models\Ente"`.
@@ -72,8 +72,6 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
 
 - **Prima del deploy**, nel `.env` del server: `WM_PRINT_QUEUE=print` (è anche il default). Il supervisor
   `print` di Horizon c'è sempre; `WM_PRINT_ENABLED` non esiste più e, se è rimasta nel `.env`, si può togliere.
-  Dove la configurazione è congelata (`php artisan optimize` di `deploy_prod.sh`), un cambio di queste
-  variabili vale solo dal deploy successivo.
 - **Il primo deploy ricostruisce l'immagine** (TeX Live): qualche minuto, entro il `command_timeout`
   di 30m del workflow. Dai deploy successivi la build usa la cache.
 - Sull'host servono Docker Compose >= 2.17 (`additional_contexts`) e `bash` (lo script remoto usa

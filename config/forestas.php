@@ -8,9 +8,9 @@ return [
     |--------------------------------------------------------------------------
     |
     | Usata da SardegnaSentieriSeeder per creare team@webmapp.it. Se vuota il
-    | seeder non crea l'utente. Va letta da qui e non con env(): il deploy
-    | esegue `php artisan optimize`, che congela la configurazione e rende
-    | env() nulla.
+    | seeder non crea l'utente. Va letta da qui e non con env(): con la
+    | configurazione in cache (`php artisan optimize`) env() fuori da config/
+    | restituisce null. Oggi il deploy non la mette in cache (oc:9142).
     |
     */
 
@@ -23,9 +23,7 @@ return [
     |
     | Segreto condiviso con il sito WordPress per le rotte che chiama (oggi
     | `api/v1/entes`), verificato da VerifyWpApiToken. Vuoto: le rotte rispondono
-    | 403. Va impostato nel
-    | `.env` prima del deploy: `php artisan optimize` congela la
-    | configurazione, e una variabile aggiunta dopo non viene letta.
+    | 403. Va impostato nel `.env` del server.
     |
     */
 
