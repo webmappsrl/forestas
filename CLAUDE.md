@@ -1,7 +1,8 @@
 # Forestas — CLAUDE.md
 
-Backend Laravel per FoReSTAS (Sardegna). Stack: Laravel 12, PHP 8.4 nel container (`composer.json`
-richiede `^8.2`), PostgreSQL + PostGIS, Nova 5.7.6, Elasticsearch 8, Redis, Horizon.
+Backend Laravel per FoReSTAS (Sardegna). Stack: Laravel 12, PHP 8.4 (`composer.json` richiede
+`^8.4`, imposto da `spatie/image` 3.9.10+), PostgreSQL + PostGIS, Nova 5.7.6, Elasticsearch 8,
+Redis, Horizon.
 
 ## Regole che precedono tutte le altre
 
@@ -93,6 +94,7 @@ Le trappole del dominio Catasto Sentieri stanno nel package: sezione «Trappole�
 | Avvisi dei sentieri | il dato riusato (`not_accessible`), i campi nel tab Status di Nova, l'API pubblica `api/v1/avvisi` per il sito, data = ultimo aggiornamento del testo italiano, avvisi persi solo con `--reset` | [docs/knowledge/8981-avvisi-dei-sentieri.md](docs/knowledge/8981-avvisi-dei-sentieri.md) |
 | Stampa delle schede PDF | schede di sentieri e POI con la grafica di SARDEGNA Sentieri, opzione «Print PDF» dell'App, mappa dal servizio di wm-tiles (A4, zoom 18, colore del layer), QR code verso il sito WordPress, data di generazione, cosa serve nel `.env` | [docs/knowledge/8982-stampa-delle-schede-pdf.md](docs/knowledge/8982-stampa-delle-schede-pdf.md) |
 | Aree geografiche nell'import | il passo che porta le 39 aree di Geohub come Taxonomy Where, layer vuoti riempiti dal ricalcolo e overlay `generated`, `--only=aree`, ogni import che riscrive le aree, come tornare indietro, la foto originale di Geohub su aree e layer | [docs/knowledge/9001-aree-geografiche-nell-import.md](docs/knowledge/9001-aree-geografiche-nell-import.md) |
+| Job del GeoJSON e foto con Exif difettoso | `UniqueUpdateEcTrackAwsJob` al posto del job del package (un solo job in attesa per traccia), cosa resta senza deduplicazione, il revert a coda vuota, `spatie/image` ^3.9.10 e PHP ^8.4 per le miniature | [docs/knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md](docs/knowledge/9141-finfo-file-su-certe-foto-fa-fallire-la-scrittura-del-geojson-e-le-miniature.md) |
 
 Il dominio del Catasto Sentieri — tabelle, stati, service, comando, interfaccia — è documentato nel
 package: `wm-package/docs/resources/TrailRegistry.md`. Le pagine qui coprono solo la

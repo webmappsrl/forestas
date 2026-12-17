@@ -6,19 +6,23 @@ use App\Dto\Import\SardegnaSentieriImageManifest;
 use App\Jobs\Import\ImportSardegnaSentieriPoiMediaJob;
 use App\Jobs\Import\ImportSardegnaSentieriTrackMediaJob;
 use App\Jobs\RefreshRelatedTrackCardsJob;
+use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use App\Models\Ente;
 use App\Models\User;
 use App\Services\Import\SardegnaSentieriMediaSyncService;
 use App\Services\Import\Source\DrupalRecordReader;
 use App\Services\Import\Source\SardegnaSentieriDatabaseSource;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Cache\Repository as CacheRepository;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\Conversions\ConversionCollection;
 use Spatie\MediaLibrary\Downloaders\Downloader;
+use Spatie\MediaLibrary\HasMedia;
 use Spatie\Permission\Models\Role;
-use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcPoi;
 use Wm\WmPackage\Models\EcTrack;
@@ -256,7 +260,7 @@ it('il job dei punti di interesse mette video in videos e allegati in attachment
 });
 
 it('il job delle tracce mette video in videos e allegati in attachments', function () {
-    Bus::fake([UpdateEcTrackAwsJob::class]);
+    Bus::fake([UniqueUpdateEcTrackAwsJob::class]);
     $track = EcTrack::withoutEvents(fn () => EcTrack::query()->create([
         'name' => ['it' => 'Traccia'], 'properties' => [], 'app_id' => 1, 'user_id' => User::first()->id,
         'geometry' => DB::raw("ST_GeomFromText('LINESTRING(9.1 41.1, 9.2 41.2)', 4326)"),
@@ -274,7 +278,7 @@ it('il job delle tracce mette video in videos e allegati in attachments', functi
     expect($track->getMedia('attachments')->pluck('name')->all())->toBe(['Carta'])
         ->and($track->getMedia('videos')->pluck('name')->all())->toBe(['Clip'])
         ->and($track->getMedia('default'))->toHaveCount(0);
-    Bus::assertDispatched(UpdateEcTrackAwsJob::class);
+    Bus::assertDispatched(UniqueUpdateEcTrackAwsJob::class);
 });
 
 it('le miniature si registrano sulle immagini e non su allegati e video', function () {
@@ -305,26 +309,41 @@ it('riscrive il file della traccia dopo allegati e video, non solo dopo le foto'
     // sforare il timeout e la scrittura delle foto non deve restarne travolta. Il prezzo era che
     // allegati e video non entravano mai nel file, fino al giro di import successivo: serve una
     // seconda scrittura, a contenuto completo.
-    Bus::fake([UpdateEcTrackAwsJob::class]);
+    Bus::fake([UniqueUpdateEcTrackAwsJob::class]);
     $track = EcTrack::withoutEvents(fn () => EcTrack::query()->create([
         'name' => ['it' => 'Traccia'], 'properties' => [], 'app_id' => 1, 'user_id' => User::first()->id,
         'geometry' => DB::raw("ST_GeomFromText('LINESTRING(9.1 41.1, 9.2 41.2)', 4326)"),
     ]));
+
+    // Sotto Bus::fake il primo job non parte mai, e il suo lock di unicità scarterebbe il secondo
+    // dispatch. In coda reale il lock si libera quando il primo job parte (R4): lo si simula fra
+    // foto e file pesanti, rilasciandolo come fa il worker.
+    $sync = new class extends SardegnaSentieriMediaSyncService
+    {
+        public ?UniqueUpdateEcTrackAwsJob $firstJob = null;
+
+        public function syncImportedFiles(Model&HasMedia $model, string $collection, array $files): void
+        {
+            parent::syncImportedFiles($model, $collection, $files);
+            (new UniqueLock(app(CacheRepository::class)))->release($this->firstJob);
+        }
+    };
+    $sync->firstJob = new UniqueUpdateEcTrackAwsJob($track);
 
     (new ImportSardegnaSentieriTrackMediaJob(
         $track->id,
         [],
         [['url' => 'https://example.org/carta.pdf', 'title' => 'Carta', 'order' => 0]],
         [['url' => 'https://example.org/clip.mp4', 'title' => 'Clip', 'order' => 0]],
-    ))->handle(app(SardegnaSentieriMediaSyncService::class));
+    ))->handle($sync);
 
-    Bus::assertDispatchedTimes(UpdateEcTrackAwsJob::class, 2);
+    Bus::assertDispatchedTimes(UniqueUpdateEcTrackAwsJob::class, 2);
 });
 
 it('riscrive il file della traccia anche quando lo scaricamento dei file pesanti fallisce', function () {
     // L'ultimo tentativo fallito passa da `failed()`, timeout compresi: senza, una traccia le cui
     // foto sono arrivate resterebbe con un file vecchio perché il job è morto sui video.
-    Bus::fake([UpdateEcTrackAwsJob::class]);
+    Bus::fake([UniqueUpdateEcTrackAwsJob::class]);
     $track = EcTrack::withoutEvents(fn () => EcTrack::query()->create([
         'name' => ['it' => 'Traccia'], 'properties' => [], 'app_id' => 1, 'user_id' => User::first()->id,
         'geometry' => DB::raw("ST_GeomFromText('LINESTRING(9.1 41.1, 9.2 41.2)', 4326)"),
@@ -333,14 +352,14 @@ it('riscrive il file della traccia anche quando lo scaricamento dei file pesanti
     (new ImportSardegnaSentieriTrackMediaJob($track->id, [], [], []))
         ->failed(new RuntimeException('scaricamento non riuscito'));
 
-    Bus::assertDispatched(UpdateEcTrackAwsJob::class);
+    Bus::assertDispatched(UniqueUpdateEcTrackAwsJob::class);
 });
 
 it('aggiorna le card delle tracce vicine, che l import tiene spente durante le foto', function () {
     // Le foto si sincronizzano dentro `withoutRefresh()`, contando sulla passata di fine import.
     // Ma questo job gira fuori dal batch: se le foto di una traccia arrivano dopo quella passata,
     // i file delle tracce che la mostrano fra i correlati restano con la card vecchia.
-    Bus::fake([UpdateEcTrackAwsJob::class, RefreshRelatedTrackCardsJob::class]);
+    Bus::fake([UniqueUpdateEcTrackAwsJob::class, RefreshRelatedTrackCardsJob::class]);
     $track = EcTrack::withoutEvents(fn () => EcTrack::query()->create([
         'name' => ['it' => 'Traccia'], 'properties' => [], 'app_id' => 1, 'user_id' => User::first()->id,
         'geometry' => DB::raw("ST_GeomFromText('LINESTRING(9.1 41.1, 9.2 41.2)', 4326)"),
