@@ -17,7 +17,8 @@ use Wm\WmPackage\Nova\Fields\ImageCredits;
  * `default` e si distinguono per ordine: separarle richiederebbe di spostare i media esistenti.
  *
  * Tutti e tre permettono di scegliere un file già caricato (`enableExistingMedia()`, acceso da
- * `config/nova-media-library.php`): su Drupal lo stesso file è riferito da più contenuti.
+ * `config/nova-media-library.php`): su Drupal lo stesso file è riferito da più contenuti. Il campo
+ * «Immagine» dei layer resta quello del package, e la scelta la accende `App\Nova\Layer` (oc:9191).
  *
  * Trappole (wm-package/.claude/rules/nova.md): sui campi media si usa `singleMediaRules()`, mai
  * `rules()`, che valida l'intero array della collection e blocca ogni salvataggio del form;
