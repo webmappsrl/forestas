@@ -1,5 +1,5 @@
 > Ticket: oc:9191
-> Stato: approvata il 2026-12-18
+> Stato: chiusa il 2026-12-18 · approvata il 2026-12-18
 
 # Foto già caricate sull'immagine dei layer
 
@@ -37,13 +37,19 @@ Qui resta la prima frase: riusare sul layer una foto dei sentieri.
 ## Requisiti
 
 - <a id="r1"></a>**R1** — Sul campo «Immagine» di un layer c'è «Add Existing Media»; sul «Logo» no.
-  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `mostra «Add Existing Media» sull'immagine del layer, non sul logo`
+  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `mostra «Add Existing Media» sulla foto del layer, non sul logo`
 - <a id="r2"></a>**R2** — La foto scelta arriva sul layer come copia, con didascalia, autore e
   crediti del file scelto; la foto del sentiero resta dov'era.
-  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `tiene didascalia, autore e crediti sull'immagine del layer`, `copia sul layer la foto di un sentiero con didascalia, autore e crediti`
+  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `tiene didascalia, autore e crediti sulla foto del layer`
+  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `copia sul layer la foto di un sentiero con didascalia, autore e crediti`
+  - Verifica: [LayerExistingMediaTest.php](../../../tests/Feature/Nova/LayerExistingMediaTest.php) › `non lascia salvare la foto scelta a chi non entra in Nova`
+  - Verifica: a mano — agente, 2026-12-18: Playwright in locale come Editor sul layer 48, la pagina compila didascalia,
+    autore e crediti dal file scelto e il salvataggio li tiene (notes.md, «Prove nel browser»)
 - <a id="r3"></a>**R3** — La foto scelta arriva al sito: miniature, `config.json` e testata della
   pagina dell'area con il pulsante «Credits foto».
-  - Verifica: [notes.md](notes.md#prove-nel-browser) › prova come Editor sul layer 48 in locale
+  - Verifica: a mano — agente, 2026-12-18: Playwright in locale come Editor sul layer 48: copia con le miniature,
+    `config.json` con `feature_image` e i campi della foto, testata di `/carte/gerrei-e-bacini-del-flumendosa/` con
+    la foto, l'alt e il pulsante «Credits foto» (notes.md, «Prove nel browser»)
 
 ## Rischi
 
@@ -71,5 +77,6 @@ In questo repo:
 - `app/Nova/Layer.php` — `fields()` accende `enableExistingMedia()` sul campo `default` del package
 - `app/Nova/Concerns/HasForestasMediaFields.php` — il docblock rimanda al layer
 - `tests/Feature/Nova/LayerExistingMediaTest.php` — i test
+- `docs/knowledge/9191-foto-gia-caricate-in-nova.md` e la sua riga nel `CLAUDE.md` — dove c'è il pulsante e perché
 
 Nessuna modifica in `wm-package`, oltre a quelle di oc:9190 su cui si appoggia [R2](#r2).

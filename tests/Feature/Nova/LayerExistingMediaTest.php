@@ -8,6 +8,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Spatie\Permission\Models\Role;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\Models\Layer;
@@ -41,14 +42,14 @@ beforeEach(function () {
         ->keyBy('attribute');
 });
 
-it('mostra «Add Existing Media» sull\'immagine del layer, non sul logo', function () {
+it('mostra «Add Existing Media» sulla foto del layer, non sul logo', function () {
     $fields = ($this->imageFields)();
 
     expect($fields['default']->meta['existingMedia'] ?? null)->toBeTrue()
         ->and($fields['logo']->meta['existingMedia'] ?? null)->toBeNull();
 });
 
-it('tiene didascalia, autore e crediti sull\'immagine del layer', function () {
+it('tiene didascalia, autore e crediti sulla foto del layer', function () {
     $properties = collect(($this->imageFields)()['default']->meta()['customPropertiesFields'] ?? [])
         ->pluck('attribute')
         ->all();
@@ -87,4 +88,28 @@ it('copia sul layer la foto di un sentiero con didascalia, autore e crediti', fu
         ->and(collect($copies->first()->custom_properties)->only(array_keys($credits))->all())->toBe($credits)
         // La foto del sentiero resta dov'era.
         ->and($track->fresh()->getMedia('default')->pluck('id')->all())->toBe([$photo->id]);
+});
+
+it('non lascia salvare la foto scelta a chi non entra in Nova', function () {
+    $track = EcTrack::factory()->createQuietly(['app_id' => $this->shardApp->id, 'properties' => []]);
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+    $photo = $track->addMediaFromString($png)->usingFileName('flumendosa.png')->toMediaCollection('default');
+
+    // Il gate di Nova blocca Guest e Sus: la scelta del file non apre una strada in più. Sus non è fra i ruoli del
+    // package, lo crea forestas (come in tests/Feature/Sus)
+    Role::findOrCreate('Sus', 'web');
+    foreach (['Guest', 'Sus'] as $role) {
+        $user = User::factory()->create();
+        $user->assignRole($role);
+
+        $this->actingAs($user)
+            ->putJson("/nova-api/layers/{$this->layer->id}", [
+                'app' => $this->shardApp->id,
+                'appOwner' => $this->shardApp->id,
+                '__media__' => ['default' => [$photo->id]],
+            ])
+            ->assertForbidden();
+    }
+
+    expect($this->layer->fresh()->getMedia('default'))->toHaveCount(0);
 });

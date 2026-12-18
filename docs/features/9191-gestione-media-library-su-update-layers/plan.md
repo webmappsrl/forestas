@@ -1,5 +1,5 @@
 > Ticket: oc:9191
-> Stato: eseguito
+> Stato: seguito senza divergenze
 
 # Piano — foto già caricate sull'immagine dei layer
 

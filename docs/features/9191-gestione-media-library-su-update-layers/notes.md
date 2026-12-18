@@ -39,6 +39,13 @@ Nessuna.
   campi del package e chiama `enableExistingMedia()` sul campo `Images` della collection `default`:
   didascalia, autore e crediti restano quelli del package (oc:9190), e il logo resta com'è.
 
+## Test aggiunti dopo la review interna
+
+- `non lascia salvare la foto scelta a chi non entra in Nova` (18/12): Guest e Sus ricevono 403 sul
+  salvataggio del layer con un file scelto, e il layer resta senza foto. È fra le verifiche di
+  [R2](overview.md#r2); che la pagina legga didascalia, autore e crediti dal file scelto lo prova
+  solo il browser, qui sotto, perché il test manda la richiesta già compilata.
+
 ## Prove nel browser
 
 Il 18/12/2026, in locale, come Editor (Playwright, Chromium):
