@@ -1,5 +1,5 @@
 > Ticket: oc:9184
-> Stato: approvata il 2026-12-21
+> Stato: chiusa il 2026-12-21 · approvata il 2026-12-21
 
 # Informazioni e modifica di un'immagine
 
@@ -41,27 +41,31 @@ Verifiche del 21/12/2026, sul DB di produzione in sola lettura:
 - <a id="r1"></a>**R1** — In Nova, le forbici su una foto salvata di una traccia, di un POI, di un
   ente o sull'immagine di un layer aprono il cropper con la foto visibile, anche dopo che il form
   ha mostrato la miniatura.
+  - Verifica: a mano — dev e agente, 2026-12-21: in Chrome sulla traccia locale 759 il cropper mostra la foto; la foto ritagliata tiene chiavi dell'import, crediti e posizione, le altre foto non vengono riscritte
 - <a id="r2"></a>**R2** — Il campo foto del trait `HasForestasMediaFields` usa la classe `Images`
   del package. L'immagine dei layer la riceve dal `Layer` del package. Forestas non ha una propria
   copia della correzione.
+  - Verifica: [MediaFieldsTest.php](../../../tests/Feature/Nova/MediaFieldsTest.php) › `usa il campo foto del package, con le forbici che funzionano e l'avviso`
+  - Verifica: wm-package tests/Feature/Nova/CroppableImagesTest.php › `uses the croppable images field on the package photo fields`
 - <a id="r3"></a>**R3** — Una foto importata da Sardegna Sentieri, ritagliata e salvata in Nova,
   resta riconosciuta dall'import come la stessa foto di Drupal: un import successivo non crea un
   doppione e non la sostituisce con l'originale.
+  - Verifica: [CroppedPhotoImportTest.php](../../../tests/Feature/Import/CroppedPhotoImportTest.php) › `recognises a cropped imported photo at the next import`
 - <a id="r4"></a>**R4** — Sotto il campo delle foto di tracce, POI ed enti e sotto l'immagine dei
   layer, nel form, un testo avvisa che ritagliare o ruotare una foto la sostituisce ed elimina
   l'originale.
+  - Verifica: [MediaFieldsTest.php](../../../tests/Feature/Nova/MediaFieldsTest.php) › `usa il campo foto del package, con le forbici che funzionano e l'avviso`
+  - Verifica: wm-package tests/Feature/Nova/CroppableImagesTest.php › `uses the croppable images field on the package photo fields` (il layer usa il campo del package)
 
 ## Rischi
 
+Quelli ancora aperti sono ripresi in `docs/knowledge/9191-foto-gia-caricate-in-nova.md`.
+
 - **Il ritaglio elimina l'originale**, come fa il pacchetto: l'avviso di [R4](#r4) lo dice al
   redattore. Decisione del dev (21/12/2026): i file originali li ha anche il cliente.
-
 - **Foto scelta con «Add Existing Media» e non ancora salvata**: il ritaglio resta vuoto fino al
   salvataggio (vedi l'overview del package). Va detto nella risposta al cliente: prima si salva,
   poi si ritaglia.
-- **In locale il bucket `wmfe` di MinIO non esiste**: le foto rispondono 404, quindi la prova del
-  ritaglio in locale ha bisogno di un originale raggiungibile. Il 21/12 si è usato quello di
-  produzione, sostituito solo nella pagina.
 
 ## Out of scope
 
@@ -73,5 +77,7 @@ Verifiche del 21/12/2026, sul DB di produzione in sola lettura:
 ## Moduli toccati
 
 - `app/Nova/Concerns/HasForestasMediaFields.php`
-- `wm-package` (puntatore del submodule)
-- `docs/knowledge/9191-foto-gia-caricate-in-nova.md`, o una pagina nuova, alla chiusura
+- `tests/Feature/Import/CroppedPhotoImportTest.php` (nuovo), `tests/Feature/Nova/MediaFieldsTest.php`,
+  `tests/Feature/Nova/LayerExistingMediaTest.php`
+- `wm-package` (puntatore del submodule, dopo il merge del package)
+- `docs/features/9184-informazioni-e-modifica-di-un-immagine/`

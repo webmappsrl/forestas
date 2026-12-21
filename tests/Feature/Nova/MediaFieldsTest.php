@@ -98,7 +98,7 @@ it('ha un solo campo per le immagini, non quello del package in piu\'', function
     expect($images)->toHaveCount(1);
 });
 
-it('usa il campo foto del package, con le forbici che funzionano e l\'avviso', function () {
+it("usa il campo foto del package, con le forbici che funzionano e l'avviso", function () {
     // Il campo del package corregge il ritaglio e tiene i dati della foto ritagliata (oc:9184).
     app()->setLocale('it');
     foreach ([new EcTrackResource($this->track), new EcPoiResource(new EcPoi), new EnteResource(new Ente)] as $resource) {

@@ -1,4 +1,5 @@
 > Ticket: oc:9184
+> Stato: seguito, con 4 divergenze annotate in notes.md
 
 # Informazioni e modifica di un'immagine — piano (forestas)
 
