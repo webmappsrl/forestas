@@ -2,10 +2,10 @@
 
 declare(strict_types=1);
 
-use App\Services\ForestasRolesService;
 use App\Models\EcTrack;
 use App\Models\Ente;
 use App\Models\User;
+use App\Services\ForestasRolesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\DB;
@@ -148,9 +148,10 @@ it('cerca i sentieri nella select di «Attach» invece di caricarli tutti', func
     expect($searchable)->toBeTrue();
 })->with(array_keys(NOVA_ROLES_RELATIONS));
 
-it('non collega un ente dal campo «Enti» del sentiero', function () {
-    // Il lato della traccia resta in sola lettura, come vuole oc:8932 (voce 26 della pagina
-    // «Lacune dello shard»).
+it('collega un ente dal campo «Enti» del sentiero, con il ruolo scelto', function () {
+    // Fino a oc:9158 il lato della traccia era in sola lettura (oc:8932): gli enti venivano da
+    // Drupal e l'import riscriveva `enteables`. Ora lo sportello del sentiero collega gli enti
+    // dei propri sentieri, e il ruolo è obbligatorio perché la colonna è `NOT NULL`.
     $ente = novaRolesEnte();
     $track = novaRolesTrack();
 
@@ -159,7 +160,20 @@ it('non collega un ente dal campo «Enti» del sentiero', function () {
         'entes_trashed' => 'false',
         'viaRelationship' => 'enti',
         'ruolo' => 'custode',
-    ])->assertUnprocessable()->assertJsonValidationErrors('entes');
+    ])->assertOk();
+
+    expect(novaRolesOf($ente))->toBe(['custode']);
+});
+
+it('rifiuta un ente senza ruolo dal campo «Enti» del sentiero', function () {
+    $ente = novaRolesEnte();
+    $track = novaRolesTrack();
+
+    $this->actingAs(novaRolesAdmin())->postJson("/nova-api/ec-tracks/{$track->id}/attach-morphed/entes", [
+        'entes' => $ente->id,
+        'entes_trashed' => 'false',
+        'viaRelationship' => 'enti',
+    ])->assertUnprocessable()->assertJsonValidationErrors('ruolo');
 
     expect(novaRolesOf($ente))->toBe([]);
 });

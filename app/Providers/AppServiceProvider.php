@@ -8,12 +8,11 @@ use App\Models\EcPoi;
 use App\Models\EcTrack;
 use App\Models\Ente;
 use App\Models\RegistroCatastaleRow;
-use App\Models\User;
 use App\Observers\RelatedTrackCardObserver;
 use App\Observers\RelatedTrackMediaObserver;
 use App\Observers\RelatedTrackRouteTypeObserver;
+use App\Policies\EcTrackPolicy;
 use App\Policies\EntePolicy;
-use App\Policies\UserPolicy;
 use App\Policies\RegistroCatastaleRowPolicy;
 use App\Search\EnteSearchIndex;
 use App\Services\Import\Source\SardegnaSentieriDatabaseSource;
@@ -48,10 +47,7 @@ use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Wm\WmPackage\Models\TaxonomyTermable;
 use Wm\WmPackage\Models\Tile;
-use Wm\WmPackage\Models\Assignment;
 use Wm\WmPackage\Policies\EcPoiPolicy;
-use Wm\WmPackage\Policies\EcTrackPolicy;
-use Wm\WmPackage\Support\AssignableRegistry;
 use Wm\WmPackage\Policies\PermissionPolicy;
 use Wm\WmPackage\Policies\RolePolicy;
 use Wm\WmPackage\Policies\TilePolicy;
@@ -157,21 +153,14 @@ class AppServiceProvider extends ServiceProvider
         // modificare in Nova POI e tracce di altri utenti. Si registrano i modelli di forestas,
         // che sono quelli montati dalle Resource (oc:8181 nel package).
         Gate::policy(EcPoi::class, EcPoiPolicy::class);
+
+        // Quella del sentiero è la nostra, che estende la policy del package: il package non
+        // conosce l'`Ente`, quindi non autorizza il campo «Enti» della detail view (oc:9158).
         Gate::policy(EcTrack::class, EcTrackPolicy::class);
 
         // Stessa ragione per l'anagrafica degli enti: senza policy ogni utente risultava
         // `update=true` e `delete=true` su qualunque ente, misurato prima di scriverla (oc:9158).
         Gate::policy(Ente::class, EntePolicy::class);
-
-        // Gli enti nella scheda dell'utente: il package registra la propria UserPolicy, che non
-        // li conosce. Questa la estende e vince, perché AppServiceProvider boota dopo (oc:9158).
-        Gate::policy(User::class, UserPolicy::class);
-
-        // L'Ente come ambito di assegnazione (oc:9158): un tecnico assegnato alla sezione CAI di
-        // Nuoro lavora sui contenuti di quella sezione. Il package dichiara l'App e lascia agli
-        // shard i propri ambiti; il tipo è quello di `getMorphClass()`, qui `App\Models\Ente`,
-        // lo stesso che la colonna `enteables.ente_type` già porta.
-        AssignableRegistry::register(Ente::class, [Assignment::ROLE_EDITOR]);
 
         // Card dei sentieri correlati nei file delle tracce (oc:8959): quando cambia una traccia,
         // la sua prima foto o il suo tipo di percorso, si riscrivono i file di chi la mostra.

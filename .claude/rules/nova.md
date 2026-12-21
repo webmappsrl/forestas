@@ -27,7 +27,9 @@ paths:
 - **I collegamenti fra contenuti sono in sola lettura (`App\Nova\Concerns\HasMirroredRelations`,
   oc:8932), e Nova chiede il permesso anche alla Resource collegata, per ogni voce della select di
   «Attach»**: il blocco sulla Resource `EcTrack` svuotava la select anche dalla detail view
-  dell'ente, dove il bottone c'era. Fa eccezione la detail view dell'ente (oc:8566): vedi
+  dell'ente, dove il bottone c'era. Il trait copre ormai i soli percorsi e punti di interesse
+  correlati: **gli enti ne sono usciti con oc:9158** e il campo «Enti» del sentiero si modifica,
+  autorizzato da `EntePolicy` e `App\Policies\EcTrackPolicy`. Vedi
   [docs/knowledge/8566-ruoli-degli-enti-sui-sentieri.md](../../docs/knowledge/8566-ruoli-degli-enti-sui-sentieri.md)
 - **Un campo `MorphToMany` o `BelongsToMany` verso `EcTrack` va reso `searchable()`**: senza, la
   select di «Attach» carica tutti i sentieri e Nova costruisce i campi della Resource per ognuno
@@ -36,6 +38,10 @@ paths:
   relatibili per ruolo), `HidesAppFromIndexTrait` (nasconde il campo `app` dall'index)
 - Le policy di `Role`, `Permission` e `Tile` sono registrate in `AppServiceProvider::boot()`; le
   policy progetto-specifiche si aggiungono lì con `Gate::policy(...)`
+- **Senza una policy registrata Nova autorizza chiunque entri**: con oc:9158 se ne sono trovate
+  tre famiglie scoperte — layer, feature collection e tassonomie — che un `EcEditor` poteva
+  creare e cancellare. Le policy esistevano nel package ma non le registrava nessuno: prima di
+  dare per buono che un modello sia protetto, cerca la sua `Gate::policy()`
 - **Un modello con il trait `Searchable` fa passare la ricerca della sua Resource Nova per Scout**:
   Nova lo attiva da sé (`Resource::usesScout()`), e `$search` viene ignorato; senza indice la ricerca
   va in 500 e i campi non indicizzati non si trovano più. Le Resource di forestas che non estendono

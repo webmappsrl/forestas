@@ -1,5 +1,9 @@
 > Ticket: oc:9158
 > Stato: approvata il 2026-12-17
+> Stato: chiusa il 2026-12-21
+>
+> Le differenze fra questo testo e la versione approvata sono spiegate una per una in
+> [notes.md](notes.md), sezione «Modifiche ai requisiti».
 
 # Utenti nominali per i sette sportelli del sentiero
 
@@ -9,13 +13,18 @@ I tecnici dei sette «sportelli del sentiero» di Forestas entrano nel catasto
 con un utente proprio invece dell'account condiviso, e possono modificare le
 tracce dell'app Sardegna Sentieri. Di ogni modifica si sa chi l'ha fatta.
 
-In più l'**Ente** diventa un ambito: si può dare a una persona il diritto di
-modificare alcuni enti e non tutti.
+In più il campo «Enti» della scheda del sentiero torna modificabile: il tecnico
+collega e scollega gli enti del sentiero con il loro ruolo, cosa che prima si
+poteva fare solo dalla scheda dell'ente. L'anagrafica degli enti, invece, la
+scrive solo chi ha `manage-entes`, cioè Webmapp e Forestas.
+
+L'assegnazione di un utente a un **ente** non esiste e non è mai esistita: gli
+ambiti sono le app, e il legame con l'ente è quello del sentiero.
 
 La struttura che rende possibili entrambe le cose sta nel package: vedi
 [wm-package/docs/features/9158-utenti-nominali-e-tracciabilita/overview.md](../../../wm-package/docs/features/9158-utenti-nominali-e-tracciabilita/overview.md).
 Qui resta ciò che è di Forestas: quali persone, su quale app, con quale ruolo,
-e l'Ente come ambito, perché gli enti esistono solo in questo shard.
+e gli enti, che esistono solo in questo shard.
 
 ## Perché
 
@@ -32,12 +41,10 @@ di uno, una segnalazione del tipo «è stato modificato questo e quello» non ha
 risposta se non si sa chi ha toccato cosa. Per questo le due parti si
 rilasciano insieme.
 
-L'Ente come ambito non l'ha chiesto il cliente e non serve ai sette tecnici.
-Entra qui per una ragione tecnica: il meccanismo del package è generico, e un
-meccanismo generico provato su un caso solo è un'ipotesi. L'`App` è un
-contenitore — si governano i suoi contenuti — mentre l'`Ente` è un oggetto: si
-governa il record stesso. Sono le due forme che il package deve reggere, e
-farle nascere insieme costa poco adesso e molto dopo.
+L'Ente come secondo ambito era entrato qui per una ragione tecnica — provare il
+meccanismo del package su due forme diverse — ed è uscito in corso d'opera:
+quell'assegnazione non esiste. Resta il lavoro sugli enti che serve davvero ai
+sette tecnici, cioè collegarli al sentiero.
 
 ## Punto di partenza
 
@@ -70,36 +77,43 @@ farle nascere insieme costa poco adesso e molto dopo.
   che entrano in Nova con credenziali proprie e possono creare e modificare le
   tracce dell'app Sardegna Sentieri. Cancellarle no: quella resta all'account
   proprietario dell'app.
-  **Verifica:** Sette utenti con email proprie entrano in Nova con le proprie credenziali, aprono e salvano una traccia dell'app Sardegna Sentieri, e ne creano una nuova che compare nell'app.
+  - **Verifica:** wm-package tests/Feature/AssignmentTest.php › `test_l_assegnato_vede_e_modifica_ma_non_cancella`
+  - **Non fatto:** i sette utenti non esistono ancora — chi li crea e come arrivano le credenziali resta da concordare con Forestas.
 - <a id="r2"></a>**R2** — L'account condiviso resta il proprietario dell'app e
   continua a funzionare come oggi: nessuna interruzione durante il passaggio.
-  **Verifica:** `forestas@webmapp.it` resta l'owner dell'app e continua a fare tutto quello che faceva prima del rilascio, compresa la cancellazione delle tracce.
+  - **Verifica:** wm-package tests/Feature/AssignmentTest.php › `test_l_owner_resta_come_prima`
 - <a id="r3"></a>**R3** — Nella scheda di una traccia si vede chi l'ha
   modificata e cosa è cambiato.
-  **Verifica:** Nella detail view di una traccia si legge chi l'ha modificata e quali campi sono cambiati, anche per una modifica registrata prima di questo lavoro.
-- <a id="r4"></a>**R4** — Il log delle modifiche è visibile solo agli
-  `Administrator`, non ai tecnici fra loro. È il default del package: qui si
-  verifica che valga anche su questo shard, senza riscriverlo.
-  **Verifica:** Un tecnico apre la detail view di una traccia e non vede il pannello del log; un `Administrator` lo vede.
-- <a id="r5"></a>**R5** — L'`Ente` è registrato come ambito. Modifica un ente
-  chi ha il **permesso** sugli enti **oppure** chi è associato a quell'ente;
-  collegare e scollegare i sentieri dell'ente rientra in quel diritto, perché è
-  una modifica dell'ente e non della traccia. Il permesso è assegnato al
-  rilascio ai ruoli che oggi entrano in Nova, così nessuno perde niente — e se i
-  tecnici nascono con un ruolo nuovo, va detto se quel ruolo lo porta; a chi
-  non ce l'ha restano i soli enti associati, e nella lista vede quelli. Il ramo
-  del permesso non è un di più: oggi l'`Ente` non ha policy e tutti modificano
-  tutti gli enti, quindi mettere in OR l'associazione con «tutti» non
-  limiterebbe nessuno e la sola associazione, da sola, toglierebbe diritti
-  invece di aggiungerne — il contrario di come funziona l'ambito `App`, dove il
-  ramo di base (`ownsApp()`) è già restrittivo.
-  **Verifica:** Un utente associato a un ente lo apre e lo salva, vi collega e scollega un sentiero, e nella lista vede solo gli enti a cui è associato; senza il permesso e senza associazioni non ne vede nessuno. Chi ha il permesso continua a vederli tutti, come prima del rilascio.
-- <a id="r6"></a>**R6** — Associare un utente a un ente è riservato a chi ha il
-  permesso previsto dal package, non al ruolo. Senza i metodi di policy
-  dell'ente, Nova autorizzerebbe chiunque.
-  **Verifica:** Un utente senza il permesso riceve un diniego quando prova ad associare sé stesso o altri a un ente, da entrambi i lati.
-- <a id="r7"></a>**R7** — Le policy di `User` e `App` sono registrate anche in
-  forestas. Oggi in `app/Providers/AppServiceProvider.php:145-154` ci sono
+  - **Verifica:** wm-package tests/Feature/UserAndAppPolicyTest.php › `test_il_campo_del_log_mostra_le_sole_chiavi_cambiate`
+- <a id="r4"></a>**R4** — Il log delle modifiche non è visibile ai tecnici fra
+  loro. Lo apre il permesso `view-action-log` del package, che hanno
+  `Administrator` ed `Editor`: su ogni shard l'`Editor` è chi possiede l'app e i
+  suoi contenuti, e «chi ha toccato questa traccia» è una domanda che si fa lui
+  per primo. Fuori restano `Validator` ed `EcEditor`, che lavorano sui contenuti
+  senza possederli.
+  - **Verifica:** wm-package tests/Feature/UserAndAppPolicyTest.php › `test_il_log_e_riservato_a_chi_ha_il_permesso`
+- <a id="r5"></a>**R5** — L'anagrafica degli enti la scrive chi ha
+  `manage-entes`, cioè `Administrator` ed `Editor`; a chiunque entri in Nova
+  resta la lettura, perché chi collega un ente a un sentiero deve sapere chi è
+  quell'ente. Nella stessa scheda dell'ente si collegano e si scollegano i
+  sentieri, e anche quello chiede `manage-entes`: sono campi `MorphToMany`, che
+  Nova autorizza con ability a sé e non con `update()`. Il requisito approvato
+  metteva in OR il permesso e l'associazione dell'utente all'ente: quella
+  associazione non esiste, e la ragione sta in [notes.md](notes.md).
+  - **Verifica:** [tests/Feature/Ente/EntePolicyTest.php](../../../tests/Feature/Ente/EntePolicyTest.php) › `chi ha il permesso collega e scollega i sentieri di un ente`
+- <a id="r6"></a>**R6** — Il tecnico collega e scollega gli enti dalla scheda
+  del **sentiero**, scegliendo il ruolo dell'ente fra i sei di
+  `Ente::TRACK_ROLES`. Il campo era in sola lettura da oc:8932, quando gli enti
+  erano uno specchio di Drupal; non lo sono più, e l'import non riparte da solo
+  su nessun ambiente (oc:9139). Lo autorizza `App\Policies\EcTrackPolicy`, con
+  le stesse condizioni che valgono per modificare la traccia. Il requisito
+  approvato diceva un'altra cosa — chi può assegnare un utente a un ente — ed è
+  decaduto con l'assegnazione stessa.
+  - **Verifica:** [tests/Feature/Nova/TrackEntiFieldTest.php](../../../tests/Feature/Nova/TrackEntiFieldTest.php) › `il tecnico collega e scollega gli enti dei sentieri del suo ambito`
+- <a id="r7"></a>**R7** — Le policy di `User` e `App` valgono anche in
+  forestas. Quella dell'utente è del package e basta così: la `UserPolicy` di
+  forestas è stata cancellata, perché esisteva solo per autorizzare
+  l'assegnazione agli enti. Oggi in `app/Providers/AppServiceProvider.php:145-154` ci sono
   quelle di `Role`, `Permission`, `Tile`, `RegistroCatastaleRow`, `EcPoi` ed
   `EcTrack`, e di `User` non c'è nulla; la Resource `App` non è personalizzata
   (`app/Nova/App.php` è `class App extends WmNovaApp {}`) e il menu nasconde le
@@ -109,43 +123,44 @@ farle nascere insieme costa poco adesso e molto dopo.
   non modifica le app salvo esserne l'owner, e non le cancella. Oggi l'owner
   dell'app Sardegna Sentieri è `forestas@webmapp.it`, che è un `Editor`: la
   regola non deve togliergli la modifica della propria app. I due lati
-  dell'associazione e il `detach` seguono [R7 del package](../../../wm-package/docs/features/9158-utenti-nominali-e-tracciabilita/overview.md#r7).
+  dell'associazione e il `detach` seguono [R7](../../../wm-package/docs/features/9158-utenti-nominali-e-tracciabilita/overview.md#r7) del package.
+  - **Verifica:** wm-package tests/Feature/UserAndAppPolicyTest.php › `test_senza_permesso_non_si_tocca_la_scheda_di_un_altro`
+- <a id="r8"></a>**R8** — Il tecnico vede in Nova le cose su cui lavora e non
+  le altre. I permessi sono uno per modello — `manage-ec-tracks`,
+  `manage-ec-pois`, `manage-layers`, `manage-feature-collections`,
+  `view-taxonomies` — e l'`EcEditor` ha i primi due. Layer, feature collection
+  e tassonomie restano a chi possiede l'app, perché sono la struttura e la
+  classificazione, non il contenuto: un layer decide quali sentieri l'app
+  mostra. Le voci di menu seguono le policy, così l'indirizzo diretto non apre
+  quello che il menu nasconde. Il requisito nasce dopo l'approvazione, dalla
+  richiesta del dev riportata in [notes.md](notes.md).
+  - **Verifica:** [tests/Feature/Nova/AppStructureVisibilityTest.php](../../../tests/Feature/Nova/AppStructureVisibilityTest.php) › `il tecnico non vede e non tocca i layer, nemmeno della sua app`
 
-  **Verifica:** Un tecnico apre per indirizzo `resources/users/<id>/edit` di un altro utente e `resources/apps/1/edit` e riceve un diniego; apre la propria scheda utente e la modifica.
 ## Rischi
 
 - **Le credenziali dei sette tecnici.** Chi crea gli utenti e come arrivano le
   password non è stato deciso in call. Va concordato con Forestas prima del
   rilascio, perché è la condizione perché la formazione parta.
-- **Il ruolo dei tecnici, e il Catasto Sentieri.** `TrailRegistryPolicy::allows()`
-  autorizza `hasAnyRole(['Administrator', 'Editor'])`: dare `Editor` ai sette
-  tecnici li farebbe entrare anche nel Catasto — istanze, codici, anomalie,
-  righe del registro — mentre in call si è parlato solo di tracce. La domanda è
-  stata girata a Forestas, ma non blocca il lavoro: la policy passa da ruolo a
-  **permesso**, come il progetto già fa con `access-nova` e
-  `validate source surveys`, e da quel momento il Catasto si accende o si spegne
-  per ruolo. Il permesso va assegnato ad `Administrator` ed `Editor` nello stesso rilascio, altrimenti
-  chi oggi vede il Catasto smette di vederlo. Se i tecnici non devono vederlo,
-  serve per loro un ruolo che non porti quel permesso: con spatie il permesso
-  dato a un ruolo non si sottrae al singolo utente. Quel ruolo nuovo però non
-  nasce neutro: nelle policy del package il ruolo `Editor` compare **dodici
-  volte**, e un ruolo diverso si comporta all'opposto in entrambe le direzioni.
-  Dieci di quei controlli **concedono** all'`Editor` — `MediaPolicy:35` e `:47`,
-  `UgcPoiPolicy:39` e `:53`, `UgcTrackPolicy:39` e `:53`,
-  `TaxonomyTargetPolicy:21` e `:33`, `TaxonomyWhenPolicy:21` e `:33` — quindi un
-  tecnico con un ruolo nuovo **perderebbe** le tassonomie Target e When, e
-  media e UGC dove sono abilitati (`hasDashboardShow()`, `hasUgcEnabled()`). Due invece
-  **negano** — `LayerPolicy:43` e `:67` — quindi **guadagnerebbe** la creazione e
-  la cancellazione dei layer, che l'account condiviso oggi non ha. Vanno guardati
-  uno per uno prima di introdurre un ruolo.
+- **Il ruolo dei tecnici, e il Catasto Sentieri.** Rischio chiuso: i tecnici
+  hanno un ruolo nuovo del package, `EcEditor`, che nasce senza poteri globali,
+  e il Catasto è passato da ruolo a permesso (`access-trail-registry`,
+  assegnato ad `Administrator` ed `Editor` nella stessa migration, così nessuno
+  perde l'accesso). Il rischio vero era un altro, e si è verificato: le policy
+  del package nominano `Editor` dodici volte, dieci per concedere e due per
+  negare, quindi un ruolo diverso non è neutro. Per questo i permessi sono
+  diventati uno per modello: `EcEditor` riceve esattamente quelli che gli
+  servono, invece di ereditare per somiglianza con un altro ruolo. Resta da
+  ricordare che i ruoli di spatie **sommano**: `EcEditor` più `Editor` dà tutto
+  di `Editor`, quindi i sette devono avere quel ruolo e basta.
 - **Il log mostra l'operato dei colleghi.** È il motivo per cui [R4](#r4) lo
   restringe: una volta acceso per tutti, spegnerlo è spiacevole.
-- **La policy dell'ente è nuova dove prima non c'era niente.** Oggi l'`Ente`
-  non ha policy e tutti passano; scriverla significa introdurre un `no` dove
-  non ce n'era nessuno. [R5](#r5) la vuole additiva proprio per questo, ma è il
-  punto da provare con attenzione: un errore qui toglie gli enti a chi li
-  gestisce adesso, e gli enti alimentano anche le API pubbliche per il sito
-  WordPress (oc:8965).
+- **Le policy nuove dove prima non c'era niente.** Scrivere una policy dove
+  non ce n'era nessuna introduce un `no` dove tutti passavano. Vale per
+  l'`Ente`, e durante il lavoro si è scoperto che valeva anche per layer,
+  feature collection e tassonomie: le policy del package esistevano, ma non le
+  registrava nessuno. Sono i punti da provare con attenzione, perché un errore
+  qui toglie qualcosa a chi oggi lavora — e gli enti alimentano anche le API
+  pubbliche per il sito WordPress (oc:8965).
 
 ## Out of scope
 
@@ -159,19 +174,29 @@ farle nascere insieme costa poco adesso e molto dopo.
 
 ## Moduli toccati
 
-Previsti, in `forestas`:
+In `forestas`:
 
-- `database/seeders/SardegnaSentieriSeeder.php`, se il ruolo dei tecnici
-  richiede una voce nuova;
-- `app/Models/Ente.php` — la registrazione come ambito e l'hook di pulizia;
-- `app/Policies/EntePolicy.php` — nuova, con i metodi di associazione;
-- `app/Providers/AppServiceProvider.php` — la registrazione della policy, che
-  oggi non c'è;
-- `app/Nova/Ente.php` — il filtro della lista e il campo per associare gli
-  utenti;
-- `config/nova.php` — la voce `actions.resource`, se la Resource del log va
-  sostituita con quella ristretta di [R4](#r4);
-- `app/Nova/User.php`, se il campo degli ambiti va adattato allo shard;
-- `app/Providers/AppServiceProvider.php` — anche per registrare le policy di
-  `User` e `App` di [R7](#r7);
-- la creazione dei sette utenti, che è un dato e non codice.
+- `database/migrations/2026_12_21_…_zz_…_assignments_roles_and_permissions.php`
+  — la migration del package, pubblicata qui;
+- `database/migrations/2026_12_17_160000_seed_forestas_roles_and_permissions.php`
+  — `manage-entes`, che è di forestas;
+- `app/Services/ForestasRolesService.php` — il punto unico di ruoli e permessi
+  dello shard;
+- `app/Policies/EntePolicy.php` — nuova, con le ability di `attach` e `detach`
+  dei sentieri;
+- `app/Policies/EcTrackPolicy.php` — nuova, estende quella del package con le
+  ability verso l'ente;
+- `app/Policies/UserPolicy.php` — **cancellata**: basta quella del package;
+- `app/Providers/AppServiceProvider.php` — la registrazione delle policy;
+- `app/Providers/NovaServiceProvider.php` — il `canSee` delle voci «Layer»,
+  «Feature Collection» e della sezione «Taxonomies»;
+- `app/Nova/EcTrack.php` e `app/Models/EcTrack.php` — il campo «Enti»
+  scrivibile, con la select del ruolo e l'`id` del pivot;
+- `app/Nova/Ente.php`, `app/Models/Ente.php` — i sei ruoli e la pulizia di ciò
+  che riguardava l'assegnazione;
+- `app/Nova/Concerns/HasMirroredRelations.php` — gli enti escono dallo specchio;
+- `app/Nova/User.php`, `app/Models/User.php` — ciò che resta dopo la rimozione
+  dell'assegnazione agli enti;
+- `docs/knowledge/8566-ruoli-degli-enti-sui-sentieri.md`, `CLAUDE.md` e
+  `.claude/rules/nova.md` — dicevano che il campo «Enti» è in sola lettura;
+- la creazione dei sette utenti, che è un dato e non codice, e resta da fare.

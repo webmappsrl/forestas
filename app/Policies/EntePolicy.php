@@ -13,19 +13,19 @@ use Illuminate\Contracts\Auth\Authenticatable;
  * `Sus`. Con i sette tecnici nominali sarebbe diventato sette persone che possono riscrivere o
  * cancellare la scheda di qualsiasi ente.
  *
- * Due rami, in OR:
+ * **Scrivere un ente è del solo permesso `manage-entes`**, che hanno `Administrator` ed `Editor`
+ * — noi e Forestas, owner dell'app. Leggere invece lo può chiunque entri in Nova: un tecnico che
+ * collega un ente a un sentiero deve sapere chi è quell'ente, e i contatti di un ente pubblico
+ * non sono un dato riservato.
  *
- * - il **permesso** `manage-entes`, che al rilascio hanno i ruoli che già entravano in Nova, così
- *   nessuno perde quello che aveva. `Administrator` ed `Editor` — noi e Forestas — passano di qui;
- * - l'**associazione**: chi è assegnato a quell'ente lo apre e lo salva, perché quell'ente è il
- *   suo. È la strada del `Technician`, che il permesso non ce l'ha.
+ * Cambia R5 dell'overview, che dava la modifica anche a chi fosse assegnato all'ente: quella
+ * assegnazione non esiste più, un utente non si collega a un ente. L'unico collegamento è fra
+ * sentiero ed ente, nella pivot `enteables` (la voce è in `notes.md`, «Modifiche ai requisiti»).
  *
- * Il ramo del permesso non è un di più. Oggi l'`Ente` è aperto a tutti: mettere in OR la sola
- * associazione toglierebbe diritti invece di aggiungerne, al contrario dell'ambito `App`, dove il
- * ramo di base (`ownsApp()`) è già restrittivo.
- *
- * Collegare e scollegare i sentieri di un ente rientra nella modifica dell'ente: è una modifica
- * dell'ente, non della traccia.
+ * Collegare e scollegare i sentieri dell'ente resta a chi ha il permesso, ma non per via di
+ * `update()`: Nova per le relazioni chiede ability a sé, e servono i metodi `attachAnyEcTrack`,
+ * `attachEcTrack` e `detachEcTrack` qui sotto. Dal lato del sentiero lo stesso collegamento lo
+ * governa `App\Policies\EcTrackPolicy`, dove può farlo chi quel sentiero lo modifica.
  */
 class EntePolicy
 {
@@ -37,21 +37,7 @@ class EntePolicy
         return method_exists($user, 'can') && $user->can(self::PERMISSION);
     }
 
-    /** Chi gestisce tutti gli enti, oppure è assegnato a questo. */
-    private function managesOrIsAssigned(Authenticatable $user, Ente $ente): bool
-    {
-        if ($this->manages($user)) {
-            return true;
-        }
-
-        return method_exists($user, 'isAssignedTo') && $user->isAssignedTo($ente);
-    }
-
-    /**
-     * La lista resta aperta: chi non ha il permesso ci trova i soli enti a cui è assegnato, e il
-     * filtro è nella Resource (`App\Nova\Ente::indexQuery()`). Negare qui farebbe sparire la voce
-     * di menu anche a chi un ente ce l'ha.
-     */
+    /** L'anagrafica si legge: la lista e la scheda sono aperte a chi entra in Nova. */
     public function viewAny(Authenticatable $user): bool
     {
         return true;
@@ -59,7 +45,7 @@ class EntePolicy
 
     public function view(Authenticatable $user, Ente $ente): bool
     {
-        return $this->managesOrIsAssigned($user, $ente);
+        return true;
     }
 
     public function create(Authenticatable $user): bool
@@ -67,9 +53,10 @@ class EntePolicy
         return $this->manages($user);
     }
 
+    /** Scrivere l'anagrafica è di chi gestisce gli enti: è un dato condiviso da tutto lo shard. */
     public function update(Authenticatable $user, Ente $ente): bool
     {
-        return $this->managesOrIsAssigned($user, $ente);
+        return $this->manages($user);
     }
 
     /**
@@ -98,28 +85,42 @@ class EntePolicy
     }
 
     /**
-     * Assegnare un utente a questo ente, e staccarlo.
+     * Collegare e scollegare i sentieri dell'ente: i sei campi `MorphToMany` verso `EcTrack`
+     * della Resource (gestore, manutentore, rilevatore, operatore, complesso forestale, custode).
      *
-     * Nova chiede il permesso alla policy del modello che porta la relazione, cioè a questa: se
-     * questi tre metodi mancassero autorizzerebbe chiunque veda l'ente, e un assegnato potrebbe
-     * assegnare altri al proprio.
-     *
-     * Vale `manage-entes`, lo stesso permesso che governa l'ente: chi gestisce gli enti ci mette
-     * le persone. Non `manage-assignments` del package, che riguarda gli ambiti del package:
-     * l'`Ente` è di forestas e qui il package non c'entra.
+     * Non passano da `update()`: Nova per le relazioni chiede ability a sé, e senza questi tre
+     * metodi li avrebbe autorizzati a chiunque veda l'ente, cioè a chiunque entri in Nova.
      */
-    public function attachAnyUser(Authenticatable $user): bool
+    public function attachAnyEcTrack(Authenticatable $user): bool
     {
         return $this->manages($user);
     }
 
-    public function attachUser(Authenticatable $user, Ente $ente, Authenticatable $assignee): bool
+    public function attachEcTrack(Authenticatable $user, Ente $ente, $track): bool
     {
-        return $this->attachAnyUser($user);
+        return $this->manages($user);
     }
 
-    public function detachUser(Authenticatable $user, Ente $ente, Authenticatable $assignee): bool
+    public function detachEcTrack(Authenticatable $user, Ente $ente, $track): bool
     {
-        return $this->attachAnyUser($user);
+        return $this->manages($user);
+    }
+
+    /**
+     * Quello che questa policy non nomina è negato.
+     *
+     * È l'opposto del default: Nova, quando la policy non ha il metodo dell'ability,
+     * **autorizza** (`vendor/laravel/nova/src/Authorizable.php:277`), ed è il buco da cui sono
+     * passati prima l'ente senza policy e poi l'attach dei sentieri. Nova e `Gate` scelgono con
+     * `is_callable`, non con `method_exists`: un `__call` basta a far credere a entrambi che il
+     * metodo ci sia, e a farsi rispondere di no.
+     *
+     * Vale solo qui. La stessa inversione sulle policy del package chiuderebbe in un colpo, su
+     * ogni shard, tutte le ability che quelle policy non nominano: è una regola da valutare una
+     * per una, in un ticket suo.
+     */
+    public function __call(string $ability, array $arguments): bool
+    {
+        return false;
     }
 }

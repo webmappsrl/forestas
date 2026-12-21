@@ -25,11 +25,10 @@ use Wm\WmPackage\Models\EcPoi as WmEcPoi;
 use Wm\WmPackage\Nova\Fields\FeatureCollectionMap\src\FeatureCollectionMapTrait;
 use Wm\WmPackage\Services\GeometryComputationService;
 use Wm\WmPackage\Services\Models\MediaService;
-use Wm\WmPackage\Traits\AssignableModel;
 
 class Ente extends Model implements HasMedia
 {
-    use AssignableModel, FeatureCollectionMapTrait, HasTranslations, InteractsWithMedia;
+    use FeatureCollectionMapTrait, HasTranslations, InteractsWithMedia;
     use Searchable {
         searchable as protected scoutSearchable;
         unsearchable as protected scoutUnsearchable;
@@ -40,6 +39,22 @@ class Ente extends Model implements HasMedia
      * l'import da Sardegna Sentieri; questo solo Nova, perché in Drupal non esiste.
      */
     public const KEEPER_ROLE = 'custode';
+
+    /**
+     * I sei ruoli che un ente può avere su un sentiero, con l'etichetta per la select della
+     * detail view del sentiero (oc:9158).
+     *
+     * I primi cinque li scrive l'import, il `custode` solo Nova. `enteables.ruolo` è `NOT NULL`:
+     * collegando un ente da una parte o dall'altra, uno di questi va sempre scelto.
+     */
+    public const TRACK_ROLES = [
+        'gestore' => 'Gestore',
+        'manutentore' => 'Manutentore',
+        'rilevatore' => 'Rilevatore',
+        'operatore' => 'Operatore',
+        'complesso_forestale' => 'Complesso forestale',
+        self::KEEPER_ROLE => 'Custode',
+    ];
 
     protected $table = 'entes';
 

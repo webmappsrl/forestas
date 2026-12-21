@@ -30,13 +30,17 @@ class ForestasRolesService
     public const MANAGE_ENTES = 'manage-entes';
 
     /**
-     * I ruoli che gestiscono tutti gli enti.
+     * I ruoli che gestiscono tutti gli enti: l'`Administrator`, che fa tutto, e l'`Editor`, che
+     * è Forestas, owner dell'app.
      *
-     * Sono quelli che già entravano in Nova quando l'`Ente` non aveva policy e tutti potevano
-     * modificare tutto: così il rilascio non toglie niente a nessuno. `EcEditor` resta fuori di
-     * proposito — ai suoi enti ci arriva per assegnazione.
+     * Fuori restano il `Validator`, che valida gli UGC e di anagrafiche non si occupa, e il
+     * `Contributor`, il ruolo degli autori dei contenuti importati, che in Nova non ha niente da
+     * fare. Entrambi lo avevano nella prima stesura per non togliere niente a nessuno nel
+     * passaggio, ma di utenti con quei ruoli non ne esiste nemmeno uno.
+     *
+     * `EcEditor` resta fuori di proposito — ai suoi enti ci arriva per assegnazione.
      */
-    public const MANAGE_ENTES_ROLES = ['Administrator', 'Editor', 'Validator', 'Contributor'];
+    public const MANAGE_ENTES_ROLES = ['Administrator', 'Editor'];
 
     /**
      * I permessi del package che su questo shard vanno anche all'`Editor`.
@@ -88,6 +92,13 @@ class ForestasRolesService
         }
 
         foreach ($permissions as $permission) {
+            // Il permesso si crea qui se manca, anche quando è del package: la migration del
+            // package porta un timestamp generato alla pubblicazione, quindi gira **dopo** questa
+            // di forestas, e cercare un permesso che non esiste ancora significherebbe non
+            // agganciarlo a nessuno — è già successo con `view-action-log` (oc:9158). Scriverlo
+            // due volte non fa danno: stesso nome, stesso guard, `insertOrIgnore`.
+            self::ensurePermission($permission);
+
             $permissionId = DB::table('permissions')
                 ->where('name', $permission)
                 ->where('guard_name', 'web')
