@@ -1,5 +1,5 @@
 > Ticket: oc:9209
-> Stato: in approvazione
+> Stato: fatto
 
 # Piano — forestas
 

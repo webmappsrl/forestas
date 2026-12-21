@@ -1,5 +1,5 @@
 > Ticket: oc:9209
-> Stato: in approvazione
+> Stato: fatto
 
 # Il ruolo si registra su un'app — parte di forestas
 
@@ -57,23 +57,57 @@ Verificato sul locale il 21/12/2026.
 
 - <a id="r1"></a>**R1** — `config/permission.php` è pubblicata e versionata, con i `teams` accesi
   e la chiave dell'ambito chiamata `app_id`.
+
+  **Verifica**: `config/permission.php` è versionata con `'teams' => true` e
+  `column_names.team_foreign_key` = `app_id`.
+
 - <a id="r2"></a>**R2** — `model_has_roles` e `model_has_permissions` portano `app_id`, e la
   colonna non ha un valore di default. Le righe esistenti si dividono per genere: quelle dei ruoli
   di contenuto — i due `Editor` e l'`EcEditor` — risultano sull'app 1; quelle dei ruoli che non
   restringono — i quattro `Sus` e l'`Administrator` — sul valore che significa «non dato per
   un'app». Nessuna riga resta senza app, quindi nessun elenco da guardare.
+
+  **Verifica**: migration lanciata sul database reale — `app_id` è `NOT NULL` senza default, la
+  chiave primaria è `(app_id, role_id, model_id, model_type)`, e le righe si dividono come
+  previsto: `Editor` ed `EcEditor` sull'app 1, `Administrator` e i quattro `Sus` su `App::ANY`.
+  Nessuna riga nulla.
+
 - <a id="r3"></a>**R3** — Creando in Nova un utente e dandogli un ruolo che lavora sui contenuti,
   l'utente vede subito le tracce e i POI di `Sardegna Sentieri`, senza riaprire la scheda e senza
   scegliere nessuna app.
-- <a id="r4"></a>**R4** — Niente cambia per chi usa forestas oggi: il menu di Nova,
+
+  **Verifica**: il percorso di Nova provato per intero — `syncRoles` sul modello non ancora
+  salvato, come fa il `fillUsing`, poi `save()` — dà `EcEditor (Sardegna Sentieri)`,
+  `can('manage-ec-tracks')` vero e `editableAppIds` `[1]`. Il campo per scegliere l'app non
+  compare, perché l'app è una sola.
+
+- <a id="r4"></a>**R4** — Niente è cambiato per chi usa forestas: il menu di Nova,
   l'impersonation e i sette `canSee` degli amministratori rispondono come prima, e il comando di
   import continua a riconoscere il ruolo `Editor`. Chi è owner di un'app continua ad accedervi.
+
+  **Verifica**: in una richiesta il contesto d'app è nullo, quindi le letture rispondono come
+  prima — `hasRole('Administrator')` vero per l'admin e falso per l'`Editor`, che resta `Editor`:
+  i sette `canSee` del menu non cambiano risposta. Le policy su una traccia danno gli stessi esiti
+  di prima per tutti e quattro i ruoli. La suite di forestas è verde, 1047 test.
+
 - <a id="r5"></a>**R5** — Un utente `Sus` non vede nessun contenuto in Nova.
+
+  **Verifica**: il `Sus` non ha `access-nova`, `canEditApp` è falso su ogni app e
+  `editableAppIds` è vuoto: sulle 757 tracce ne vede **0**.
+
 - <a id="r6"></a>**R6** — La tabella `assignables` non esiste più nel database di forestas, e
   nessun test la nomina.
+
+  **Verifica**: `assignables` non esiste più nel database dopo la migration, e nessun test la
+  nomina: i tre che la usavano ora assegnano il ruolo per l'app.
+
 - <a id="r7"></a>**R7** — forestas non scrive logica propria di autorizzazione: la differenza
-  rispetto a oggi sta nella config, nelle migration e nel puntatore di `wm-package`. Del prototipo
+  rispetto a prima sta nella config, nelle migration e nel puntatore di `wm-package`. Del prototipo
   non resta niente in repo.
+
+  **Verifica**: i file modificati in forestas sono la config, la migration pubblicata, il seeder,
+  i test e il puntatore del submodule. Del prototipo non resta niente: il database è stato
+  ripristinato dal dump prima di rilanciare la migration vera.
 
 ## Rischi
 
