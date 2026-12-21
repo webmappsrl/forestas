@@ -31,8 +31,8 @@ deciso così:
 
 Le scelte del dev nel dialogo del 21/12/2026: solo i sentieri, perché su Drupal «Alte vie»
 esisteva solo per il tipo `sentiero`; soglia «oltre i 1000 m», la parola del cliente; il DEM
-mancante calcolato dal command; l'import che non tocca «Alte vie»; il link della home in un
-ticket gemello su wp-forestas.
+mancante calcolato dal command; l'import che non tocca «Alte vie»; il link della home nel lavoro
+su wp-forestas di oc:9201, che tocca già le slide, senza un ticket a parte (21/12/2026).
 
 Simulazione sulla produzione del 21/12/2026, in sola lettura:
 
@@ -109,14 +109,15 @@ Simulazione sulla produzione del 21/12/2026, in sola lettura:
 - **Un import con `--reset` tronca le tracce**: si perdono «Alte vie» e il DEM calcolato su dev e
   UAT. Dopo un reset il command va rilanciato. Va scritto nelle trappole dell'import.
 - **Il link della home cambiato prima del command** porterebbe a un valore che il filtro
-  «Attività» non conosce. L'ordine (prima il command, poi il link) va nel ticket gemello.
+  «Attività» non conosce. L'ordine (prima il command, poi il link) è stato passato a oc:9201.
 - **Un sentiero nuovo o modificato sopra i 1000 m non riceve «Alte vie» da solo**: è voluto, il
   command si lancia una volta e poi corregge Forestas.
 
 ## Out of scope
 
-- Il link del pulsante «Scopri le alte vie» in home, su tutti gli ambienti: ticket gemello su
-  wp-forestas, da creare.
+- Il link del pulsante «Scopri le alte vie» in home, su tutti gli ambienti: lo cambia il lavoro di
+  oc:9201 su wp-forestas. In produzione basta il pannello, perché la sincronizzazione da Drupal è
+  spenta; su dev e UAT il cron `allinea` lo riscriverebbe, e se servirà codice lo decide oc:9201.
 - L'assegnazione automatica di «Alte vie» ai sentieri creati o modificati dopo il lancio.
 - Itinerari e cammini.
 - Le altre voci unite il 30/11/2026, come «Dorsali escursionistiche a tappe» confluita in «Trekking».

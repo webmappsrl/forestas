@@ -20,6 +20,9 @@ approvata.
 - **Moduli toccati** — in più `docs/knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md`:
   la catena DEM che non riparte all'apertura in Nova sui sentieri a cui il command calcola il DEM.
 
+- **Perché, [rischi](overview.md#rischi) e out of scope** — il link della home non passa più da un
+  ticket gemello: lo cambia oc:9201 (vedi «Decisioni»).
+
 ## Divergenze dal piano, task per task
 
 - **Task 1 — setup del test «fix P1».** Il test esistente creava l'attività senza
@@ -62,6 +65,20 @@ approvata.
     indietro completata.
 
 ## Decisioni
+
+- **Prova in locale del 21/12/2026**, chiesta dal dev: comando lanciato sullo shard locale con la
+  coda sincrona, WordPress locale collegato allo shard locale. 166 DEM da calcolare: 4 chiamate
+  a `dem.maphub.it` sono andate in timeout di connessione, il comando è uscito con errore come
+  previsto, e il secondo lancio ha ricalcolato solo quelle 4. Risultato: «Alte vie» a 43 sentieri,
+  «Escursionismo» resta a 150, due voci distinte nel filtro della pagina Sentieri. Il database
+  locale aveva ancora i nomi vecchi delle attività (`hiking` = «Alte vie»): rinominata solo
+  quella riga, come in produzione, dove `hiking` è già «Escursionismo» (verificato in sola lettura).
+
+- **Niente ticket gemello su wp-forestas** (21/12/2026, dopo il primo commit): il link del pulsante
+  «Scopri le alte vie» lo cambia il lavoro di oc:9201, che tocca già le slide. Gli è stato
+  passato con un messaggio: link nuovo, ordine (prima il command su quell'ambiente, poi il link),
+  produzione dal pannello con `DRUPAL_SYNC=off` verificato, dev e UAT riscritti dal cron
+  `allinea`, codice per dev e UAT ancora da decidere.
 
 - **Review a ciclo senza contesto**, chiesta dal dev il 21/12/2026: un agente con effort medium
   che non conosceva la sessione ha rivisto il working tree finché non sono rimasti bloccanti. Tre

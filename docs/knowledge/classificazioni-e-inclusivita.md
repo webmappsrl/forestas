@@ -91,9 +91,13 @@ diventata un'attività nata nello shard, non importata.
   `properties.source_id`, ed è questo che impedisce all'import di toglierla.
 - **La assegna una volta `forestas:assign-high-routes`**, con una regola fissa: tipo di percorso
   Sentiero e `properties.dem_data.ele_max` maggiore di 1000. Itinerari e cammini restano fuori,
-  come su Drupal, e così i sentieri spariti da Drupal. Aggiunge e non toglie: non tocca le altre attività né una «Alte vie» messa a
-  mano. Il 21/12, in produzione, la regola dava 114 sentieri: 65 erano alte vie su Drupal, 49 no.
-  30 alte vie di Drupal stanno sotto i 1000 m e restano fuori.
+  come su Drupal, e così i sentieri spariti da Drupal. Aggiunge e non toglie: non tocca le altre
+  attività né una «Alte vie» messa a mano. Il 21/12, in produzione, la regola dava 114 sentieri:
+  65 erano alte vie su Drupal, 49 no. 30 alte vie di Drupal stanno sotto i 1000 m e restano fuori.
+- **Due voci «Alte vie» nel filtro vogliono dire nomi vecchi**: su un database fermo a prima di
+  oc:9105 `hiking` si chiama ancora «Alte vie», come quando prendeva il nome da Drupal. Si
+  riallinea con `sardegnasentieri:configure-taxonomy-terms` (prima con `--dry-run`), che le dà
+  «Escursionismo». In produzione il 21/12 era già così.
 - **Poi la gestisce Forestas a mano**, dalla sezione «Tassonomie» della Resource `EcTrack`. Un
   sentiero nuovo sopra i 1000 m non la riceve da solo. **Dopo le correzioni il command non si
   rilancia**: ridarebbe «Alte vie» ai sentieri da cui Forestas l'ha tolta.

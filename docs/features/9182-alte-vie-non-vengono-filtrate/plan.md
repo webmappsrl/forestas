@@ -252,12 +252,16 @@ il merge in `develop` (dev e UAT si aggiornano col deploy automatico,
 `docs/howto/deploy-automatico.md`). La produzione arriva dopo il rilascio in `main`.
 
 - [ ] **Passo 1: dev.**
+  - In Nova o nel database, `hiking` deve chiamarsi «Escursionismo»: con il nome di prima di
+    oc:9105 («Alte vie») il filtro mostrerebbe due «Alte vie». Se serve, prima
+    `sardegnasentieri:configure-taxonomy-terms --dry-run`, poi senza `--dry-run`.
   - `docker exec php-forestasdev php artisan forestas:assign-high-routes --dry-run`: atteso circa
     615 sentieri senza DEM, nessuna chiamata.
   - Poi il lancio vero dentro `screen` sull'host, con `--isolated`.
   - Se il riepilogo dice «Pubblicazione non riuscita», si ripara con `--republish`.
   - Atteso: riepilogo con assegnati, DEM calcolati e falliti; exit 0, oppure l'elenco dei falliti
-    da rilanciare.
+    da rilanciare. In locale, il 21/12, 4 chiamate su 166 sono andate in timeout: il secondo
+    lancio ricalcola solo le tracce senza DEM.
 - [ ] **Passo 2: verifiche su dev.**
   - Filtro «Attività» di Nova con «Alte vie».
   - `config.json` dell'app con l'opzione.
@@ -267,10 +271,12 @@ il merge in `develop` (dev e UAT si aggiornano col deploy automatico,
   - In Nova si aggiunge e si toglie «Alte vie» a una traccia e si guarda se arriva al sito: se non
     arriva, è un bug da annotare in `notes.md` prima di proseguire ([R7](overview.md#r7)).
 - [ ] **Passo 3: UAT**, solo a command finito su dev: stessi passi 1 e 2 con `php-forestasuat`.
+  Lì il container del database non si chiama `postgres-forestas`: il nome si legge con
+  `docker ps` prima di interrogarlo.
 - [ ] **Passo 4: produzione**, dopo il rilascio in `main`.
   - `docker exec php-forestas php artisan forestas:assign-high-routes --dry-run`: atteso 0 DEM da
     calcolare e circa 114 sentieri. Il numero può cambiare con i sentieri nati dopo il 21/12.
   - Poi il lancio vero e le verifiche del passo 2, senza la modifica di prova in Nova.
 - [ ] **Passo 5: chiusura.** Elenchi per la risposta al cliente: le alte vie di Drupal rimaste
-  fuori e i sentieri nuovi. Da qui il ticket gemello su wp-forestas può cambiare il link della
-  home in produzione.
+  fuori e i sentieri nuovi. Da qui oc:9201 può cambiare il link del pulsante della home in
+  produzione: avvisare quella sessione.
