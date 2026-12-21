@@ -11,7 +11,6 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Wm\WmPackage\Models\App;
-use Wm\WmPackage\Models\Assignment;
 use Wm\WmPackage\Models\EcPoi;
 use Wm\WmPackage\Models\EcTrack as WmEcTrack;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
@@ -46,8 +45,7 @@ beforeEach(function () {
 
     // Lo sportello del sentiero: il ruolo dice cosa può toccare, l'assegnazione dove.
     $this->technician = User::factory()->create();
-    $this->technician->assignRole('EcEditor');
-    $this->technician->assignedApps()->attach($this->app1->id, ['role' => Assignment::ROLE_EDITOR]);
+    $this->technician->assignRole('EcEditor', $this->app1->id);
     $this->technician = $this->technician->fresh();
 
     // Un utente con un ruolo che sui contenuti EC non lavora.

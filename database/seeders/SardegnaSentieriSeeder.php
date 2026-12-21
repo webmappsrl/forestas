@@ -25,7 +25,6 @@ class SardegnaSentieriSeeder extends Seeder
                 'password' => Hash::make(Str::random(32)),
             ]
         );
-        $forestasUser->syncRoles([Role::findByName('Editor', 'web')]);
 
         $adminPassword = config('forestas.admin_password');
         if (is_string($adminPassword) && $adminPassword !== '') {
@@ -50,5 +49,9 @@ class SardegnaSentieriSeeder extends Seeder
                 'user_id' => $forestasUser->id,
             ]));
         }
+
+        // Il ruolo dopo l'app, e per quell'app (oc:9209): «Editor» vale sui contenuti di
+        // un'app, quindi prima che l'app esista non c'è niente che possa nominare.
+        $forestasUser->syncRoles([Role::findByName('Editor', 'web')->name], $appId);
     }
 }

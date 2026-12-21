@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Gate;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\PermissionRegistrar;
 use Wm\WmPackage\Models\App;
-use Wm\WmPackage\Models\Assignment;
 use Wm\WmPackage\Models\FeatureCollection;
 use Wm\WmPackage\Models\Layer;
 use Wm\WmPackage\Models\TaxonomyActivity;
@@ -34,10 +33,9 @@ beforeEach(function () {
     $this->forestas->assignRole('Editor');
 
     $this->technician = User::factory()->create();
-    $this->technician->assignRole('EcEditor');
 
     $this->sardegna = App::factory()->createQuietly(['user_id' => $this->forestas->id]);
-    $this->technician->assignedApps()->attach($this->sardegna->id, ['role' => Assignment::ROLE_EDITOR]);
+    $this->technician->assignRole('EcEditor', $this->sardegna->id);
 
     $this->layer = Layer::factory()->createQuietly(['app_id' => $this->sardegna->id]);
 });

@@ -8,7 +8,6 @@ use App\Services\ForestasRolesService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Wm\WmPackage\Models\App;
-use Wm\WmPackage\Models\Assignment;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
 
 /**
@@ -26,14 +25,13 @@ beforeEach(function () {
     $this->admin = User::factory()->create();
     $this->admin->assignRole('Administrator');
 
-    $this->technician = User::factory()->create();
-    $this->technician->assignRole('EcEditor');
-
     $this->app_ = App::factory()->createQuietly(['user_id' => $this->admin->id, 'name' => 'Sardegna Sentieri']);
-    $this->technician->assignedApps()->attach($this->app_->id, ['role' => Assignment::ROLE_EDITOR]);
+
+    $this->technician = User::factory()->create();
+    $this->technician->assignRole('EcEditor', $this->app_->id);
 });
 
-function assignedAppsField(User $user, ?User $viewer = null): ?object
+function rolesWithAppsField(User $user, ?User $viewer = null): ?object
 {
     // `RoleBooleanGroup` legge `auth()->user()` mentre costruisce i campi: senza un utente
     // autenticato la Resource non si monta nemmeno.
@@ -43,29 +41,29 @@ function assignedAppsField(User $user, ?User $viewer = null): ?object
     $request->setUserResolver(fn () => $viewer ?? $user);
 
     return collect((new UserResource($user))->fields($request))
-        ->first(fn ($field) => $field->name === 'Assigned apps' && $field->showOnIndex && ! $field->showOnDetail);
+        ->first(fn ($field) => $field->name === 'Roles' && $field->showOnIndex && ! $field->showOnDetail);
 }
 
-it("mostra nella lista le app dell'utente assegnato", function () {
-    $field = assignedAppsField($this->technician);
+it("mostra nella lista il ruolo con l'app per cui vale", function () {
+    $field = rolesWithAppsField($this->technician);
 
     expect($field)->not->toBeNull();
-    expect($field->resolve($this->technician) ?? $field->value)->toBe('Sardegna Sentieri');
+    expect($field->resolve($this->technician) ?? $field->value)->toBe('EcEditor (Sardegna Sentieri)');
 });
 
-it('segna con un trattino chi non è assegnato a nessuna app', function () {
-    $field = assignedAppsField($this->admin);
+it('mostra senza app il ruolo che non è ristretto a una', function () {
+    $field = rolesWithAppsField($this->admin);
     $field->resolve($this->admin);
 
-    expect($field->value)->toBe('—');
+    expect($field->value)->toBe('Administrator');
 });
 
-it('la colonna la vede solo chi gestisce le assegnazioni', function () {
+it('la colonna la vede solo chi gestisce gli altri utenti', function () {
     $request = NovaRequest::create('/nova');
 
     $request->setUserResolver(fn () => $this->admin);
-    expect(assignedAppsField($this->technician, $this->admin)->authorizedToSee($request))->toBeTrue();
+    expect(rolesWithAppsField($this->technician, $this->admin)->authorizedToSee($request))->toBeTrue();
 
     $request->setUserResolver(fn () => $this->technician);
-    expect(assignedAppsField($this->technician, $this->technician)->authorizedToSee($request))->toBeFalse();
+    expect(rolesWithAppsField($this->technician, $this->technician)->authorizedToSee($request))->toBeFalse();
 });
