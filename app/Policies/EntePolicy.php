@@ -34,7 +34,7 @@ class EntePolicy
     /** Chi gestisce l'anagrafica di tutti gli enti. */
     private function manages(Authenticatable $user): bool
     {
-        return method_exists($user, 'can') && $user->can(self::PERMISSION);
+        return $user->can(self::PERMISSION);
     }
 
     /** L'anagrafica si legge: la lista e la scheda sono aperte a chi entra in Nova. */
