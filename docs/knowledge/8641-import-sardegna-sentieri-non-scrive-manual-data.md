@@ -19,7 +19,10 @@ nel package: `wm-package/docs/knowledge/dati-dem-e-valori-manuali.md`.
   voluto: con il reset notturno, che c'era fino a oc:9139, ricalcolare il DEM di tutti i sentieri
   ogni giorno avrebbe caricato il server per niente; lato client i valori arrivano con la chiamata API del dettaglio del sentiero
   (oc:8641). Il DEM si calcola la prima volta che qualcuno apre il dettaglio del sentiero in Nova,
-  perché il package lo ricalcola quando manca (oc:8660).
+  perché il package lo ricalcola quando manca (oc:8660). Fa eccezione il DEM che scrive
+  `forestas:assign-high-routes`, su dev e UAT e su ogni ambiente dopo un `--reset`: con
+  `dem_data` pieno e le quote del GPX diverse da zero, aprire il sentiero in Nova non lancia più
+  la catena (geometria 3D dal DEM, pendenze). In produzione, il 21/12, il DEM c'era già (oc:9182).
 - **Su un DB importato con il codice vecchio i valori di Drupal restano** finché qualcuno non li
   cancella: il codice nuovo smette di scriverli, non li toglie. Sviluppo e UAT li hanno persi con
   i reset notturni successivi a oc:8641; la produzione è nata il 15/12/2026 da un `--reset` con il

@@ -51,6 +51,15 @@ da GeoHub. Comando `sardegnasentieri:import`, service
   anche `trail_applications`, che altrimenti sopravvivrebbe ai codici che aveva riservato lasciando
   istanze orfane, e i codici `reserved` non sono ricalcolabili da nessun comando. Su un ambiente con
   dati veri `--reset` non si lancia (oc:8489, oc:8607, oc:9139)
+- **L'import toglie a una traccia solo le attività con `properties.source_id`**, la provenienza
+  che `importAll()` scrive su ogni attività di Drupal prima delle tracce. Un'attività creata nello
+  shard non deve averla, altrimenti il primo import la toglie; un percorso che crea un'attività
+  di Drupal fuori da `importAll()` deve scriverla, altrimenti l'import non la toglie più quando
+  Drupal la toglie (oc:9182)
+- **Dopo un `--reset` si rilancia `forestas:assign-high-routes`**: il reset tronca le tracce, e con
+  loro «Alte vie» e il DEM. Il command ricalcola il DEM una traccia alla volta e riassegna «Alte
+  vie» con la sua regola; le correzioni fatte a mano da Forestas sono perse — vedi
+  [docs/knowledge/classificazioni-e-inclusivita.md](../../docs/knowledge/classificazioni-e-inclusivita.md) (oc:9182)
 - **Senza `--reset` l'import non cancella**: marca i record spariti alla fonte con
   `properties->forestas->deleted_from_source = true` (oc:8489)
 - **Il comando accoda e ritorna: quando termina, il database è ancora vuoto.** Nulla che dipenda

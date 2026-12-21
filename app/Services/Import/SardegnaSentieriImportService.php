@@ -810,6 +810,9 @@ class SardegnaSentieriImportService
      * import. I layer li ricalcola il job di fine batch (oc:8827).
      * `withoutEvents` spegne il dispatcher di tutti i modelli per la durata
      * della closure: dentro ci va solo il `sync()`.
+     *
+     * Il `sync()` toglie solo le attività che vengono da Drupal: quelle nate nello shard, come
+     * `high-routes` (oc:9182), restano sulla traccia anche se Drupal non le manda.
      */
     private function syncTrackActivities(EcTrack $ecTrack, ApiTrackResponse $response): void
     {
@@ -819,9 +822,26 @@ class SardegnaSentieriImportService
             ->filter()
             ->all();
 
-        $ids = array_values(array_unique($ids));
+        $shardIds = $ecTrack->taxonomyActivities()
+            ->get()
+            // La relazione del package non dichiara il tipo dei modelli: l'`instanceof` lo dice a
+            // PHPStan, che con una closure tipata segnala un errore.
+            ->reject(fn ($activity) => $activity instanceof TaxonomyActivity && self::isFromDrupal($activity))
+            ->map(fn ($activity) => (int) $activity->getKey())
+            ->all();
+
+        $ids = array_values(array_unique([...$ids, ...$shardIds]));
 
         TaxonomyActivityable::withoutEvents(fn () => $ecTrack->taxonomyActivities()->sync($ids));
+    }
+
+    /**
+     * Un'attività viene da Drupal se porta la provenienza che `importAll()` scrive su ogni
+     * attività che crea o aggiorna, prima delle tracce (oc:9182).
+     */
+    private static function isFromDrupal(TaxonomyActivity $activity): bool
+    {
+        return filled($activity->properties['source_id'] ?? null);
     }
 
     /**
@@ -1920,7 +1940,7 @@ class SardegnaSentieriImportService
      * Scrive il nome del termine Drupal, in tutte le lingue che Drupal manda.
      *
      * Fanno eccezione le attività dichiarate in `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`
-     * (le sette di Forestas): il loro nome lo decide Forestas e l'import non lo tocca (oc:9086);
+     * (le attività di Forestas): il loro nome lo decide Forestas e l'import non lo tocca (oc:9086);
      * solo se la riga è nuova le dà i nomi di Forestas, perché non può restare senza.
      * Ogni altra riga, tipi di POI compresi, prende il nome dall'import come prima.
      *
