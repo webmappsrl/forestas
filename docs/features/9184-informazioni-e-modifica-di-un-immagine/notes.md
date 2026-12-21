@@ -18,7 +18,16 @@
   bucket `wmfe` su MinIO esisteva già (i 404 della prima prova erano file mancanti, non il
   bucket). Il cropper mostra la foto, il form invia `source_media_id`, la foto ritagliata tiene
   chiavi dell'import, didascalia, autore, crediti e posizione. Il dev ha ripetuto la prova con
-  esito positivo. La foto di prova resta sulla traccia locale: decisione del dev.
+  esito positivo. La foto di prova resta sulla traccia locale: decisione del dev. Il rischio
+  dell'overview sul bucket `wmfe` assente in locale non è vero.
+- **Task 3 — non provati nel browser** il ritaglio dell'immagine di un layer e l'assenza delle
+  forbici sul logo: li coprono i test PHP del package (`uses the croppable images field…`,
+  `removes the scissors…`), non il browser.
+- **Task 4 — PHPStan** lanciato su tutto forestas il 21/12/2026, dopo le correzioni della review:
+  nessun errore.
+- **Review del 21/12/2026** — le correzioni stanno nel package (note del package, «Bug trovati»).
+  Ripetuta la prova in Chrome sulla traccia 759: foto ritagliata con le sue proprietà, le altre
+  foto non riscritte.
 
 ## Bug trovati
 
