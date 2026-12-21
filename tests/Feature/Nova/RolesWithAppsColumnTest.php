@@ -51,7 +51,7 @@ it("mostra nella lista il ruolo con l'app per cui vale", function () {
     expect($field->resolve($this->technician) ?? $field->value)->toBe('EcEditor (Sardegna Sentieri)');
 });
 
-it("mostra senza app il ruolo che non è ristretto a una", function () {
+it('mostra senza app il ruolo che non è ristretto a una', function () {
     $field = rolesWithAppsField($this->admin);
     $field->resolve($this->admin);
 
