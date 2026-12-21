@@ -12,14 +12,13 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Cache;
-use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 
 /**
  * Riscrive su AWS i file delle tracce che mostrano $trackId fra i sentieri correlati (oc:8959).
  *
  * Unico per traccia finché non parte: un salvataggio in Nova che cambia nome e foto, più le
  * conversioni della foto appena caricata, accodano un job solo. Ogni file lo riscrive
- * `UpdateEcTrackAwsJob`, come per la traccia stessa.
+ * `UniqueUpdateEcTrackAwsJob`, come per la traccia stessa.
  */
 class RefreshRelatedTrackCardsJob implements ShouldBeUniqueUntilProcessing, ShouldQueue
 {
@@ -58,7 +57,7 @@ class RefreshRelatedTrackCardsJob implements ShouldBeUniqueUntilProcessing, Shou
         }
 
         foreach (EcTrack::query()->whereKey($ids)->get() as $track) {
-            UpdateEcTrackAwsJob::dispatch($track);
+            UniqueUpdateEcTrackAwsJob::dispatch($track);
         }
     }
 }

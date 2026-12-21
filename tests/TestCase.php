@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
@@ -29,6 +30,7 @@ abstract class TestCase extends BaseTestCase
         // sostituisce questo.
         Bus::fake([
             UpdateEcTrackAwsJob::class,
+            UniqueUpdateEcTrackAwsJob::class,
             UpdateAppConfigJob::class,
             BuildAppPoisGeojsonJob::class,
             RegenerateTaxonomyWhereOutputsJob::class,
