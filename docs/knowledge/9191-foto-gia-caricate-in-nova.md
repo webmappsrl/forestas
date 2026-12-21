@@ -1,6 +1,6 @@
 # Foto già caricate in Nova («Add Existing Media»)
 
-> Lavori d'origine: oc:8932 (tracce, POI ed enti) e oc:9191 (immagine dei layer). Artefatti in
+> Lavori d'origine: oc:8932 (tracce, POI ed enti), oc:9191 (immagine dei layer) e oc:9184 (ritaglio). Artefatti in
 > `docs/features/9191-gestione-media-library-su-update-layers/`. La ricerca dei file è del package:
 > `wm-package/docs/knowledge/media-e-avatar.md`, «Ricerca delle foto» (oc:9190).
 
@@ -17,5 +17,10 @@
   (`tests/Feature/Nova/LayerExistingMediaTest.php`).
 - **Dopo il salvataggio il `config.json` si rigenera da solo**, con l'osservatore dei media dei layer
   del package (oc:9190): la foto arriva in `feature_image` e i suoi campi in `media[].custom_properties`.
+- **Una foto scelta così si ritaglia dopo il salvataggio**: prima il cropper resta vuoto. Il
+  ritaglio elimina l'originale (lo avvisa il testo sotto il campo) e passa alla foto nuova le
+  proprietà della vecchia, comprese le chiavi dell'import: un import successivo la riconosce e non
+  crea un doppione (oc:9184, `tests/Feature/Import/CroppedPhotoImportTest.php`). Il meccanismo è
+  del package: `wm-package/docs/knowledge/media-e-avatar.md`, «Ritaglio delle foto».
 - **Nessuna immagine è obbligatoria**: una traccia si salva anche senza foto. Renderne obbligatoria
   almeno una, chiesto in oc:9183, non si fa (decisione del dev, 18/12/2026).

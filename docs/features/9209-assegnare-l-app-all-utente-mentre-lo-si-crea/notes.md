@@ -14,12 +14,15 @@ Nessuna: i sette requisiti di forestas sono stati soddisfatti come scritti. La d
   dedotta, ma lascia il risultato all'unicità dell'app: ora l'id si passa, così resta corretto
   anche se un giorno forestas ne avrà due.
 
-- **Un test in più da riscrivere, fuori da quelli previsti.** `LayerExistingMediaTest` si aspetta
-  tre proprietà sulle foto del layer. Non è rosso oggi su `main`, perché a quel puntatore del
-  submodule `src/Nova/Fields/Images.php` non esiste: lo diventa portando `wm-package` a `develop`,
-  cosa che fa questa branch. La quarta proprietà, `source_media_id`, serve al ritaglio per
-  ricollegare la foto a quella che sostituisce e dopo il salvataggio non resta su nessun media;
-  il test misura cosa resta scritto sulla foto, quindi non la conta.
+- **Un test in più corretto e poi restituito a chi lo possedeva.** `LayerExistingMediaTest` si
+  aspettava tre proprietà sulle foto del layer, e portando `wm-package` a `develop` ne trovava
+  quattro: `source_media_id`, che il ritaglio usa per ricollegare la foto a quella che
+  sostituisce. L'avevo corretto escludendo quella proprietà dal conto, perché il test misura
+  cosa resta scritto sulla foto. Al merge è emerso che oc:9184 (PR #133) aveva già risolto lo
+  stesso punto in modo diverso, aspettandosi tutte e quattro le voci: ha vinto la sua, che è di
+  chi ha scritto quella feature. Git aveva fuso le due correzioni tenendole entrambe — il test
+  toglieva la proprietà e poi pretendeva di trovarla, quindi sarebbe stato sempre rosso: il file
+  è stato ripreso da `develop` così com'è.
 
 ## Decisioni
 

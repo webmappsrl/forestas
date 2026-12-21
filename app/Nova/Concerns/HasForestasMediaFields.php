@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Nova\Concerns;
 
 use Ebess\AdvancedNovaMediaLibrary\Fields\Files;
-use Ebess\AdvancedNovaMediaLibrary\Fields\Images;
+use Ebess\AdvancedNovaMediaLibrary\Fields\Images as EbessImages;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Media;
 use Wm\WmPackage\Nova\Fields\ImageCredits;
+use Wm\WmPackage\Nova\Fields\Images as WmImages;
 
 /**
  * I tre campi media dei contenuti importati da Sardegna Sentieri, distinti per tipo di file
@@ -38,7 +39,9 @@ trait HasForestasMediaFields
             // Didascalia, autore e credits arrivano da Drupal e vivono nelle custom properties del
             // media: sono i campi del package, che li porta con la foto nel dettaglio (oc:8959).
             // Solo sulle immagini: allegati e video non ne hanno (oc:8932).
-            $this->withForestasMediaOptions(Images::make(__('Images'), 'default'))
+            // Il campo del package fa funzionare le forbici e tiene i dati della foto ritagliata,
+            // con l'avviso che il ritaglio elimina l'originale (oc:9184).
+            $this->withForestasMediaOptions(WmImages::make(__('Images'), 'default'))
                 ->customPropertiesFields(ImageCredits::fields()),
             $this->withForestasMediaOptions(Files::make(__('Documents'), 'attachments')),
             $this->withForestasMediaOptions(Files::make(__('Videos'), 'videos')),
@@ -48,7 +51,7 @@ trait HasForestasMediaFields
     /**
      * Le opzioni comuni: scelta fra i file già presenti e niente colonna nell'elenco.
      *
-     * @template T of Images
+     * @template T of EbessImages
      *
      * @param  T  $field
      * @return T
@@ -69,11 +72,11 @@ trait HasForestasMediaFields
     {
         return array_values(array_filter(
             $fields,
-            fn ($field) => ! ($field instanceof Images && $field->attribute === 'default')
+            fn ($field) => ! ($field instanceof EbessImages && $field->attribute === 'default')
         ));
     }
 
-    private function withForestasMediaOptions(Images $field): Images
+    private function withForestasMediaOptions(EbessImages $field): EbessImages
     {
         $field->enableExistingMedia()->hideFromIndex();
 
