@@ -9,13 +9,14 @@ use App\Nova\EcTrack as EcTrackResource;
 use App\Nova\Ente as EnteResource;
 use App\Services\Import\SardegnaSentieriImportService;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Files;
-use Ebess\AdvancedNovaMediaLibrary\Fields\Images;
+use Ebess\AdvancedNovaMediaLibrary\Fields\Images as EbessImages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Tabs\TabsGroup;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Nova\Fields\ImageCredits;
+use Wm\WmPackage\Nova\Fields\Images as WmImages;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
 
 /**
@@ -69,7 +70,7 @@ beforeEach(function () {
         ->flatMap(fn ($f) => $f instanceof TabsGroup
             ? collect($f->tabs)->flatMap(fn ($t) => $t->data)
             : [$f])
-        ->filter(fn ($f) => $f instanceof Images)
+        ->filter(fn ($f) => $f instanceof EbessImages)
         ->keyBy('attribute');
 });
 
@@ -78,7 +79,7 @@ it('mostra le immagini sulla pagina del sentiero', function () {
 
     $fields = ($this->mediaFields)(new EcTrackResource($this->track));
 
-    expect($fields['default'])->toBeInstanceOf(Images::class);
+    expect($fields['default'])->toBeInstanceOf(EbessImages::class);
 
     $field = ($this->resolved)($this->track)['default'];
 
@@ -92,9 +93,21 @@ it('ha un solo campo per le immagini, non quello del package in piu\'', function
     // `keyBy('attribute')` dell'helper ne terrebbe uno solo, quindi qui si contano a mano.
     $images = collect((new EcTrackResource($this->track))->fields(NovaRequest::create('/nova-api/x', 'GET')))
         ->flatMap(fn ($f) => $f instanceof TabsGroup ? collect($f->tabs)->flatMap(fn ($t) => $t->data) : [$f])
-        ->filter(fn ($f) => $f instanceof Images && $f->attribute === 'default');
+        ->filter(fn ($f) => $f instanceof EbessImages && $f->attribute === 'default');
 
     expect($images)->toHaveCount(1);
+});
+
+it('usa il campo foto del package, con le forbici che funzionano e l\'avviso', function () {
+    // Il campo del package corregge il ritaglio e tiene i dati della foto ritagliata (oc:9184).
+    app()->setLocale('it');
+    foreach ([new EcTrackResource($this->track), new EcPoiResource(new EcPoi), new EnteResource(new Ente)] as $resource) {
+        $field = ($this->mediaFields)($resource)['default'];
+
+        expect($field)->toBeInstanceOf(WmImages::class)
+            ->and($field->helpText)->toBe(__(WmImages::CROP_WARNING))
+            ->and($field->helpText)->not->toBe(WmImages::CROP_WARNING);
+    }
 });
 
 it('permette di leggere e correggere didascalia, autore e credits di una foto', function () {
@@ -102,7 +115,7 @@ it('permette di leggere e correggere didascalia, autore e credits di una foto', 
     // che li porta con la foto nel dettaglio (oc:8959).
     $custom = collect(($this->mediaFields)(new EcTrackResource($this->track))['default']->meta()['customPropertiesFields'] ?? []);
 
-    expect($custom->pluck('attribute')->all())->toBe([ImageCredits::CAPTION, ImageCredits::AUTHOR, ImageCredits::CREDITS]);
+    expect($custom->pluck('attribute')->all())->toBe([ImageCredits::CAPTION, ImageCredits::AUTHOR, ImageCredits::CREDITS, WmImages::SOURCE_MEDIA_ID]);
 });
 
 it('non mette la didascalia su documenti e video, che non ne hanno', function () {

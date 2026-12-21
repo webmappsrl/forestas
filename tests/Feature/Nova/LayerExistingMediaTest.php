@@ -3,7 +3,7 @@
 use App\Models\User;
 use App\Nova\Layer as LayerResource;
 use App\Services\Import\SardegnaSentieriImportService;
-use Ebess\AdvancedNovaMediaLibrary\Fields\Images;
+use Ebess\AdvancedNovaMediaLibrary\Fields\Images as EbessImages;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
@@ -13,6 +13,7 @@ use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\Models\Layer;
 use Wm\WmPackage\Nova\Fields\ImageCredits;
+use Wm\WmPackage\Nova\Fields\Images as WmImages;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
 
 /**
@@ -38,7 +39,7 @@ beforeEach(function () {
     $this->layer = Layer::factory()->createQuietly(['app_id' => $this->shardApp->id, 'properties' => []]);
 
     $this->imageFields = fn () => collect((new LayerResource($this->layer))->fields(NovaRequest::create('/nova-api/x', 'GET')))
-        ->filter(fn ($field) => $field instanceof Images)
+        ->filter(fn ($field) => $field instanceof EbessImages)
         ->keyBy('attribute');
 });
 
@@ -54,7 +55,8 @@ it('tiene didascalia, autore e crediti sulla foto del layer', function () {
         ->pluck('attribute')
         ->all();
 
-    expect($properties)->toBe([ImageCredits::CAPTION, ImageCredits::AUTHOR, ImageCredits::CREDITS]);
+    // In fondo il campo nascosto con l'id, che fa tenere i dati alla foto ritagliata (oc:9184).
+    expect($properties)->toBe([ImageCredits::CAPTION, ImageCredits::AUTHOR, ImageCredits::CREDITS, WmImages::SOURCE_MEDIA_ID]);
 });
 
 it('copia sul layer la foto di un sentiero con didascalia, autore e crediti', function () {
