@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Nova;
 
 use App\Models\EcTrack as EcTrackModel;
+use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
 use App\Nova\Concerns\HasMirroredRelations;
 use App\Nova\Filters\EcTrackActivityFilter;
@@ -106,15 +107,26 @@ class EcTrack extends WmNovaEcTrack
             BelongsToMany::make('Percorsi vicini', 'relatedTracks', self::class)->collapsedByDefault(),
             MorphToMany::make('Layers', 'layers', Layer::class)->collapsedByDefault(),
             // Gli enti collegati al percorso, con il ruolo che hanno su di esso: in Drupal sono
-            // la sezione «Contatti a Guide, Gestori ed Enti», e finora si vedevano solo aprendo
-            // l'ente. Sola lettura come le altre relazioni importate: gli enti sono uno specchio
-            // di Drupal e l'import riscrive la pivot `enteables` (oc:8932). Gli enti si collegano
-            // e si staccano dalla detail view dell'ente, con un campo per ognuno dei sei ruoli,
-            // custode compreso (oc:8566).
+            // la sezione «Contatti a Guide, Gestori ed Enti». Si collegano e si staccano da qui,
+            // oltre che dai sei campi per ruolo della detail view dell'ente (oc:8566).
+            //
+            // Scrivibile dallo sportello del sentiero per oc:9158, al contrario delle altre
+            // relazioni importate, che restano in sola lettura perché l'import le riscrive a ogni
+            // giro (oc:8932). Per gli enti quel rischio non c'è più: l'import non riparte da solo
+            // su nessun ambiente (oc:9139) e in produzione non si lancia, perché la sorgente del
+            // dato è forestas. Chi può scrivere lo dice `App\Policies\EcTrackPolicy` con
+            // `attachAnyEnte`, `attachEnte` e `detachEnte`: chi modifica il sentiero.
+            //
+            // `searchable()` perché senza di esso la select di «Attach» costruisce i campi della
+            // Resource per ognuno dei 93 enti.
             MorphToMany::make('Enti', 'enti', Ente::class)
                 ->fields(fn () => [
-                    Text::make('Ruolo', 'ruolo')->readonly(),
+                    Select::make('Ruolo', 'ruolo')
+                        ->options(EnteModel::TRACK_ROLES)
+                        ->rules('required')
+                        ->displayUsingLabels(),
                 ])
+                ->searchable()
                 ->collapsedByDefault(),
             ...$properties,
         ];

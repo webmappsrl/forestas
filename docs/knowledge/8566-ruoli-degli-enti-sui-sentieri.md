@@ -31,9 +31,12 @@ Come un ente si collega a un sentiero con un ruolo, da dove si fa in Nova e cosa
 - I sei campi sono `searchable()`: la select di «Attach» cerca i sentieri per nome o id. Senza, Nova
   carica tutti i sentieri e costruisce tutti i campi della Resource `EcTrack` per ognuno: in locale
   170 sentieri impiegano 22 secondi, e su dev e UAT sono più di 770.
-- Il campo «Enti» della detail view della traccia è in sola lettura, senza «Attach» né «Detach».
-  Lo vuole il blocco dei collegamenti di oc:8932 (`App\Nova\Concerns\HasMirroredRelations`, sulle
-  Resource `EcTrack` ed `EcPoi`), che vale anche per i collegamenti fra sentieri e POI.
+- Il campo «Enti» della detail view della traccia si modifica, con «Attach» e «Detach» e la select
+  del ruolo (oc:9158). Fino a quel ticket era in sola lettura, per il blocco dei collegamenti di
+  oc:8932 (`App\Nova\Concerns\HasMirroredRelations`): gli enti ne sono usciti perché a collegarli
+  è lo sportello del sentiero, da entrambi i capi, e a decidere chi può farlo sono `EntePolicy` e
+  `App\Policies\EcTrackPolicy`. Il blocco resta per i collegamenti fra sentieri e POI, che l'import
+  riscrive a ogni giro.
 
 ### Cosa esce dallo shard
 
@@ -46,11 +49,12 @@ Come un ente si collega a un sentiero con un ruolo, da dove si fa in Nova e cosa
 ## Trappole
 
 - **Nova chiede il permesso anche alla Resource collegata, per ogni voce della select di
-  «Attach»** (`AttachableController`, `authorizedToAttach()`). Il blocco di oc:8932 sta sulla
-  Resource `EcTrack`, ma svuotava la select anche partendo dall'ente, dove il bottone c'era.
-  `HasMirroredRelations::isAttachedFromEnte()` concede il permesso quando la richiesta parte dalla
-  Resource `Ente`. Un test che manda l'«Attach» direttamente (`attach-morphed`) non se ne accorge:
-  la select va provata con la sua richiesta (`attachable`).
+  «Attach»** (`AttachableController`, `authorizedToAttach()`). Con oc:8932 il blocco stava sulla
+  Resource `EcTrack` e svuotava la select anche partendo dall'ente, dove il bottone c'era; da
+  oc:9158 gli enti sono fuori dal blocco e il permesso lo danno le policy, che devono quindi
+  autorizzare l'`attach` da entrambi i capi — `EntePolicy::attachAnyEcTrack()` e
+  `EcTrackPolicy::attachAnyEnte()`. Un test che manda l'«Attach» direttamente (`attach-morphed`)
+  non se ne accorge: la select va provata con la sua richiesta (`attachable`).
 - **Il bus finto di `Bus::fake()` blocca «Detach»**: Nova lo esegue con il job `DetachResources`
   lanciato da `dispatchSync`. Nei test si usa `Bus::fake()->except(DetachResources::class)`.
 - **Un ruolo che il sito non conosce esce con il valore del database**: per un ruolo nuovo va deciso

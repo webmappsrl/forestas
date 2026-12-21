@@ -40,6 +40,22 @@ class Ente extends Model implements HasMedia
      */
     public const KEEPER_ROLE = 'custode';
 
+    /**
+     * I sei ruoli che un ente può avere su un sentiero, con l'etichetta per la select della
+     * detail view del sentiero (oc:9158).
+     *
+     * I primi cinque li scrive l'import, il `custode` solo Nova. `enteables.ruolo` è `NOT NULL`:
+     * collegando un ente da una parte o dall'altra, uno di questi va sempre scelto.
+     */
+    public const TRACK_ROLES = [
+        'gestore' => 'Gestore',
+        'manutentore' => 'Manutentore',
+        'rilevatore' => 'Rilevatore',
+        'operatore' => 'Operatore',
+        'complesso_forestale' => 'Complesso forestale',
+        self::KEEPER_ROLE => 'Custode',
+    ];
+
     protected $table = 'entes';
 
     protected $fillable = [

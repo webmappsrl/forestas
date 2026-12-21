@@ -194,11 +194,19 @@ class EcTrack extends WmEcTrack
         ]);
     }
 
+    /**
+     * Gli enti del sentiero, con il ruolo che hanno su di esso.
+     *
+     * L'`id` della riga serve a «Detach» (oc:9158): Nova cancella il pivot caricato da questa
+     * relazione, e senza `id` `MorphPivot::delete()` cancella per ente e sentiero, cioè tutti i
+     * ruoli della coppia — lo stesso ente collegato come gestore e come manutentore sparirebbe
+     * da entrambi. È la ragione per cui `Ente::ecTracksWithRole()` lo chiede dall'altro lato.
+     */
     public function enti(): MorphToMany
     {
         return $this->morphToMany(Ente::class, 'enteable')
             ->using(Enteable::class)
-            ->withPivot('ruolo');
+            ->withPivot(['id', 'ruolo']);
     }
 
     /**

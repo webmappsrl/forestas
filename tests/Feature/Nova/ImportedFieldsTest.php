@@ -76,9 +76,10 @@ it('mostra i collegamenti dell\'ente come tabella chiave-valore, in sola lettura
         ->and($field->jsonSerialize()['readonly'])->toBeTrue();
 });
 
-it('mostra sul percorso gli enti collegati, con il ruolo, senza poterli cambiare', function () {
+it('mostra sul percorso gli enti collegati, con il ruolo, e li lascia cambiare a chi modifica il percorso', function () {
     // In Drupal e' la sezione «Contatti a Guide, Gestori ed Enti»: il dato esisteva gia' nella
-    // pivot `enteables`, ma si vedeva solo aprendo l'ente (oc:8932).
+    // pivot `enteables`, ma si vedeva solo aprendo l'ente (oc:8932). Da oc:9158 si collega e si
+    // stacca anche da qui, e chi puo' farlo e' chi modifica il percorso.
     $created = Wm\WmPackage\Models\EcTrack::factory()->createQuietly([
         'app_id' => SardegnaSentieriImportService::IMPORT_APP_ID,
         'osmid' => null,
@@ -90,7 +91,11 @@ it('mostra sul percorso gli enti collegati, con il ruolo, senza poterli cambiare
     $resource = new EcTrackResource($track);
     $request = NovaRequest::create('/nova-api/ec-tracks/'.$track->id, 'GET');
 
+    $admin = User::factory()->create();
+    $admin->assignRole('Administrator');
+    $request->setUserResolver(fn () => $admin);
+
     expect(($this->fieldsOf)($resource)->has('enti'))->toBeTrue()
-        ->and($resource->authorizedToAttachAny($request, new Ente))->toBeFalse()
+        ->and($resource->authorizedToAttachAny($request, new Ente))->toBeTrue()
         ->and(DB::table('enteables')->where('enteable_id', $track->id)->value('ruolo'))->toBe('operatore');
 });
