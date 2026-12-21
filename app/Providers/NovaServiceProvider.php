@@ -31,7 +31,10 @@ use Laravel\Nova\Menu\MenuSection;
 use Laravel\Nova\Nova;
 use Laravel\Nova\NovaApplicationServiceProvider;
 use Laravel\Nova\Tool;
+use Wm\WmPackage\Models\FeatureCollection as FeatureCollectionModel;
+use Wm\WmPackage\Models\Layer as LayerModel;
 use Wm\WmPackage\Nova\Menu\TaxonomyTermsMenu;
+use Wm\WmPackage\Services\RolesAndPermissionsService;
 
 class NovaServiceProvider extends NovaApplicationServiceProvider
 {
@@ -94,8 +97,13 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     MenuItem::resource(EcPoi::class),
                     MenuItem::resource(EcTrack::class),
                     MenuItem::resource(Ente::class),
-                    MenuItem::resource(Layer::class),
-                    MenuItem::resource(FeatureCollection::class),
+                    // Struttura dell'app, non contenuto: la voce la vede chi la può aprire, e
+                    // lo dice la policy — così la regola sta in un posto solo e il menu non
+                    // promette una pagina che poi risponde 403 (oc:9158).
+                    MenuItem::resource(Layer::class)
+                        ->canSee(fn (Request $request) => Gate::forUser($request->user())->allows('viewAny', LayerModel::class)),
+                    MenuItem::resource(FeatureCollection::class)
+                        ->canSee(fn (Request $request) => Gate::forUser($request->user())->allows('viewAny', FeatureCollectionModel::class)),
                 ])->icon('document')
                     ->collapsedByDefault(),
 
@@ -110,6 +118,11 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     ...TaxonomyTermsMenu::items($request),
                     MenuItem::resource(TaxonomyTerm::class),
                 ])->icon('document')
+                    // Le classificazioni valgono per tutto lo shard, non per una singola app:
+                    // le apre chi ha `view-taxonomies`, non chi lavora sui contenuti di
+                    // un'app sola. Qui il `canSee` chiede il permesso invece della policy,
+                    // perché la sezione raggruppa modelli diversi (oc:9158).
+                    ->canSee(fn (Request $request) => $request->user()?->can(RolesAndPermissionsService::VIEW_TAXONOMIES) ?? false)
                     ->collapsedByDefault(),
 
                 MenuSection::make(__('Files'), [
