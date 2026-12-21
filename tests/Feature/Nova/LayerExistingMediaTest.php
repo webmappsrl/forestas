@@ -52,6 +52,11 @@ it('mostra «Add Existing Media» sulla foto del layer, non sul logo', function 
 it('tiene didascalia, autore e crediti sulla foto del layer', function () {
     $properties = collect(($this->imageFields)()['default']->meta()['customPropertiesFields'] ?? [])
         ->pluck('attribute')
+        // `source_media_id` non è un dato della foto: serve al ritaglio per ricollegare la
+        // nuova immagine a quella che sostituisce, e dopo il salvataggio non resta su nessun
+        // media. Qui si misura cosa resta scritto sulla foto, quindi non entra nel conto.
+        ->reject(fn (string $attribute) => $attribute === \Wm\WmPackage\Nova\Fields\Images::SOURCE_MEDIA_ID)
+        ->values()
         ->all();
 
     expect($properties)->toBe([ImageCredits::CAPTION, ImageCredits::AUTHOR, ImageCredits::CREDITS]);
