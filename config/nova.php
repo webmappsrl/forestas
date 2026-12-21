@@ -1,6 +1,6 @@
 <?php
 
-use Laravel\Nova\Actions\ActionResource;
+use Wm\WmPackage\Nova\ActionResource;
 use Laravel\Nova\Http\Middleware\Authenticate;
 use Laravel\Nova\Http\Middleware\AuthenticateSession;
 use Laravel\Nova\Http\Middleware\Authorize;

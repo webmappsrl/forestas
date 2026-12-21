@@ -25,10 +25,11 @@ use Wm\WmPackage\Models\EcPoi as WmEcPoi;
 use Wm\WmPackage\Nova\Fields\FeatureCollectionMap\src\FeatureCollectionMapTrait;
 use Wm\WmPackage\Services\GeometryComputationService;
 use Wm\WmPackage\Services\Models\MediaService;
+use Wm\WmPackage\Traits\AssignableModel;
 
 class Ente extends Model implements HasMedia
 {
-    use FeatureCollectionMapTrait, HasTranslations, InteractsWithMedia;
+    use AssignableModel, FeatureCollectionMapTrait, HasTranslations, InteractsWithMedia;
     use Searchable {
         searchable as protected scoutSearchable;
         unsearchable as protected scoutUnsearchable;

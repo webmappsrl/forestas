@@ -16,6 +16,9 @@ use Laravel\Nova\Fields\MorphToMany;
 use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use App\Policies\EntePolicy;
+use Illuminate\Contracts\Database\Eloquent\Builder;
+use Wm\WmPackage\Models\Assignment;
 use Marshmallow\Tiptap\Tiptap;
 use Wm\WmPackage\Nova\Cards\ApiLinksCard\ApiLinksCard;
 use Wm\WmPackage\Nova\Fields\FeatureCollectionMap\src\Enums\GeometryType;
@@ -48,6 +51,23 @@ class Ente extends Resource
     public static function usesScout(): bool
     {
         return false;
+    }
+
+    /**
+     * Chi gestisce tutti gli enti li vede tutti; agli altri la lista mostra i soli enti a cui
+     * sono assegnati (oc:9158). Senza questo filtro un tecnico vedrebbe nell'index tutti gli
+     * enti e ne aprirebbe nessuno, perché la policy glielo nega uno per uno: una lista piena di
+     * righe che danno 403 è peggio di una lista corta.
+     */
+    public static function indexQuery(NovaRequest $request, Builder $query): Builder
+    {
+        $user = $request->user();
+
+        if ($user === null || $user->can(EntePolicy::PERMISSION)) {
+            return $query;
+        }
+
+        return $query->whereIn('id', $user->assignedEnteIds());
     }
 
     public static function label(): string
@@ -140,6 +160,21 @@ class Ente extends Resource
             // da qui (oc:8566).
             MorphToMany::make(__('Keeper tracks'), 'ecTracksKeeper', EcTrack::class)
                 ->display('name')->searchable()->hideFromIndex(),
+
+            // Gli utenti assegnati a questo ente (oc:9158). È il contrario dei campi qui sopra:
+            // quelli collegano l'ente ai sentieri, questo collega l'ente alle persone che lo
+            // seguono. Attaccare e staccare richiede il permesso `manage-assignments`, che il
+            // package controlla nella policy dell'utente: a un Editor senza quel permesso il
+            // bottone «Attach» non compare.
+            MorphToMany::make(__('Assigned users'), 'assignedUsers', User::class)
+                ->fields(fn () => [
+                    Select::make(__('Role'), 'role')
+                        ->options([Assignment::ROLE_EDITOR => __('Editor')])
+                        ->default(Assignment::ROLE_EDITOR)
+                        ->rules('required'),
+                ])
+                ->searchable()
+                ->hideFromIndex(),
         ];
     }
 }

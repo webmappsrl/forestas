@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Services\ForestasRolesService;
 use App\Models\EcTrack;
 use App\Models\Ente;
 use App\Models\User;
@@ -39,6 +40,10 @@ beforeEach(function () {
     // «Detach» di Nova è un job (DetachResources) lanciato con dispatchSync: va lasciato passare.
     Bus::fake()->except(DetachResources::class);
     RolesAndPermissionsService::seedDatabase();
+
+    // Il seed del package non conosce i permessi di forestas: senza questo nemmeno
+    // l'Administrator avrebbe `manage-entes`, e la EntePolicy gli negherebbe l'ente (oc:9158).
+    ForestasRolesService::seed();
     App::factory()->createQuietly();
 });
 
