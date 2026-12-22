@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.7.0](https://github.com/webmappsrl/forestas/compare/v1.6.0...v1.7.0) (2026-12-22)
+
+
+### Features
+
+* **oc:9182:** «Alte vie» come attività dei sentieri oltre i 1000 m ([#139](https://github.com/webmappsrl/forestas/issues/139)) ([861f976](https://github.com/webmappsrl/forestas/commit/861f976b286c5c8f7493c31269623a6203f6b50b))
+
+
+### Miscellaneous Chores
+
+* **oc:9181:** aggiornato wm-package a develop (dettaglio errori e campi obbligatori di Nova) ([#142](https://github.com/webmappsrl/forestas/issues/142)) ([a4a879b](https://github.com/webmappsrl/forestas/commit/a4a879bddb0114926395af9e1fe35d60be0eacc6))
+* **oc:9213:** aggiornato wp-forestas a main (footer e home dal pannello, accordion, testata della home) ([#143](https://github.com/webmappsrl/forestas/issues/143)) ([6033774](https://github.com/webmappsrl/forestas/commit/603377466dbac50194e9d0435ab353ea942ed11f))
+
 ## [1.6.0](https://github.com/webmappsrl/forestas/compare/v1.5.0...v1.6.0) (2026-12-22)
 
 
