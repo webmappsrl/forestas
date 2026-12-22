@@ -127,4 +127,4 @@
 ## Follow-up
 
 - Immagine Docker costruita una volta sola e promossa fra gli ambienti.
-- La stessa regola sulle migration nel `CLAUDE.md` di `wm-package`.
+- La stessa regola sulle migration nel `CLAUDE.md` di `wm-package`, e in `wm-package/docs/resources/TrailRegistry.md`, che indica ancora l'`ALTER` a mano.

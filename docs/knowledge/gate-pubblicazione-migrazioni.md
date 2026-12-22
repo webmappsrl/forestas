@@ -27,7 +27,8 @@ ticket del package, è il primo passo per farne uno standard. (oc:8492)
   per `rejection_reason`, era la strada di prima che esistesse la produzione. Il dettaglio è nel package,
   sezione «Migration» di `wm-package/docs/resources/TrailRegistry.md`. (oc:8567)
 - **Con una colonna rinominata o un `CHECK` allargato il prezzo è più alto, e due posti in più
-  vanno allineati a mano.** Una colonna che manca lascia a `null` un campo; una colonna rinominata
+  vanno allineati a mano.** Vale finché si modifica la `create`, cioè nel branch della feature: dopo
+  il merge in `develop` si aggiunge una migration nuova (oc:9171). Una colonna che manca lascia a `null` un campo; una colonna rinominata
   fa fallire **ogni scrittura** che la nomina, quindi rompe anche ciò che prima funzionava. E non
   basta modificare lo stub nel package: va riallineata la **copia pubblicata** in
   `database/migrations/`, perché è da quella che `RefreshDatabase` rimigra — senza, i test

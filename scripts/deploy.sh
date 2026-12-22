@@ -1,7 +1,7 @@
 #!/bin/bash
 # Il deploy di ogni ambiente, dentro il container PHP dello shard. Lo
-# lanciano i workflow di GitHub Actions (deploy-dev.yml, deploy-uat.yml, deploy-prod.yml) dopo il
-# `git pull` sull'host; si puo' lanciare anche a mano: docker exec php-<APP_NAME> bash scripts/deploy.sh
+# lanciano i workflow di GitHub Actions (deploy-dev.yml, deploy-uat.yml, deploy-prod.yml) dopo che
+# deploy-host.sh ha portato il codice sull'host; si puo' lanciare anche a mano: docker exec php-<APP_NAME> bash scripts/deploy.sh
 # deploy_dev.sh e deploy_prod.sh sono rimandi a questo script con il nome storico.
 set -e
 
@@ -59,4 +59,4 @@ php artisan horizon:terminate
 php artisan up
 
 echo "Deployment finished!"
-echo "Se il puntatore di wp-forestas e' cambiato, sull'host: git submodule update wp-forestas && scripts/wordpress-up.sh"
+echo "Se hai lanciato questo script a mano e il puntatore di wp-forestas e' cambiato, sull'host: git submodule update wp-forestas && scripts/wordpress-up.sh"

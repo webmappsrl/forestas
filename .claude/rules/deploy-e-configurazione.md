@@ -16,11 +16,8 @@ paths:
   applicate restano, e il sito servirebbe il codice nuovo su uno schema a metà mentre i worker di
   Horizon, fermi in manutenzione, ripartirebbero con il codice vecchio (oc:9142)
 - **In `deploy-host.sh` manutenzione e backup vengono prima di `git merge`**: la cartella è montata
-  nel container, e il codice nuovo è servito appena cambia. Spostarli dopo farebbe girare il codice
-  nuovo sullo schema vecchio, e un backup fallito non lascerebbe più online la versione precedente
-  (oc:9171)
-- **Mai uno squash fra `main`, `uat` e `develop`**: i commit di arrivo non sarebbero più antenati
-  di quelli di partenza, e il fast-forward successivo verrebbe rifiutato (oc:9171)
+  nel container, e il codice nuovo è servito appena cambia. Spostarli dopo farebbe servire il codice
+  nuovo sullo schema vecchio, anche se poi il backup fallisce e lo script torna indietro (oc:9171)
 - **Usa `env()` solo nei file di `config/`**: il deploy non mette in cache la configurazione
   (`optimize:clear`), ma se un giorno si aggiungesse `php artisan optimize` fuori da lì
   restituirebbe null. Un `.env` modificato vale dalla richiesta successiva; i worker di Horizon

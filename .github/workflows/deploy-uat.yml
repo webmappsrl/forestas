@@ -1,8 +1,8 @@
 name: Deploy UAT
 
 # A ogni push su uat: i test, poi il deploy su UAT. I passi a mano che il
-# deploy non fa — le variabili nuove nel .env, i rilasci di WordPress con passi propri — vanno
-# fatti prima di portare develop su uat (vedi docs/howto/deploy-automatico.md).
+# deploy non fa — le variabili nuove nel .env, i rilasci di WordPress con passi propri — sono in
+# docs/howto/deploy-automatico.md: prima di portare develop su uat, salvo quelli da fare dopo.
 on:
   push:
     branches: [uat]

@@ -8,6 +8,9 @@ Ogni ambiente ha il suo branch e si aggiorna da solo con GitHub Actions:
 | UAT | `uat.forestas` | ogni push su `uat` (`deploy-uat.yml`) |
 | produzione | `prod.forestas` | ogni push su `main` (`deploy-prod.yml`) |
 
+I tre deploy si lanciano anche a mano: GitHub, Actions, il workflow, «Run workflow», scegliendo il
+branch dell'ambiente.
+
 Prima del deploy girano i controlli (`run-tests.yml`): se uno fallisce il deploy non parte. Sono
 quelli di `scripts/check.sh`, nello stesso ordine in cui si lanciano in locale con
 `docker exec php-forestas composer check`: stile, PHPStan, migration, test. Il primo che fallisce
@@ -15,9 +18,7 @@ ferma gli altri. Lo stile non viene più corretto dalla CI: si usa `composer for
 
 Stile e PHPStan li controlla anche l'hook `pre-push` del repo (`.githooks/pre-push`), che ferma il
 push se falliscono. È uguale per tutti e lo attiva `composer install`; serve il container acceso.
-Un rilascio in fast-forward non porta commit nuovi, e l'hook lo lascia passare. Tutti e tre
-si lanciano anche a mano, da GitHub, Actions, il workflow e «Run workflow», scegliendo il branch
-dell'ambiente.
+Un rilascio in fast-forward non porta commit nuovi, e l'hook lo lascia passare.
 
 ## Rilasciare
 
@@ -108,7 +109,8 @@ Solo per un blocco in produzione, quando su `uat` c'è lavoro che non si può an
 
 ## Cosa non fa, e va fatto a mano
 
-Vale per ogni ambiente, produzione compresa, e va fatto **prima** del push.
+Vale per ogni ambiente, produzione compresa, e va fatto **prima** del push, salvo dove il passo
+dice dopo il deploy.
 
 - **Le variabili nuove nei `.env`** dei server.
 - **I rilasci di WordPress con passi propri**, come `applica --conferma` e `pagine --conferma` di

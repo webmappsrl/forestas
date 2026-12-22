@@ -77,8 +77,9 @@ Se `WP_PORT` non è `8090`, cambia la porta di `ProxyPass` nel file HTTPS.
 
 ## Aggiornamenti successivi
 
-Nella procedura abituale di aggiornamento di UAT, **dopo** `git submodule update` e i passi nel
-container, lancia sull'host:
+Il deploy automatico aggiorna il submodule e lancia `scripts/wordpress-up.sh` quando cambia il
+puntatore di `wp-forestas`. A mano, sull'host, serve solo se il puntatore arriva in un altro modo o
+dopo una modifica a `wp-forestas/.env`:
 
 ```bash
 scripts/wordpress-up.sh

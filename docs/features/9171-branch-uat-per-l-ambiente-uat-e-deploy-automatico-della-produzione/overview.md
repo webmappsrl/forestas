@@ -127,6 +127,8 @@ Tutti nel repo `forestas`, nessun submodule:
 - `composer.json`
 - `config/app.php`
 - `docs/howto/deploy-automatico.md`
+- `docs/howto/messa-in-opera-wordpress-dev.md`
+- `docs/howto/messa-in-opera-wordpress-uat.md`
 - `docs/knowledge/ambienti-e-import.md`
 - `docs/knowledge/gate-pubblicazione-migrazioni.md`
 - `phpstan.neon.dist`
