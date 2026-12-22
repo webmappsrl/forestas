@@ -72,7 +72,18 @@ test, deploy, commit, autore e link alla run. Si spegne con la variabile di repo
 `SLACK_NOTIFICATIONS_ENABLED=false`.
 
 Lo stesso percorso della produzione si prova su UAT con «Run workflow» di `deploy-uat.yml` e
-`backup` acceso.
+`backup` acceso. Il push su `uat` avvia sempre una run senza backup: la si annulla mentre è ancora ai
+controlli e si lancia quella a mano.
+
+**Quanto dura** (misurato il 22/12/2026, rilascio senza migration):
+
+| | Durata |
+|---|---|
+| controlli | da 8 a 13 minuti |
+| sito fermo, con backup | 17 secondi su UAT, circa 10 in produzione |
+| sostituzione di Horizon | fino a 8 minuti in più, a sito già online |
+
+Per sapere se il sito è in manutenzione si guarda `/docs/api/sus`: `/up` risponde 200 comunque.
 
 ## Se un deploy fallisce
 
@@ -194,12 +205,15 @@ Una PR o un check obbligatorio bloccherebbero il push in fast-forward.
 **General**: il branch di default è `develop`, così una PR aperta senza scegliere la base non punta
 alla produzione.
 
+**Actions, General**: acceso «Allow GitHub Actions to create and approve pull requests». Senza,
+release-please prepara la release ma non riesce ad aprire la sua PR.
+
 **Secrets and variables, Actions**, a livello di repo: il secret `SLACK_WEBHOOK_URL`, il webhook
 dell'app Slack che notifica i deploy, lo stesso di maphub se il canale è lo stesso.
 
 La chiave di deploy è una coppia generata apposta, senza passphrase, una per ambiente: la
-pubblica va in `/root/.ssh/authorized_keys` del server, la privata nel secret `SSH_KEY`. Non si
-riusa una chiave personale.
+pubblica va in `/root/.ssh/authorized_keys` del server, preceduta da `restrict` (può solo eseguire
+comandi), la privata nel secret `SSH_KEY`. Non si riusa una chiave personale.
 
 ## Tornare indietro
 
@@ -223,6 +237,18 @@ JSON su AWS non tornano indietro con il database. Dopo un deploy rilanciato vale
 ```bash
 docker exec -it php-<APP_NAME> php artisan down
 docker exec -it php-<APP_NAME> php artisan wm:download-db-backup --file=<percorso su wmdumps>
-docker exec -it php-<APP_NAME> php artisan wm:restore-db      # cancella il database, poi importa
+docker exec php-<APP_NAME> php artisan wm:restore-db > /tmp/restore.log 2>&1  # cancella il database, poi importa
+grep -E 'ERROR:|FATAL:' /tmp/restore.log                         # non deve trovare nulla
+docker exec -it php-<APP_NAME> php artisan migrate --force        # se il dump è più vecchio del codice
 docker exec -it php-<APP_NAME> php artisan up
 ```
+
+- **`wm:restore-db` può dire «completato» anche con errori SQL**: `psql` non si ferma al primo. Per
+  questo si controlla l'output.
+- **Con un dump più vecchio del codice l'applicazione può non partire** finché non si lancia `migrate`.
+  Se la causa del ripristino è una migration, prima si riporta indietro il codice: `migrate` la
+  rieseguirebbe.
+- **Su dev e UAT `wm:download-db-backup --latest` scarica il dump della produzione**, non il proprio:
+  per ripristinare quello dell'ambiente serve `--file`.
+
+Provato in locale il 22/12/2026 con un dump di produzione da 21 MB: 82 secondi.

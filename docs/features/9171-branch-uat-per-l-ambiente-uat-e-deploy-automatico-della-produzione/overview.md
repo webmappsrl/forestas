@@ -45,11 +45,11 @@ non si recupera più reimportando da Drupal.
 ## Requisiti
 
 - <a id="r1"></a>**R1** — Esiste il branch `uat`, e un push su `uat` aggiorna UAT. Un push su `main` non aggiorna più UAT.
-  - Non fatto: [messa in opera, branch uat da creare](notes.md#2026-12-22--messa-in-opera-branch-uat-da-creare)
+  - Verifica: a mano — agente, 2026-12-22: il push su `uat` ha aggiornato UAT a `dc2c2fc` (run 51041514637); il push su `main` ha avviato solo il deploy della produzione
 - <a id="r2"></a>**R2** — Un push su `main` avvia il deploy in produzione, con lo stesso `deploy.yml` degli altri ambienti.
-  - Non fatto: [messa in opera, primo rilascio in produzione da fare](notes.md#2026-12-22--messa-in-opera-primo-rilascio-in-produzione-da-fare)
+  - Verifica: a mano — agente, 2026-12-22: il push su `main` ha portato in produzione la 1.6.0 (run 51044913563)
 - <a id="r3"></a>**R3** — L'environment `prod` su GitHub ha i segreti SSH del server, `APP_NAME=forestas` e `APP_URL=https://catasto.forestas.maphub.it`. Ogni environment accetta deploy solo dal suo branch: `develop` per dev, `uat` per UAT, `main` per la produzione.
-  - Non fatto: [messa in opera, environment prod da impostare](notes.md#2026-12-22--messa-in-opera-environment-prod-da-impostare)
+  - Verifica: a mano — agente, 2026-12-22: riletti da GitHub i branch ammessi, le variabili e i nomi dei segreti dei tre environment
 - <a id="r4"></a>**R4** — Il push su `main` è la decisione di andare in produzione: il deploy parte da solo, senza approvazione, dopo i controlli e la verifica che il commit sia già passato da `uat`.
   - Verifica: [DeployWorkflowsTest.php](../../../tests/Unit/Deploy/DeployWorkflowsTest.php) › `production deploys on its own only a commit that passed the checks and came from uat`
 - <a id="r5"></a>**R5** — Su ogni ambiente, se i test falliscono il deploy non parte, e l'esito arriva nel canale Slack.
@@ -57,19 +57,19 @@ non si recupera più reimportando da Drupal.
 - <a id="r6"></a>**R6** — `docs/howto/deploy-automatico.md` descrive i tre ambienti, il rilascio in fast-forward, l'hotfix, il ritorno indietro, il ripristino da backup e ciò che resta a mano, da fare prima del push.
   - Verifica: [deploy-automatico.md](../../../docs/howto/deploy-automatico.md) › `Ripristinare il database da un backup`
 - <a id="r7"></a>**R7** — `uat` avanza in fast-forward da `develop` e `main` in fast-forward da `uat`, con un push da terminale. Il deploy in produzione rifiuta un commit che non è passato da `uat`, salvo un hotfix dichiarato ([R10](#r10)). Force push e cancellazione dei due branch sono vietati.
-  - Non fatto: [messa in opera, protezioni di uat e main da impostare](notes.md#2026-12-22--messa-in-opera-protezioni-di-uat-e-main-da-impostare)
+  - Verifica: [CheckReleaseOriginTest.php](../../../tests/Unit/Deploy/CheckReleaseOriginTest.php) › `accepts a declared hotfix`; a mano — agente, 2026-12-22: riletto da GitHub il ruleset di `uat` e `main`, che vieta force push e cancellazione
 - <a id="r8"></a>**R8** — Il deploy porta sul server il commit su cui sono girati i test, anche se nel frattempo il branch è avanzato. Se il server è già su un commit più recente, il deploy si ferma con un errore.
   - Verifica: [DeployHostScriptTest.php](../../../tests/Unit/Deploy/DeployHostScriptTest.php) › `deploys the requested commit even if the branch moved on`
 - <a id="r9"></a>**R9** — In produzione il deploy mette il sito in manutenzione, fa il backup del database e solo dopo aggiorna il codice. Se il backup fallisce, il deploy si ferma e il sito torna online con la versione precedente. Il ripristino da backup è stato provato una volta, fuori dalla produzione.
-  - Non fatto: [messa in opera, ripristino del backup da provare](notes.md#2026-12-22--messa-in-opera-ripristino-del-backup-da-provare)
+  - Verifica: a mano — agente, 2026-12-22: in produzione backup completo su S3 prima dell'aggiornamento del codice; dump di produzione ripristinato in locale, con tutte le tabelle uguali al dump
 - <a id="r10"></a>**R10** — Un blocco in produzione si può correggere senza pubblicare il lavoro fermo su `uat`: si crea un branch da `main`, girano i test e `main` avanza su quel commit. Poi si riporta `main` in `uat` e `uat` in `develop`, in quest'ordine e con merge commit, mai squash.
   - Verifica: [CheckReleaseOriginTest.php](../../../tests/Unit/Deploy/CheckReleaseOriginTest.php) › `accepts a declared hotfix`
 - <a id="r11"></a>**R11** — release-please lavora su `develop` e riparte dalla 1.5.0. Nessun automatismo committa su `main`.
-  - Verifica: [.release-please-manifest.json](../../../.release-please-manifest.json) › `1.5.0`
+  - Verifica: [CHANGELOG.md](../../../CHANGELOG.md) › `compare/v1.5.0...v1.6.0`
 - <a id="r12"></a>**R12** — `docs/howto/deploy-automatico.md` e `CLAUDE.md` riportano la nuova regola sulle migration, al posto di «si modifica la create della tabella»: la `create` si modifica solo finché vive nel branch della feature; dopo il merge in `develop` si aggiunge una migration nuova.
   - Verifica: [CLAUDE.md](../../../CLAUDE.md) › `si modifica solo finché la migration vive nel branch della feature`
 - <a id="r13"></a>**R13** — Il branch di default del repo è `develop`: una PR aperta senza scegliere la base non punta alla produzione.
-  - Non fatto: [messa in opera, branch di default da cambiare](notes.md#2026-12-22--messa-in-opera-branch-di-default-da-cambiare)
+  - Verifica: a mano — agente, 2026-12-22: riletto da GitHub il branch di default, `develop`
 - <a id="r14"></a>**R14** — Se un deploy fallisce dopo aver aggiornato il codice, quello successivo aggiorna comunque WordPress quando il puntatore di `wp-forestas` è cambiato.
   - Verifica: [DeployHostScriptTest.php](../../../tests/Unit/Deploy/DeployHostScriptTest.php) › `updates WordPress after a previous failed deploy`
 - <a id="r15"></a>**R15** — I controlli del codice sono una sola sequenza, `scripts/check.sh`, uguale in locale e nelle Actions: stile, PHPStan, migration, test. Il primo che fallisce ferma gli altri. La CI controlla lo stile e non lo corregge con un commit.
@@ -79,20 +79,9 @@ non si recupera più reimportando da Drupal.
 
 ## Rischi
 
-- **Il primo push su `main` dopo il merge avvia un deploy in produzione.** L'environment `prod` si
-  crea prima, con il branch ammesso; i segreti SSH si inseriscono per ultimi, così un avvio
-  per errore fallisce senza toccare il server. Se l'environment manca, GitHub lo crea senza protezioni.
-- **Il riallineamento iniziale non può essere uno squash.** La PR di questa feature porta `main` in
-  `develop` e si chiude con un merge commit, altrimenti il fast-forward resta impossibile.
-- **La produzione può essere indietro.** Dal 15/12/2026 in `main` sono entrate tre migration su ruoli
-  e permessi. Si controllano commit, checkout e migration sul server e si aggiorna a mano prima del
-  primo deploy automatico.
-- **Il fermo in produzione si allunga** del tempo del backup, da misurare, e di qualche minuto quando
-  cambia il Dockerfile.
 - **Una migration fallita lascia il sito in manutenzione** finché qualcuno non interviene: è voluto.
-  La procedura sta in `deploy-automatico.md`.
-- **Servono le credenziali dell'account `webmappsrl`** per environment, segreti, protezioni
-  e branch di default.
+  La procedura sta in `deploy-automatico.md`. In produzione non è ancora passato un rilascio con
+  migration.
 - **Il tag di release nasce su `develop`**: una versione rilasciata non è ancora in produzione. I test
   della PR di release vanno avviati a mano.
 - **Un push su `main` per sbaglio va in produzione**, se il commit è già in `uat`: rischio accettato

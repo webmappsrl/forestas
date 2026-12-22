@@ -97,6 +97,42 @@
 - **Decide:** dev
 - **Perché:** il branch di default si cambia con l'account `webmappsrl` (parte B, passo 4).
 
+### 2026-12-22 — Messa in opera: branch uat creato
+- **Requisito:** [R1](overview.md#r1)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** creato prima del merge della PR, dal commit di `main`, invece che dopo: era già contenuto nella PR, quindi il fast-forward è rimasto possibile.
+
+### 2026-12-22 — Messa in opera: primo rilascio in produzione fatto
+- **Requisito:** [R2](overview.md#r2)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** la 1.6.0, senza migration: sito fermo circa 10 secondi.
+
+### 2026-12-22 — Messa in opera: environment prod impostato
+- **Requisito:** [R3](overview.md#r3)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** chiave SSH generata apposta, che può solo eseguire comandi (`restrict` in `authorized_keys`).
+
+### 2026-12-22 — Messa in opera: uat e main protetti
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** ruleset «uat e main» su GitHub.
+
+### 2026-12-22 — Messa in opera: ripristino del backup provato
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** in locale, 82 secondi, nessun errore SQL. Il dump era più vecchio del codice: è servito `migrate`.
+
+### 2026-12-22 — Messa in opera: branch di default cambiato
+- **Requisito:** [R13](overview.md#r13)
+- **Effetto:** fatto
+- **Decide:** dev
+- **Perché:** `develop`.
+
 ## Divergenze dal piano, task per task
 
 - **Task 6:** PHPStan segnalava 7 errori in `DeployHostScriptTest.php` (`->not` concatenato dopo `toContain`): asserzioni separate.
@@ -124,7 +160,15 @@
 - **Perché:** su `main` la PR di release creerebbe un commit che `uat` non ha, e romperebbe il fast-forward.
 - **Scartato:** toglierlo e creare le release a mano.
 
+### 2026-12-22 — Nessuna prova del rifiuto da un altro branch
+- **Perché:** il passo 11 del piano proverebbe GitHub, non il nostro codice. L'environment `prod` accetta solo `main`, riletto dalle impostazioni.
+
+### 2026-12-22 — Percorso con backup provato su UAT insieme alla 1.6.0
+- **Perché:** un giro solo prova il backup e il cambio di commit in manutenzione.
+
 ## Follow-up
+
+- **oc:9222** raccoglie ciò che è emerso nella messa in opera: test saltati quando il codice li ha già superati, fasi del deploy visibili nella run, backup di dev e UAT su MinIO, versioni delle actions, backup dei file che fallisce, attesa di Horizon, `wm:restore-db` che non si ferma sugli errori SQL, orologi dei server.
 
 - Immagine Docker costruita una volta sola e promossa fra gli ambienti.
 - La stessa regola sulle migration nel `CLAUDE.md` di `wm-package`, e in `wm-package/docs/resources/TrailRegistry.md`, che indica ancora l'`ALTER` a mano.
