@@ -375,6 +375,8 @@ class ConfigureTaxonomyTermsCommand extends Command
         'horse' => 'txn-horse-riding',
         'educational-trails' => 'txn-environmental-education',
         'accessible-trails' => 'txn-disability-motor',
+        // Montagna con la vetta in evidenza, scelta allo scrum del 21/12 (oc:9182).
+        'high-routes' => 'txn-mountain',
     ];
 
     public const ACTIVITY_NAMES = [
@@ -386,6 +388,8 @@ class ConfigureTaxonomyTermsCommand extends Command
         'accessible-trails' => ['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'],
         'nordic-walking' => ['it' => 'Nordic Walking', 'en' => 'Nordic walking'],
         'educational-trails' => ['it' => 'Sentieri didattici', 'en' => 'Educational trail'],
+        // La assegna `forestas:assign-high-routes` (oc:9182).
+        'high-routes' => ['it' => 'Alte vie', 'en' => 'High routes'],
     ];
 
     public function handle(): int

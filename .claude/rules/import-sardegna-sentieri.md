@@ -10,6 +10,15 @@ paths:
 
 # Trappole: import da Sardegna Sentieri
 
+**`sardegnasentieri:import` è DEPRECATO in tutto e per tutto**, con ogni sua opzione (`--reset` e
+`--only=aree` compresi): il suo codice non si modifica, per nessun motivo. Vale anche per le fonti in
+`Source/` e i job `ImportSardegnaSentieri*`. **`SardegnaSentieriImportService` non si usa per
+sviluppo nuovo**: il codice nuovo non lo modifica e non lo chiama. Drupal viene dismesso, la sorgente del dato è forestas e in produzione
+l'import non si lancia. Una funzionalità nuova va in un command a sé, e non si adatta l'import
+perché ne tenga conto, nemmeno se un import lanciato a mano la cancellerebbe: si scrive nella
+documentazione cosa rilanciare dopo (oc:9182). Le trappole qui sotto servono a capire i dati che
+l'import ha già scritto, non a svilupparlo.
+
 Forestas usa un import custom da Sardegna Sentieri (piattaforma Drupal), **non** l'import standard
 da GeoHub. Comando `sardegnasentieri:import`, service
 `app/Services/Import/SardegnaSentieriImportService.php`, fonte dei dati

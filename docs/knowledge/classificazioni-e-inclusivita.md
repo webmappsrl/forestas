@@ -79,6 +79,39 @@ sono più un campo a sé: stanno nel tab «Classifications» con le altre tasson
   eccezioni: l'import tiene il primo e segna il caso in
   `properties->forestas->classificazioni_anomale`, oltre che nel log `import`.
 
+## «Alte vie» è un'attività (oc:9182)
+
+Il cliente la chiede come filtro, «tutti i percorsi che oltrepassano i 1000 m». Allo scrum del 21/12
+si è deciso di assegnarla con un command.
+
+- **L'attività è `high-routes`**, «Alte vie» / «High routes», con l'icona `txn-mountain`: nomi e
+  icona stanno in `ACTIVITY_NAMES` e `ACTIVITY_ICONS`, come quelli delle altre attività.
+- **La assegna una volta `forestas:assign-high-routes`**, con una regola fissa: tipo di percorso
+  Sentiero e `properties.dem_data.ele_max` maggiore di 1000. Itinerari e cammini restano fuori.
+  Aggiunge e non toglie: non tocca le altre
+  attività né una «Alte vie» messa a mano. Il 21/12, in produzione, la regola dava 114 sentieri;
+  su Drupal erano 95.
+- **Due voci «Alte vie» nel filtro vogliono dire nomi vecchi**: su un database fermo a prima di
+  oc:9105 `hiking` si chiama ancora «Alte vie». Si
+  riallinea con `sardegnasentieri:configure-taxonomy-terms` (prima con `--dry-run`), che le dà
+  «Escursionismo». In produzione il 21/12 era già così.
+- **Poi la gestisce Forestas a mano**, dalla sezione «Tassonomie» della Resource `EcTrack`. Un
+  sentiero nuovo sopra i 1000 m non la riceve da solo. **Dopo le correzioni il command non si
+  rilancia**: ridarebbe «Alte vie» ai sentieri da cui Forestas l'ha tolta.
+- **L'import da Sardegna Sentieri la toglie**: è codice deprecato e non è stato adattato, quindi
+  sostituisce le attività di ogni traccia. Se lo si lancia ancora su dev o UAT,
+  dopo si rilancia `forestas:assign-high-routes`; le correzioni fatte a mano sono perse.
+- **Il command calcola da sé il DEM che manca e pubblica le tracce toccate**: come e perché sta
+  nel docblock di `AssignHighRoutesCommand`. Il servizio DEM è quello della produzione, quindi i
+  lanci su dev, UAT e produzione vanno uno dopo l'altro, con `--isolated`. Il sito mostra i
+  sentieri dal rinnovo successivo della sua copia delle tracce, o subito con «Aggiorna ora». Se la
+  pubblicazione fallisce, si ripara con `--republish`.
+- **Per tornare indietro** si cancellano da `taxonomy_activityables` le righe dell'attività e da
+  `taxonomy_activities` la riga `high-routes`, che altrimenti resterebbe un'opzione vuota nel
+  filtro di Nova. Poi si ripubblicano quelle tracce, con gli id presi dal log (voce
+  `forestas:assign-high-routes`) e non con `--republish`, che cerca le tracce con l'attività, e
+  infine le tile PBF dell'app, il `config.json` e l'`icons.json`.
+
 ## Quali dati sono manuali e quali importati
 
 | Dato | Come si compila | Cosa fa l'import |

@@ -1,5 +1,9 @@
 # Ambienti di forestas e import da Sardegna Sentieri
 
+> **`sardegnasentieri:import` è deprecato in tutto e per tutto**, con ogni sua opzione: il suo codice
+> non si modifica (oc:9182). `SardegnaSentieriImportService` non si usa per sviluppo nuovo: una
+> funzionalità nuova va in un command a sé.
+
 ## Come funziona oggi
 
 **Nessun ambiente importa più da solo da Sardegna Sentieri** (oc:9139). `routes/console.php` non

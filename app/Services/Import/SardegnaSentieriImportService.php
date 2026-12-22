@@ -38,6 +38,17 @@ use Wm\WmPackage\TrailRegistry\TrailCodeRegistrationOutcome;
 use Wm\WmPackage\TrailRegistry\TrailRegistryService;
 use Wm\WmPackage\Traits\NormalizesRelatedUrl;
 
+/**
+ * Import da Sardegna Sentieri (Drupal).
+ *
+ * DEPRECATO: NON MODIFICARE E NON USARE PER SVILUPPO NUOVO. Drupal viene dismesso e la sorgente del
+ * dato è forestas: nessun ambiente importa più da solo (oc:9139) e in produzione l'import non si
+ * lancia. Il codice nuovo non si aggiunge qui, non chiama questo service e non lo adatta perché ne
+ * tenga conto: si scrive un command a sé, come `forestas:assign-high-routes` (oc:9182).
+ *
+ * Vedi docs/knowledge/ambienti-e-import.md. Manca il tag `@deprecated` di proposito: PHPStan
+ * segnalerebbe ogni uso di `IMPORT_APP_ID` già presente fuori dall'import.
+ */
 class SardegnaSentieriImportService
 {
     use NormalizesRelatedUrl;

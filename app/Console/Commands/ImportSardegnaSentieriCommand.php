@@ -36,6 +36,13 @@ use Wm\WmPackage\Models\EcPoi;
 use Wm\WmPackage\Models\EcTrack;
 use Wm\WmPackage\TrailRegistry\Models\TrailApplication;
 
+/**
+ * DEPRECATO IN TUTTO E PER TUTTO, con ogni sua opzione (`--reset` e `--only=aree` compresi): NON
+ * MODIFICARE. Drupal viene dismesso e la sorgente del dato è forestas: in produzione l'import non si
+ * lancia. Una funzionalità nuova va in un command a sé, non qui.
+ *
+ * Vedi docs/knowledge/ambienti-e-import.md.
+ */
 class ImportSardegnaSentieriCommand extends Command
 {
     /**

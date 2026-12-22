@@ -45,7 +45,8 @@ quel filtro non filtra più.
 - **Le attività stanno ancora in `taxonomy_activities`**, non in `taxonomy_terms`: per questo il
   filtro non è un `TaxonomyTermFilter` ma una sottoclasse di `ChoiceFilter` che legge la relazione
   `taxonomyActivities`. Il valore è l'identifier dell'attività; un identifier che non esiste dà un
-  elenco vuoto. Le opzioni sono le sette attività vere, con i nomi di
+  elenco vuoto. Le opzioni sono otto attività, «Alte vie» (`high-routes`, oc:9182)
+  compresa, con i nomi di
   `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`: Itinerario, Sentiero e Cammini di Sardegna non ci
   sono più, perché sono tipi di percorso e vivono nel filtro «Tipo percorso» (oc:9086).
 - **Le aree catastali** sono le `TaxonomyWhere` di sorgente `geohub_conf_32`
