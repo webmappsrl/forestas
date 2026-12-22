@@ -1,16 +1,14 @@
 name: Deploy
 
-# Il deploy su un ambiente, chiamato da deploy-dev.yml e deploy-uat.yml. Si collega
-# al server via SSH e fa, sull'host, quello che prima si faceva a mano:
-#   git pull del branch, wm-package, build di php e horizon (sempre), scripts/deploy.sh
-#   nel container PHP, ricreazione di horizon, e
-#   scripts/wordpress-up.sh solo se il puntatore di wp-forestas e' cambiato.
+# Il deploy su un ambiente, chiamato da deploy-dev.yml, deploy-uat.yml e deploy-prod.yml. Si
+# collega al server via SSH ed esegue scripts/deploy-host.sh, letto dal commit in rilascio: i
+# passi, e cosa succede se uno fallisce, sono scritti li'.
 #
 # Ogni ambiente e' un environment di GitHub (Settings -> Environments) con:
 #   secret   SSH_HOST, SSH_USER, SSH_KEY (chiave privata di deploy)
-#   variabili APP_NAME (forestasdev, forestasuat), da cui i nomi dei container, e
-#   APP_URL (https://forestas.dev.maphub.it, https://forestas.uat.maphub.it) per lo
-#   smoke test
+#   variabili APP_NAME (forestasdev, forestasuat, forestas), da cui i nomi dei container, e
+#   APP_URL (https://forestas.dev.maphub.it, https://forestas.uat.maphub.it,
+#   https://catasto.forestas.maphub.it) per lo smoke test
 
 on:
   workflow_call:
@@ -21,6 +19,11 @@ on:
       branch:
         required: true
         type: string
+      backup:
+        description: Manutenzione e backup del database prima di aggiornare il codice
+        required: false
+        default: false
+        type: boolean
 
 jobs:
   deploy:
@@ -28,52 +31,25 @@ jobs:
     runs-on: ubuntu-latest
     environment: ${{ inputs.environment }}
     steps:
+      - uses: actions/checkout@v4
+
       - name: Deploy via SSH
         uses: appleboy/ssh-action@v1.2.0
         env:
           APP_NAME: ${{ vars.APP_NAME }}
           BRANCH: ${{ inputs.branch }}
+          # Il commit su cui sono girati i test, non la punta del branch (oc:9171).
+          DEPLOY_SHA: ${{ github.sha }}
+          DEPLOY_BACKUP: ${{ inputs.backup }}
         with:
           host: ${{ secrets.SSH_HOST }}
           username: ${{ secrets.SSH_USER }}
           key: ${{ secrets.SSH_KEY }}
-          envs: APP_NAME,BRANCH
+          envs: APP_NAME,BRANCH,DEPLOY_SHA,DEPLOY_BACKUP
           # Il primo build con TeX Live piu' un up -d che attende fino a 11 minuti (stop_grace_period di horizon) superano il
           # command_timeout di default dell'action (10m, non verificato qui).
           command_timeout: 30m
-          script: |
-            set -e
-            cd /var/www/html/forestas
-            WP_BEFORE=$(git rev-parse HEAD:wp-forestas)
-            git pull --ff-only origin "$BRANCH"
-            git submodule update --init wm-package
-            WP_AFTER=$(git rev-parse HEAD:wp-forestas)
-            git log --oneline -1
-            # L'immagine si ricostruisce sempre, PRIMA del docker exec: il package (TeX Live, font)
-            # o il Dockerfile possono cambiare le dipendenze di sistema, e il container su cui gira
-            # deploy.sh e' quello che si ricrea. Con la cache di Docker, se nulla e' cambiato, la
-            # build e' quasi istantanea; un confronto prima/dopo il pull invece, dopo una build
-            # fallita e un deploy rilanciato, chiuderebbe verde con l'immagine vecchia. I file
-            # compose sono quelli con cui gira lo shard (label del container), come in
-            # wordpress-up.sh: se non si leggono il deploy si ferma, senza ripiegare su compose.yml.
-            # Se la build fallisce set -e ferma il deploy (oc:8982).
-            SHARD="php-$APP_NAME"
-            source scripts/compose-args.sh
-            echo "File compose dello shard: ${FILES}"
-            docker compose "${ARGS[@]}" build php horizon
-            # Prima php: deploy.sh gira nel suo container, con vendor e migrazioni. Horizon si
-            # ricrea dopo, cosi' non riparte con vendor vecchio e database non migrato. Il
-            # `horizon:terminate` di deploy.sh agisce sul vecchio Horizon (che il supervisore del
-            # container riavvia) e non confligge: la ricreazione successiva lo sostituisce con
-            # l'immagine nuova.
-            docker compose "${ARGS[@]}" up -d php
-            docker exec "php-$APP_NAME" bash scripts/deploy.sh
-            docker compose "${ARGS[@]}" up -d horizon
-            if [ "$WP_BEFORE" != "$WP_AFTER" ]; then
-              echo "Puntatore di wp-forestas cambiato: aggiorno WordPress"
-              git submodule update --init wp-forestas
-              bash scripts/wordpress-up.sh
-            fi
+          script_path: scripts/deploy-host.sh
 
       # Smoke test: dopo il deploy il sito risponde. Un deploy riuscito su un sito che
       # non risponde conta come fallito, e Slack lo dice.

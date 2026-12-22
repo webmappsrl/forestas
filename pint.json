@@ -1,6 +1,7 @@
 {
     "preset": "laravel",
     "exclude": [
+        "docker",
         "database/migrations",
         "wm-package",
         "wp-forestas"

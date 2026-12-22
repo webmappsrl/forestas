@@ -2,7 +2,7 @@ name: Notify Slack
 
 # L'esito di un deploy nel canale Slack, come su maphub: un messaggio con l'esito di
 # test e deploy, il commit, l'autore e il link alla run. Il webhook e' il secret
-# SLACK_WEBHOOK_URL del repo.
+# SLACK_WEBHOOK_URL del repo. origin_result e' il controllo di provenienza della produzione.
 
 on:
   workflow_call:
@@ -15,6 +15,10 @@ on:
         type: string
       deploy_result:
         required: true
+        type: string
+      origin_result:
+        required: false
+        default: success
         type: string
     secrets:
       SLACK_WEBHOOK_URL:
@@ -29,7 +33,11 @@ jobs:
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
         run: |
-          if [[ "${{ inputs.tests_result }}" == "success" && "${{ inputs.deploy_result }}" == "success" ]]; then
+          if [[ "${{ inputs.origin_result }}" != "success" ]]; then
+            EMOJI="❌"
+            COLOR="danger"
+            TEXT="Deploy ${{ inputs.env_name }} fermato: commit non passato da uat. Se è un hotfix, rilancia con hotfix"
+          elif [[ "${{ inputs.tests_result }}" == "success" && "${{ inputs.deploy_result }}" == "success" ]]; then
             EMOJI="✅"
             COLOR="good"
             TEXT="Deploy ${{ inputs.env_name }} completato con successo"

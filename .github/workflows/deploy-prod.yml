@@ -1,0 +1,58 @@
+name: Deploy produzione
+
+# Il push su main e' la decisione di andare in produzione: non c'e' un'altra conferma (oc:9171).
+# Girano i test e il controllo che il commit sia passato da uat, poi il deploy, con il backup del
+# database. main avanza solo in fast-forward da uat. Un hotfix si ferma al controllo e si rilancia
+# a mano da main con «hotfix» acceso. Vedi docs/howto/deploy-automatico.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      hotfix:
+        description: Il commit non e' passato da uat ed e' una correzione urgente
+        required: false
+        default: false
+        type: boolean
+
+concurrency:
+  group: deploy-prod
+  cancel-in-progress: false
+
+jobs:
+  origin:
+    name: Il commit e' passato da uat
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - run: bash scripts/check-release-origin.sh "$GITHUB_SHA" origin/uat "$HOTFIX"
+        env:
+          HOTFIX: ${{ inputs.hotfix || false }}
+
+  tests:
+    uses: ./.github/workflows/run-tests.yml
+    secrets: inherit
+
+  deploy:
+    needs: [origin, tests]
+    uses: ./.github/workflows/deploy.yml
+    with:
+      environment: prod
+      branch: main
+      backup: true
+    secrets: inherit
+
+  notify:
+    name: Notify Slack
+    needs: [origin, tests, deploy]
+    if: always() && vars.SLACK_NOTIFICATIONS_ENABLED != 'false'
+    uses: ./.github/workflows/notify-slack.yml
+    with:
+      env_name: PRODUZIONE
+      tests_result: ${{ needs.tests.result }}
+      deploy_result: ${{ needs.deploy.result }}
+      origin_result: ${{ needs.origin.result }}
+    secrets:
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}

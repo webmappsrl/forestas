@@ -58,7 +58,8 @@
     "scripts": {
         "post-autoload-dump": [
             "Illuminate\\Foundation\\ComposerScripts::postAutoloadDump",
-            "@php artisan package:discover --ansi"
+            "@php artisan package:discover --ansi",
+            "bash scripts/setup-git-hooks.sh"
         ],
         "post-update-cmd": [
             "@php artisan vendor:publish --tag=laravel-assets --ansi --force"
@@ -75,7 +76,11 @@
             "Composer\\Config::disableProcessTimeout",
             "npx concurrently -c \"#93c5fd,#c4b5fd,#fb7185,#fdba74\" \"php artisan serve --host 0.0.0.0\" \"php artisan horizon\" \"php artisan pail --timeout=0\" \"npm run dev\" --names=server,queue,logs,vite"
         ],
-        "format": "vendor/bin/pint --ansi"
+        "format": "vendor/bin/pint --ansi",
+        "check": [
+            "Composer\\Config::disableProcessTimeout",
+            "bash scripts/check.sh"
+        ]
     },
     "extra": {
         "enable-patching": true,

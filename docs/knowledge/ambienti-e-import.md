@@ -15,8 +15,8 @@ degli enti, storia dei codici e istanze di accatastamento.
 |---|---|---|---|---|
 | locale | la macchina del dev | — | `forestas` | — |
 | dev | `dev.forestas` | `forestas.dev.maphub.it` | `forestasdev` | `develop`, a ogni push ([deploy-automatico.md](../howto/deploy-automatico.md)) |
-| UAT | `uat.forestas` | `forestas.uat.maphub.it` | `forestasuat` | `main`, a ogni push ([deploy-automatico.md](../howto/deploy-automatico.md)) |
-| produzione | `prod.forestas` | `catasto.forestas.maphub.it` (alias `catasto.sardegnasentieri.it`) | `forestas` | a mano: nessuna Action; `scripts/deploy_prod.sh` rimanda a `scripts/deploy.sh`, lo stesso di dev e UAT (oc:9142) |
+| UAT | `uat.forestas` | `forestas.uat.maphub.it` | `forestasuat` | `uat`, a ogni push ([deploy-automatico.md](../howto/deploy-automatico.md)) |
+| produzione | `prod.forestas` | `catasto.forestas.maphub.it` (alias `catasto.sardegnasentieri.it`) | `forestas` | `main`, a ogni push, con il backup del database ([deploy-automatico.md](../howto/deploy-automatico.md)) |
 
 I container si chiamano `<servizio>-<APP_NAME>`: `php-forestasdev` su dev, `php-forestasuat` su
 UAT, `php-forestas` in produzione e in locale. In produzione il sito WordPress risponde su
@@ -42,8 +42,20 @@ ricaricata dal dump `on-demand-2026-12-14`, cioè lo stesso Drupal congelato del
   di stato dei codici e le istanze di accatastamento, che cadono in cascata. Vale su ogni
   ambiente, non solo in produzione.
 - **Il comando resta** (oc:9139): si lancia a mano quando serve.
+- **Un branch per ambiente, che avanza solo in fast-forward** (oc:9171): in produzione va lo stesso
+  commit provato su UAT. Un branch per ambiente non è il modello più consigliato, ma il
+  fast-forward ne toglie il difetto principale, cioè che i branch divergano.
+- **Nessuna approvazione prima del deploy in produzione** (oc:9171): chi fa il push su `main` è chi
+  decide il rilascio, e confermarlo su GitHub ripeterebbe la stessa decisione. Le PR sono già state
+  controllate e il commit è già passato da UAT.
 
 ## Come ci siamo arrivati
+
+- **UAT e produzione sullo stesso `main`, produzione aggiornata a mano** (superata da oc:9171): un
+  merge su `main` arrivava subito su UAT, mentre la produzione restava indietro senza che nulla lo
+  segnalasse.
+- **Un solo branch e un'immagine Docker promossa fra gli ambienti** (oc:9171, rimandata): è il
+  modello consigliato, ma chiede un registry e il rifacimento di compose e deploy sui tre server.
 
 - **Reset notturno su dev e UAT, import orario altrove** (oc:8489, superata da oc:9139):
   `SARDEGNASENTIERI_DAILY_RESET` acceso faceva `sardegnasentieri:import --reset` ogni giorno alle

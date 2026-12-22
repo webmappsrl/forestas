@@ -2,7 +2,7 @@
 
 ## Stato attuale
 
-`.github/workflows/run-tests.yml` esegue
+`scripts/check.sh migrations`, lanciato in locale e da `.github/workflows/run-tests.yml`, esegue
 `php artisan wm-package:publish-missing-migrations --with=trail_registry --dry-run`: fallisce se
 uno stub del package non ha corrispondenza nello schema del database, con l'eccezione descritta
 nell'ultimo punto qui sotto.
@@ -22,8 +22,9 @@ ticket del package, è il primo passo per farne uno standard. (oc:8492)
   sezione «Migration» di `wm-package/docs/resources/TrailRegistry.md`.
 - **Una colonna aggiunta a uno stub già eseguito sfugge al gate.** Se il file pubblicato è
   identico allo stub, il gate dà «allineati» anche quando sul database la colonna manca. In CI non
-  succede, perché il database parte vuoto; sui database che hanno già la tabella la colonna va
-  aggiunta a mano con un `ALTER`, come per `rejection_reason`. Il dettaglio è nel package,
+  succede, perché il database parte vuoto. Per questo, dopo il merge in `develop`, lo schema si
+  cambia con una migration nuova e non modificando la `create` (oc:9171): l'`ALTER` a mano, come
+  per `rejection_reason`, era la strada di prima che esistesse la produzione. Il dettaglio è nel package,
   sezione «Migration» di `wm-package/docs/resources/TrailRegistry.md`. (oc:8567)
 - **Con una colonna rinominata o un `CHECK` allargato il prezzo è più alto, e due posti in più
   vanno allineati a mano.** Una colonna che manca lascia a `null` un campo; una colonna rinominata

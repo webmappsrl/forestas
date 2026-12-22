@@ -1,0 +1,45 @@
+#!/bin/bash
+# Prima di un push: stile e PHPStan, nel container, con gli stessi comandi della CI. Se uno fallisce
+# il push non parte. I test restano a `composer check` e alla CI, perche' durano minuti (oc:9171).
+# Lo attiva scripts/setup-git-hooks.sh, che composer lancia da solo. Emergenza: git push --no-verify
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+# Un rilascio (origin/develop:uat) o la cancellazione di un branch non portano commit nuovi.
+NEW_COMMITS=false
+while read -r _ local_sha _ _; do
+    if [[ "$local_sha" =~ ^0+$ ]]; then continue; fi
+    if [ -n "$(git rev-list -n 1 "$local_sha" --not --remotes)" ]; then NEW_COMMITS=true; fi
+done
+if [ "$NEW_COMMITS" = false ]; then exit 0; fi
+
+# Il container vede solo il checkout principale: da un worktree controllerebbe il codice sbagliato.
+if [ "$(git rev-parse --absolute-git-dir)" != "$(cd "$(git rev-parse --git-common-dir)" && pwd -P)" ]; then
+    echo "Attenzione: da un worktree l'hook non puo' controllare il codice. Lo fara' la CI." >&2
+    exit 0
+fi
+
+if [ ! -f .env ]; then
+    echo "Push fermato: manca .env, da cui l'hook ricava il nome del container." >&2
+    exit 1
+fi
+APP_NAME=$(grep -E '^APP_NAME=' .env | head -1 | cut -d= -f2- | tr -d "\"'")
+CONTAINER="php-$APP_NAME"
+if [ "$(docker inspect -f '{{.State.Running}}' "$CONTAINER" 2>/dev/null)" != true ]; then
+    echo "Push fermato: il container $CONTAINER non e' attivo e non posso controllare il codice." >&2
+    exit 1
+fi
+
+# I controlli leggono i file cosi' come sono adesso, non il commit.
+if ! git diff --quiet HEAD -- '*.php'; then
+    echo "Attenzione: ci sono file PHP modificati e non committati. Il controllo vale per quelli," \
+        "non per i commit che stai pushando." >&2
+fi
+
+for check in style phpstan; do
+    if ! docker exec "$CONTAINER" bash scripts/check.sh "$check"; then
+        echo "Push fermato da: $check. Lo stile si corregge con: docker exec $CONTAINER composer format" >&2
+        exit 1
+    fi
+done

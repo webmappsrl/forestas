@@ -22,6 +22,7 @@ con `JWTAuth::invalidate()` (snippet qui sotto).
 
 ```bash
 composer format                                  # formattazione codice
+docker exec php-forestas composer check          # prima di ogni push: stile, PHPStan, migration, test
 composer dev                                     # ambiente locale (serve + horizon + pail + vite)
 vendor/bin/pest                                  # test — leggi prima .claude/rules/test.md
 vendor/bin/pest --filter=<nome-test>
@@ -43,10 +44,21 @@ docker exec -it php-forestas php artisan tinker --execute="
 
 - **Documentazione, commenti e messaggi di commit in italiano.** I termini tecnici restano in
   inglese.
+- **Prima di ogni push la sequenza di `scripts/check.sh` deve passare in locale**: è la stessa delle
+  Actions e si ferma al primo errore. Un errore si corregge e si riprova in locale, rilanciando solo
+  il controllo fallito (`check.sh phpstan`), non con un commit per vedere cosa dice la CI. I test
+  partono solo se stile e PHPStan passano. Stile e PHPStan li controlla comunque l'hook `pre-push`
+  (`.githooks/`), che `composer install` attiva a tutti: non si aggira con `--no-verify`.
 - **Le Resource Nova del progetto estendono quelle del package**, non le duplicano.
 - **Quando modifichi il `wm-package`, ricorda che è condiviso fra progetti**: è un submodule
   (`wm-package/`), ha un repo e un `CLAUDE.md` propri. Un fatto che vale per chiunque monti il
   package si documenta lì, non qui.
+- **La `create` di una tabella si modifica solo finché la migration vive nel branch della feature.**
+  Dopo il merge in `develop` lo schema si cambia con una migration nuova: la produzione ha dati
+  permanenti e `migrate` non riesegue ciò che ha già eseguito.
+- **Il codice avanza `develop` → `uat` → `main` in fast-forward**, con un push da terminale; un push
+  su `main` avvia il deploy in produzione. Come si rilascia:
+  [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md).
 - **Forestas importa da Sardegna Sentieri, non da GeoHub**: il flusso GeoHub del package non è
   usato qui — vedi le trappole sull'import.
 - **Non usare `scripts/wordpress-reset.sh` in produzione**: cancella database e file di WordPress,
@@ -106,7 +118,7 @@ customizzazione di Forestas.
 | Cosa devi fare | Procedura |
 |---|---|
 | Installare il progetto da zero | [docs/howto/setup-progetto.md](docs/howto/setup-progetto.md) |
-| Aggiornare dev e il collaudo (deploy automatico, cosa resta a mano) | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
+| Rilasciare su dev, UAT e produzione, fare un hotfix, tornare indietro | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
 | Lanciare a mano l'import da Sardegna Sentieri e rigenerare il `config.json` | [docs/howto/import-sardegna-sentieri-a-mano.md](docs/howto/import-sardegna-sentieri-a-mano.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |

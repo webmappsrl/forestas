@@ -1,5 +1,9 @@
 # Changelog
 
+## [1.5.0](https://github.com/webmappsrl/forestas/compare/v1.4.0...v1.5.0) (2026-11-19)
+
+Release creata a mano: le note sono nella [release v1.5.0](https://github.com/webmappsrl/forestas/releases/tag/v1.5.0).
+
 ## [1.4.0](https://github.com/webmappsrl/forestas/compare/v1.3.0...v1.4.0) (2026-11-05)
 
 
