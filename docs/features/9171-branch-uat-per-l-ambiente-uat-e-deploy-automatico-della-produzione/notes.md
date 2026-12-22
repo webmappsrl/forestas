@@ -61,6 +61,42 @@
 - **Testo nuovo:**
   > Un blocco in produzione si può correggere senza pubblicare il lavoro fermo su `uat`: si crea un branch da `main`, girano i test e `main` avanza su quel commit. Poi si riporta `main` in `uat` e `uat` in `develop`, in quest'ordine e con merge commit, mai squash.
 
+### 2026-12-22 — Messa in opera: branch uat da creare
+- **Requisito:** [R1](overview.md#r1)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** il branch `uat` si crea dopo il merge della PR (parte B, passo 6). I workflow sono pronti.
+
+### 2026-12-22 — Messa in opera: primo rilascio in produzione da fare
+- **Requisito:** [R2](overview.md#r2)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** il workflow c'è; il primo push su `main` che lo avvia è il passo 10 della parte B.
+
+### 2026-12-22 — Messa in opera: environment prod da impostare
+- **Requisito:** [R3](overview.md#r3)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** l'environment `prod`, i segreti e i branch ammessi si impostano con l'account `webmappsrl` (parte B, passi 2, 3 e 9).
+
+### 2026-12-22 — Messa in opera: protezioni di uat e main da impostare
+- **Requisito:** [R7](overview.md#r7)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** il controllo di provenienza c'è; force push e cancellazione si vietano con i ruleset (parte B, passo 3).
+
+### 2026-12-22 — Messa in opera: ripristino del backup da provare
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** manutenzione, backup e ritorno alla versione precedente ci sono, con i test; manca la prova di ripristino (parte B, passo 8).
+
+### 2026-12-22 — Messa in opera: branch di default da cambiare
+- **Requisito:** [R13](overview.md#r13)
+- **Effetto:** non fatto
+- **Decide:** dev
+- **Perché:** il branch di default si cambia con l'account `webmappsrl` (parte B, passo 4).
+
 ## Divergenze dal piano, task per task
 
 - **Task 6:** PHPStan segnalava 7 errori in `DeployHostScriptTest.php` (`->not` concatenato dopo `toContain`): asserzioni separate.

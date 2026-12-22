@@ -1,5 +1,5 @@
 > Ticket: oc:9171
-> Stato: approvato il 2026-12-22
+> Stato: parte A seguita, con le divergenze annotate in notes.md; parte B da fare
 
 # Branch uat e deploy automatico della produzione — piano
 
