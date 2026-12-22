@@ -6,7 +6,6 @@ namespace App\Console\Commands;
 
 use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use App\Models\EcTrack;
-use App\Support\DeletedFromSource;
 use Illuminate\Console\Command;
 use Illuminate\Contracts\Console\Isolatable;
 use Illuminate\Database\Eloquent\Builder;
@@ -25,22 +24,18 @@ use Wm\WmPackage\Services\Models\EcTrackService;
 /**
  * Dà l'attività «Alte vie» (`high-routes`) ai sentieri che superano i 1000 m (oc:9182).
  *
- * Su Drupal «Alte vie» era un termine di `tipologia_sentieri` (tid 4825), che il 30/11 è confluito
- * in «Escursionismo». Il cliente l'ha chiesta di nuovo come filtro: «tutti i percorsi che
- * oltrepassano i 1000 m». Allo scrum del 21/12 si è deciso di farne un'attività dello shard,
- * assegnata una volta da questo command con una regola fissa, che Forestas poi corregge a mano.
+ * Il cliente la chiede come filtro: «tutti i percorsi che oltrepassano i 1000 m». Allo scrum del
+ * 21/12 si è deciso di farne un'attività assegnata una volta da questo command con una regola
+ * fissa, che Forestas poi corregge a mano. Ordine di grandezza atteso: su Drupal erano 95.
  *
  * La regola: tipo di percorso Sentiero (`route-type-trail`) e quota massima del DEM
- * (`properties.dem_data.ele_max`) maggiore di 1000. Itinerari e cammini restano fuori, come su
- * Drupal, dove «Alte vie» c'era solo sui sentieri.
+ * (`properties.dem_data.ele_max`) maggiore di 1000. Itinerari e cammini restano fuori.
  *
  * Il command aggiunge e non toglie: non tocca le altre attività della traccia, e non toglie
  * «Alte vie» a chi l'ha ricevuta a mano anche sotto i 1000 m. Rilanciato subito non cambia nulla;
  * **dopo le correzioni di Forestas non va rilanciato**, perché ridarebbe «Alte vie» ai sentieri
- * oltre i 1000 m da cui è stata tolta a mano. I sentieri spariti da Drupal restano fuori.
- * L'attività nasce solo se c'è almeno un sentiero a cui darla, e senza `properties.source_id`:
- * è l'assenza della provenienza che la distingue dalle attività di Drupal, e che impedisce
- * all'import di toglierla.
+ * oltre i 1000 m da cui è stata tolta a mano. L'attività nasce solo se c'è
+ * almeno un sentiero a cui darla.
  *
  * **Il DEM che manca lo calcola il command, un sentiero alla volta.** In produzione c'è su tutte
  * le tracce; su dev e UAT quasi su nessuna. Il servizio DEM è quello della produzione, e il
@@ -154,8 +149,7 @@ class AssignHighRoutesCommand extends Command implements Isolatable
             ->whereHas(
                 'taxonomyTerms',
                 fn (Builder $query) => $query->where('taxonomy_terms.identifier', self::ROUTE_TYPE)
-            )
-            ->whereRaw(DeletedFromSource::notDeletedSql('ec_tracks'));
+            );
     }
 
     /**
@@ -273,8 +267,7 @@ class AssignHighRoutesCommand extends Command implements Isolatable
      * Senza eventi sul pivot: l'observer riscriverebbe le icone dell'app su AWS a ogni riga. La
      * pubblicazione delle tracce toccate si fa una volta, dopo.
      *
-     * Non serve `RecalculateSardegnaSentieriLayersJob`, che la regola dell'import chiede a chi
-     * scrive attività fuori dal batch: nessun layer filtra su «Alte vie», perché
+     * I layer non si ricalcolano: nessun layer filtra su «Alte vie», perché
      * `sardegnasentieri:configure-layers` lega i layer ai termini del tipo di percorso. Un layer che
      * un giorno filtrasse su questa attività andrebbe ricalcolato.
      *

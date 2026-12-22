@@ -45,8 +45,8 @@ quel filtro non filtra più.
 - **Le attività stanno ancora in `taxonomy_activities`**, non in `taxonomy_terms`: per questo il
   filtro non è un `TaxonomyTermFilter` ma una sottoclasse di `ChoiceFilter` che legge la relazione
   `taxonomyActivities`. Il valore è l'identifier dell'attività; un identifier che non esiste dà un
-  elenco vuoto. Le opzioni sono le sette attività che vengono da Drupal più «Alte vie»
-  (`high-routes`, nata nello shard con oc:9182), con i nomi di
+  elenco vuoto. Le opzioni sono otto attività, «Alte vie» (`high-routes`, oc:9182)
+  compresa, con i nomi di
   `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`: Itinerario, Sentiero e Cammini di Sardegna non ci
   sono più, perché sono tipi di percorso e vivono nel filtro «Tipo percorso» (oc:9086).
 - **Le aree catastali** sono le `TaxonomyWhere` di sorgente `geohub_conf_32`
@@ -93,9 +93,7 @@ accessibilità, qualunque sia». «Accessibile» non è un'attività né un camp
   (da cui `accessible-trails`). Il tipo del nodo Drupal e il termine 4728 di
   `field_tipologia_itinerario` non producono più attività: il tipo di percorso è nei termini
   `route-type` (oc:9086). Le scrive con un solo `sync()` **senza eventi sul pivot**,
-  quindi gli observer del package non accodano job per traccia. Il `sync()` toglie solo le
-  attività che vengono da Drupal, cioè con `properties.source_id`, che `importAll()` scrive prima
-  delle tracce: un'attività nata nello shard, come «Alte vie», resta sulla traccia (oc:9182);
+  quindi gli observer del package non accodano job per traccia;
 - **le relazioni layer→termine le scrive `sardegnasentieri:configure-layers`**: trova i layer per nome
   italiano esatto fra quelli dell'app di import, salta con un avvertimento quelli che su
   quell'ambiente non esistono, e fallisce senza scrivere nulla solo se mancano i termini. Poi

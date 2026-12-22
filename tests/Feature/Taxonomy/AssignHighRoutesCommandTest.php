@@ -105,7 +105,7 @@ it('dà high-routes ai soli sentieri oltre i 1000 m', function () {
         ->and(hasHighRoutes($noRouteType))->toBeFalse();
 });
 
-it("crea l'attività con nomi, icona e senza provenienza Drupal", function () {
+it("crea l'attività con nomi e icona", function () {
     highRoutesTrack(1200);
 
     $this->artisan('forestas:assign-high-routes', ['--pause' => 0])->assertSuccessful();
@@ -114,7 +114,6 @@ it("crea l'attività con nomi, icona e senza provenienza Drupal", function () {
     expect($activity->getTranslation('name', 'it'))->toBe('Alte vie')
         ->and($activity->getTranslation('name', 'en'))->toBe('High routes')
         ->and($activity->getAttribute('icon'))->toBe('txn-mountain')
-        ->and($activity->properties['source_id'] ?? null)->toBeNull()
         // Non diventa un'attività primaria.
         ->and(TaxonomyTerm::where('identifier', 'like', '%high-routes%')->exists())->toBeFalse();
 });
@@ -290,14 +289,6 @@ it('aggiorna updated_at delle sole tracce toccate', function () {
     // Le app e gli export incrementali scelgono le tracce da riscaricare con `updated_at`.
     expect($touched->fresh()->updated_at->greaterThan($yesterday))->toBeTrue()
         ->and($untouched->fresh()->updated_at->equalTo($yesterday))->toBeTrue();
-});
-
-it('lascia fuori i sentieri spariti da Drupal', function () {
-    $deleted = highRoutesTrack(1500, 'route-type-trail', ['forestas' => ['deleted_from_source' => true]]);
-
-    $this->artisan('forestas:assign-high-routes', ['--pause' => 0])->assertSuccessful();
-
-    expect(hasHighRoutes($deleted))->toBeFalse();
 });
 
 it('--republish ripubblica le tracce con Alte vie, senza DEM né assegnazioni', function () {

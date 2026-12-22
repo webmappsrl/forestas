@@ -1,5 +1,8 @@
 # Lanciare a mano l'import da Sardegna Sentieri
 
+> **L'import è deprecato in tutto e per tutto: il suo codice non si modifica** (oc:9182). Toglie dalle tracce «Alte vie»:
+> dopo un import su dev o UAT si rilancia `forestas:assign-high-routes`.
+
 Da oc:9139 l'import non parte più da solo su nessun ambiente: si lancia a mano. Perché, e quali
 ambienti esistono: [docs/knowledge/ambienti-e-import.md](../knowledge/ambienti-e-import.md).
 

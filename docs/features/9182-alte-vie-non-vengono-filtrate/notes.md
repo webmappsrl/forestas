@@ -10,9 +10,6 @@ approvata.
 
 - [R1](overview.md#r1) — L'attività nasce solo se c'è almeno un sentiero a cui darla: un'attività
   senza tracce sarebbe un'opzione vuota nel filtro «Attività» di Nova.
-- [R2](overview.md#r2) — Restano fuori anche i sentieri spariti da Drupal
-  (`properties.forestas.deleted_from_source`), che le API pubbliche già escludono: il command non
-  calcola il loro DEM e non dà loro «Alte vie».
 - [R5](overview.md#r5) — Si ripubblicano anche le tracce a cui il command calcola il DEM, non solo
   quelle che ricevono «Alte vie»: le tile dell'app, rigenerate per intero, portano già quei valori.
   Prima della pubblicazione il command aggiorna `updated_at`, con cui app ed export incrementali
@@ -23,8 +20,33 @@ approvata.
 - **Perché, [rischi](overview.md#rischi) e out of scope** — il link della home non passa più da un
   ticket gemello: lo cambia oc:9201 (vedi «Decisioni»).
 
+### 2026-12-22 — l'import non si tocca
+
+- **Requisito:** [R6](overview.md#r6)
+- **Effetto:** tolto
+- **Decide:** dev
+- **Perché:** l'import da Sardegna Sentieri è codice deprecato e non si modifica. Tolti dal branch la
+  modifica a `syncTrackActivities()` e i suoi due test. Un import lanciato a mano toglie «Alte vie»:
+  dopo si rilancia il command. Nel codice dell'import, in `CLAUDE.md`, nelle regole e nelle pagine
+  sull'import è ora scritto che è deprecato: prima non lo diceva nessun punto del repo.
+
+### 2026-12-22 — nessun legame con Drupal
+
+- **Requisito:** [R1](overview.md#r1)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** la feature non dipende da Drupal; l'unico riferimento che resta è il numero, 95. Tolti dal
+  command il filtro sui sentieri marcati `deleted_from_source` e il suo test, aggiunti dopo
+  l'approvazione dell'overview.
+- **Testo nuovo:**
+  > Esiste l'attività `high-routes`, con nome «Alte vie» in italiano e
+  > «High routes» in inglese e icona `txn-mountain`. Non diventa
+  > un termine dell'attività primaria.
+
 ## Divergenze dal piano, task per task
 
+- **Task 1 — annullato** nella review del 22/12/2026, vedi «l'import non si tocca». La voce che segue resta
+  come storia.
 - **Task 1 — setup del test «fix P1».** Il test esistente creava l'attività senza
   `properties.source_id`, e con la regola nuova l'import non la toglieva più. Nel flusso reale
   `importAll()` scrive la provenienza su ogni attività di Drupal prima delle tracce: su prod e dev
@@ -60,7 +82,7 @@ approvata.
     «Alte vie». Ora si ripubblicano anche le tracce a cui il command calcola il DEM. Resta, ed è
     scritto nel docblock e in 8641, che su dev e UAT aprire quei sentieri in Nova non lancia più
     la catena DEM se le quote del GPX sono diverse da zero.
-  - Minori: esclusi i sentieri spariti da Drupal (`DeletedFromSource`), `--isolated` contro due
+  - Minori: `--isolated` contro due
     lanci insieme, avviso a non rilanciare dopo le correzioni di Forestas, procedura per tornare
     indietro completata.
 
@@ -89,7 +111,7 @@ approvata.
 - **Challenge del 21/12/2026**, prima del primo commit. Il dev ha approvato tre modifiche
   all'overview: [R4](overview.md#r4) (il `--dry-run` non chiama il DEM),
   [R5](overview.md#r5) (tile PBF, `icons.json` dell'app, copia delle tracce del sito) e
-  [R6](overview.md#r6) (l'import toglie solo le attività che vengono da Drupal).
+  [R6](overview.md#r6), poi tolto (l'import toglie solo le attività che vengono da Drupal).
 - **Esecuzione nella sessione di lavoro**, con una review indipendente finale sul branch: scelta
   del dev, 21/12/2026.
 

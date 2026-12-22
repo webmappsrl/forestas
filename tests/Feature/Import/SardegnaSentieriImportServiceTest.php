@@ -493,8 +493,7 @@ it('aggiorna un track esistente anche se il GPX fallisce', function () {
 // ---------------------------------------------------------------------------
 
 it('rimuove le TaxonomyActivity quando la API restituisce lista vuota (fix P1)', function () {
-    // Con la provenienza che `importAll()` scrive: l'import toglie solo le attività Drupal (oc:9182).
-    drupalActivity('escursionismo', '111');
+    $activity = TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create(['identifier' => 'escursionismo', 'name' => 'Escursionismo']));
 
     // Prima importazione con attività e GPX
     $client = mockSardegnaSentieriSource();
@@ -529,74 +528,6 @@ it('rimuove le TaxonomyActivity quando la API restituisce lista vuota (fix P1)',
     // tassonomie deve sparire e non resta niente.
     $identifiers = $track->fresh()->taxonomyActivities()->pluck('identifier')->all();
     expect($identifiers)->toBe([]);
-});
-
-/**
- * Un'attività che viene da Drupal porta in `properties` la provenienza, che `importAll()` scrive
- * prima delle tracce. Il test la crea già così.
- */
-function drupalActivity(string $identifier, string $sourceId): TaxonomyActivity
-{
-    return TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create([
-        'identifier' => $identifier,
-        'name' => ucfirst($identifier),
-        'properties' => ['source_id' => $sourceId, 'vocabulary' => 'tipologia_sentieri'],
-    ]));
-}
-
-/** Un'attività nata nello shard, come `high-routes`: nessuna provenienza Drupal. */
-function shardActivity(string $identifier): TaxonomyActivity
-{
-    return TaxonomyActivity::withoutEvents(fn () => TaxonomyActivity::create([
-        'identifier' => $identifier,
-        'name' => ucfirst($identifier),
-    ]));
-}
-
-function importTrackWithActivities(int $id, array $tipologiaSentieri): void
-{
-    $client = mockSardegnaSentieriSource();
-    $client->shouldReceive('getTrackDetail')->andReturn(
-        minimalTrackFeature($id, ['properties' => [
-            'gpx' => ['http://example.com/track.gpx'],
-            'taxonomies' => ['tipologia_sentieri' => $tipologiaSentieri],
-        ]])
-    );
-    $client->shouldReceive('getGpxContent')->andReturn(gpxWithoutNamespace());
-    $client->shouldReceive('getTaxonomy')->with('tipologia_sentieri')->andReturn([
-        '111' => ['geohub_identifier' => 'escursionismo', 'name' => 'Escursionismo'],
-    ]);
-    $client->shouldReceive('getTaxonomy')->andReturn([]);
-
-    (makeServiceWith($client))->importTrack($id);
-}
-
-it('conserva le attività senza provenienza Drupal, come high-routes (oc:9182)', function () {
-    drupalActivity('escursionismo', '111');
-    $highRoutes = shardActivity('high-routes');
-
-    importTrackWithActivities(75, ['111']);
-    $track = EcTrack::first();
-    $track->taxonomyActivities()->attach($highRoutes->id);
-
-    importTrackWithActivities(75, ['111']);
-
-    expect($track->fresh()->taxonomyActivities()->pluck('identifier')->sort()->values()->all())
-        ->toBe(['escursionismo', 'high-routes']);
-});
-
-it('toglie ancora le attività Drupal che Drupal non manda più (oc:9182)', function () {
-    drupalActivity('escursionismo', '111');
-    $highRoutes = shardActivity('high-routes');
-
-    importTrackWithActivities(75, ['111']);
-    $track = EcTrack::first();
-    $track->taxonomyActivities()->attach($highRoutes->id);
-
-    importTrackWithActivities(75, []);
-
-    expect($track->fresh()->taxonomyActivities()->pluck('identifier')->all())
-        ->toBe(['high-routes']);
 });
 
 it('non crea attività dal tipo del tracciato né dal termine dei cammini (oc:9086)', function () {

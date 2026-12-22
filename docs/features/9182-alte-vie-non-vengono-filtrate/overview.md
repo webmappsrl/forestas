@@ -9,47 +9,38 @@ Le tracce hanno una nuova attività, «Alte vie» (`high-routes`). Si aggiunge a
 traccia ha già: un'alta via resta anche «Escursionismo». Un command, lanciato una volta per
 ambiente, la assegna ai sentieri la cui quota massima supera i 1000 m. Dopo il lancio, sul sito
 il filtro «Attività» della pagina Sentieri ha la voce «Alte vie», e il dettaglio della traccia la
-mostra fra le attività. Da quel momento Forestas la aggiunge o la toglie a mano in Nova, e l'import
-da Sardegna Sentieri non la cancella.
+mostra fra le attività. Da quel momento Forestas la aggiunge o la toglie a mano in Nova.
 
 ## Perché
 
-Su Drupal «Alte vie» era una tipologia dei sentieri. Allo scrum del 30/11/2026 il team l'ha unita
-all'attività `hiking` («Escursionismo»): sui dati, 85 delle 95 alte vie erano anche «Hiking», e i
-due termini Drupal avevano lo stesso identifier. Da allora il pulsante «Scopri le alte vie» in
-home apre la lista filtrata su «Escursionismo».
+Allo scrum del 30/11/2026 il team ha unito «Alte vie» all'attività `hiking` («Escursionismo»). Da
+allora il pulsante «Scopri le alte vie» in home apre la lista filtrata su «Escursionismo».
 
 Il 18/12/2026 il referente di Forestas ha chiesto di mantenere «Alta via» come filtro, con un
 criterio: «tutti i percorsi che oltrepassano i 1000 m». Allo scrum del 21/12/2026 il team ha
 deciso così:
 
 - è una voce in più della tassonomia attività, multipla: non toglie le altre attività;
-- la popola un command con la regola della quota, non la lettura della classificazione di Drupal,
-  che era stata fatta a mano. Il numero di Drupal è solo un riferimento;
+- la popola un command con la regola della quota. Su Drupal erano 95: è solo un riferimento, il
+  numero deve essere simile;
 - il command si lancia una volta: poi Forestas corregge a mano;
 - l'icona è una montagna con la vetta evidenziata.
 
-Le scelte del dev nel dialogo del 21/12/2026: solo i sentieri, perché su Drupal «Alte vie»
-esisteva solo per il tipo `sentiero`; soglia «oltre i 1000 m», la parola del cliente; il DEM
-mancante calcolato dal command; l'import che non tocca «Alte vie»; il link della home nel lavoro
+Le scelte del dev nel dialogo del 21/12/2026: solo i sentieri; soglia «oltre i 1000 m», la parola del cliente; il DEM
+mancante calcolato dal command; il link della home nel lavoro
 su wp-forestas di oc:9201, che tocca già le slide, senza un ticket a parte (21/12/2026).
 
 Simulazione sulla produzione del 21/12/2026, in sola lettura:
 
 - **114** sentieri su 617 hanno la quota massima del DEM oltre i 1000 m (115 contando quello che
   arriva esattamente a 1000). Il più alto arriva a 1818 m.
-- Dei 114, **65** erano «Alte vie» su Drupal e **49** no.
-- Delle 95 «Alte vie» di Drupal, **30** restano fuori: 19 fra 900 e 1000 m, 5 fra 800 e 900, 6
-  sotto gli 800 m (la più bassa a 481 m).
+- Su Drupal erano 95.
 
 ## Punto di partenza
 
 - **Le attività** stanno in `taxonomy_activities`. In produzione sono sette: `hiking`, `trekking`,
   `mtb`, `horse`, `nordic-walking`, `accessible-trails`, `educational-trails`. Nomi e icone li
   decide il codice, in `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES` e `ACTIVITY_ICONS` (oc:9086).
-- **L'import** scrive le attività di una traccia con un `sync()` senza eventi
-  (`SardegnaSentieriImportService`): le sostituisce tutte con quelle che vengono da Drupal.
-  Nessun ambiente importa più da solo (oc:9139), ma il comando resta e si lancia a mano.
 - **La quota massima** è `properties.dem_data.ele_max`, calcolata da
   `EcTrackService::updateDemData()` del package con il servizio `dem.maphub.it`. L'import non la
   calcola (oc:8641): il package la calcola quando si apre la detail view della traccia in Nova.
@@ -71,7 +62,7 @@ Simulazione sulla produzione del 21/12/2026, in sola lettura:
 ## Requisiti
 
 - <a id="r1"></a>**R1** — Esiste l'attività `high-routes`, con nome «Alte vie» in italiano e
-  «High routes» in inglese (i nomi del termine Drupal 4825) e icona `txn-mountain`. Non diventa
+  «High routes» in inglese e icona `txn-mountain`. Non diventa
   un termine dell'attività primaria.
 - <a id="r2"></a>**R2** — Un command dà `high-routes` a ogni traccia con tipo di percorso Sentiero
   la cui quota massima del DEM è maggiore di 1000 m. Non la dà a itinerari e cammini, e non
@@ -89,9 +80,6 @@ Simulazione sulla produzione del 21/12/2026, in sola lettura:
   dell'app ha l'opzione «Alte vie» nel filtro attività, e l'`icons.json` dell'app ha la sua icona.
   Sul sito, `/sentieri/?activity=high-routes` elenca quei sentieri dal primo rinnovo della copia
   delle tracce di WordPress, o subito con «Aggiorna ora».
-- <a id="r6"></a>**R6** — L'import da Sardegna Sentieri senza `--reset` toglie a una traccia solo
-  le attività che vengono da Drupal: non toglie `high-routes`, né quella data dal command né
-  quella aggiunta a mano in Nova, né un'altra attività creata nello shard.
 - <a id="r7"></a>**R7** — Forestas aggiunge e toglie «Alte vie» a una traccia dalla sezione
   «Tassonomie» della Resource `EcTrack` in Nova.
 
@@ -103,11 +91,11 @@ Simulazione sulla produzione del 21/12/2026, in sola lettura:
   modi: [R3](#r3), una chiamata alla volta dentro il command; e i lanci uno dopo l'altro, mai
   insieme. Prima dev; UAT solo quando il command su dev è finito; la produzione per ultima, dove
   il DEM c'è già e non parte nessuna chiamata (decisione del dev, 21/12/2026).
-- **L'elenco non coincide con quello di Drupal**: 30 alte vie della redazione restano fuori e ne
-  entrano 49 nuove. È la conseguenza della regola che il cliente ha dato. Mitigato nella risposta
-  al cliente, che riporta i due elenchi, e da [R7](#r7).
-- **Un import con `--reset` tronca le tracce**: si perdono «Alte vie» e il DEM calcolato su dev e
-  UAT. Dopo un reset il command va rilanciato. Va scritto nelle trappole dell'import.
+- **Il numero non è identico**: 114 contro le 95 di Drupal. È la conseguenza della regola che il
+  cliente ha dato; le correzioni si fanno a mano, con [R7](#r7).
+- **L'import da Sardegna Sentieri, se lanciato ancora a mano, toglie «Alte vie»**; con `--reset` si
+  perde anche il DEM. È codice deprecato e non si modifica: dopo un import su dev o UAT si rilancia
+  il command. In produzione l'import non si lancia.
 - **Il link della home cambiato prima del command** porterebbe a un valore che il filtro
   «Attività» non conosce. L'ordine (prima il command, poi il link) è stato passato a oc:9201.
 - **Un sentiero nuovo o modificato sopra i 1000 m non riceve «Alte vie» da solo**: è voluto, il
@@ -118,6 +106,7 @@ Simulazione sulla produzione del 21/12/2026, in sola lettura:
 - Il link del pulsante «Scopri le alte vie» in home, su tutti gli ambienti: lo cambia il lavoro di
   oc:9201 su wp-forestas. In produzione basta il pannello, perché la sincronizzazione da Drupal è
   spenta; su dev e UAT il cron `allinea` lo riscriverebbe, e se servirà codice lo decide oc:9201.
+- Qualsiasi modifica all'import da Sardegna Sentieri, deprecato (decisione del dev, 22/12/2026).
 - L'assegnazione automatica di «Alte vie» ai sentieri creati o modificati dopo il lancio.
 - Itinerari e cammini.
 - Le altre voci unite il 30/11/2026, come «Dorsali escursionistiche a tappe» confluita in «Trekking».
@@ -129,8 +118,6 @@ Previsti, tutti in forestas:
 
 - `app/Console/Commands/AssignHighRoutesCommand.php` (nuovo, `forestas:assign-high-routes`)
 - `app/Console/Commands/ConfigureTaxonomyTermsCommand.php` (`ACTIVITY_NAMES`, `ACTIVITY_ICONS`)
-- `app/Services/Import/SardegnaSentieriImportService.php` (scrittura delle attività)
-- `tests/Feature/` (test del command e dell'import)
+- `tests/Feature/` (test del command)
 - `docs/knowledge/8806-filtro-ec-tracce.md`, `docs/knowledge/classificazioni-e-inclusivita.md`
-- `.claude/rules/import-sardegna-sentieri.md` (il command da rilanciare dopo un `--reset`)
 - `docs/features/9182-alte-vie-non-vengono-filtrate/`

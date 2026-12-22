@@ -48,6 +48,8 @@ L'import smette di togliere le attività senza provenienza Drupal. wm-package no
 
 ### Task 1: l'import toglie solo le attività che vengono da Drupal
 
+> ⚠️ Annullato nella review del 22/12/2026: vedi [notes.md](notes.md#modifiche-ai-requisiti).
+
 > ⚠️ Divergenza: il setup del test esistente «fix P1» è cambiato, vedi [notes.md](notes.md#divergenze-dal-piano-task-per-task).
 
 Realizza [R6](overview.md#r6).

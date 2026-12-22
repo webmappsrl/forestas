@@ -388,8 +388,7 @@ class ConfigureTaxonomyTermsCommand extends Command
         'accessible-trails' => ['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'],
         'nordic-walking' => ['it' => 'Nordic Walking', 'en' => 'Nordic walking'],
         'educational-trails' => ['it' => 'Sentieri didattici', 'en' => 'Educational trail'],
-        // Attività dello shard, senza termine Drupal: i nomi sono quelli del vecchio termine 4825
-        // di `tipologia_sentieri`, e la assegna `forestas:assign-high-routes` (oc:9182).
+        // La assegna `forestas:assign-high-routes` (oc:9182).
         'high-routes' => ['it' => 'Alte vie', 'en' => 'High routes'],
     ];
 

@@ -79,28 +79,28 @@ sono più un campo a sé: stanno nel tab «Classifications» con le altre tasson
   eccezioni: l'import tiene il primo e segna il caso in
   `properties->forestas->classificazioni_anomale`, oltre che nel log `import`.
 
-## «Alte vie» è un'attività dello shard (oc:9182)
+## «Alte vie» è un'attività (oc:9182)
 
-Su Drupal «Alte vie» era il termine 4825 di `tipologia_sentieri`, che il 30/11 è confluito in
-«Escursionismo»: per questo `hiking` porta ancora `source_id = 4825`. Il cliente l'ha chiesta di
-nuovo come filtro, «tutti i percorsi che oltrepassano i 1000 m», e allo scrum del 21/12 è
-diventata un'attività nata nello shard, non importata.
+Il cliente la chiede come filtro, «tutti i percorsi che oltrepassano i 1000 m». Allo scrum del 21/12
+si è deciso di assegnarla con un command.
 
 - **L'attività è `high-routes`**, «Alte vie» / «High routes», con l'icona `txn-mountain`: nomi e
-  icona stanno in `ACTIVITY_NAMES` e `ACTIVITY_ICONS`, come quelli delle altre attività. Non ha
-  `properties.source_id`, ed è questo che impedisce all'import di toglierla.
+  icona stanno in `ACTIVITY_NAMES` e `ACTIVITY_ICONS`, come quelli delle altre attività.
 - **La assegna una volta `forestas:assign-high-routes`**, con una regola fissa: tipo di percorso
-  Sentiero e `properties.dem_data.ele_max` maggiore di 1000. Itinerari e cammini restano fuori,
-  come su Drupal, e così i sentieri spariti da Drupal. Aggiunge e non toglie: non tocca le altre
-  attività né una «Alte vie» messa a mano. Il 21/12, in produzione, la regola dava 114 sentieri:
-  65 erano alte vie su Drupal, 49 no. 30 alte vie di Drupal stanno sotto i 1000 m e restano fuori.
+  Sentiero e `properties.dem_data.ele_max` maggiore di 1000. Itinerari e cammini restano fuori.
+  Aggiunge e non toglie: non tocca le altre
+  attività né una «Alte vie» messa a mano. Il 21/12, in produzione, la regola dava 114 sentieri;
+  su Drupal erano 95.
 - **Due voci «Alte vie» nel filtro vogliono dire nomi vecchi**: su un database fermo a prima di
-  oc:9105 `hiking` si chiama ancora «Alte vie», come quando prendeva il nome da Drupal. Si
+  oc:9105 `hiking` si chiama ancora «Alte vie». Si
   riallinea con `sardegnasentieri:configure-taxonomy-terms` (prima con `--dry-run`), che le dà
   «Escursionismo». In produzione il 21/12 era già così.
 - **Poi la gestisce Forestas a mano**, dalla sezione «Tassonomie» della Resource `EcTrack`. Un
   sentiero nuovo sopra i 1000 m non la riceve da solo. **Dopo le correzioni il command non si
   rilancia**: ridarebbe «Alte vie» ai sentieri da cui Forestas l'ha tolta.
+- **L'import da Sardegna Sentieri la toglie**: è codice deprecato e non è stato adattato, quindi
+  sostituisce le attività di ogni traccia. Se lo si lancia ancora su dev o UAT,
+  dopo si rilancia `forestas:assign-high-routes`; le correzioni fatte a mano sono perse.
 - **Il command calcola da sé il DEM che manca e pubblica le tracce toccate**: come e perché sta
   nel docblock di `AssignHighRoutesCommand`. Il servizio DEM è quello della produzione, quindi i
   lanci su dev, UAT e produzione vanno uno dopo l'altro, con `--isolated`. Il sito mostra i
