@@ -1,5 +1,5 @@
 > Ticket: oc:9171
-> Stato: parte A seguita, con le divergenze annotate in notes.md; parte B da fare
+> Stato: seguito, con le divergenze annotate in notes.md
 
 # Branch uat e deploy automatico della produzione — piano
 
@@ -134,16 +134,18 @@ Realizza [R6](overview.md#r6), [R12](overview.md#r12).
 
 Ogni passo si fa solo dopo che il precedente è riuscito. **[P]** = serve l'account `webmappsrl`. I comandi sui server si concordano con il dev uno per volta.
 
-- [ ] **1. Controllare la produzione, in sola lettura:** commit e `git status` del checkout, `migrate:status`, `git submodule status` di `wm-package` e `wp-forestas`, presenza del cron `schedule:run`, ultimo file sul disco `wmdumps`. Se è indietro rispetto a `main`, la si aggiorna a mano come oggi. Anche `wp-forestas` va allineato prima del passo 10, altrimenti il primo deploy ricrea il WordPress pubblico.
-- [ ] **2. [P] Creare l'environment `prod`** ([R3](overview.md#r3)): revisori, *prevent self-review* spento, solo branch `main`, `APP_NAME` e `APP_URL`. **Non ancora i segreti SSH.**
+- [x] **1. Controllare la produzione, in sola lettura:** commit e `git status` del checkout, `migrate:status`, `git submodule status` di `wm-package` e `wp-forestas`, presenza del cron `schedule:run`, ultimo file sul disco `wmdumps`. Se è indietro rispetto a `main`, la si aggiorna a mano come oggi. Anche `wp-forestas` va allineato prima del passo 10, altrimenti il primo deploy ricrea il WordPress pubblico.
+- [x] **2. [P] Creare l'environment `prod`** ([R3](overview.md#r3)): revisori, *prevent self-review* spento, solo branch `main`, `APP_NAME` e `APP_URL`. **Non ancora i segreti SSH.**
   ⚠️ Nessuna approvazione: vedi [notes.md](notes.md#modifiche-ai-requisiti).
-- [ ] **3. [P] Proteggere:** `dev` accetta solo `develop`, `uat` solo `uat`; ruleset su `uat` e `main` con *block force pushes* e *restrict deletions*, senza PR né check obbligatori, che bloccherebbero il fast-forward.
-- [ ] **4. [P] Branch di default `develop`** ([R13](overview.md#r13)), prima di aprire la PR. GitHub Pages resta su `main`.
-- [ ] **5. Mergiare la PR in `develop` con un merge commit.** Si aggiorna solo dev. Verificare che `git rev-list --count origin/develop..origin/main` dia `0`, che la nuova PR di release proponga una versione successiva alla 1.5.0, e chiudere la #77.
-- [ ] **6. Creare `uat` dal commit di quel merge:** `git push origin <sha del merge>:refs/heads/uat`. Parte il deploy di UAT. Poi, sul server, `git branch -m main uat` e `git branch -u origin/uat`: allineano solo il branch locale.
-- [ ] **7. Provare su UAT il percorso della produzione:** «Run workflow» di `deploy-uat.yml` con `backup` acceso. Misurare la manutenzione e la durata totale rispetto ai 30 minuti di `command_timeout`.
-- [ ] **8. Provare il ripristino** in locale, con un backup della produzione: `wm:download-db-backup --latest --s3`, poi `wm:restore-db`. Annotare durata e passi in `deploy-automatico.md`.
-- [ ] **9. [P] Inserire i segreti SSH di `prod`**, con una chiave generata apposta.
-- [ ] **10. Primo rilascio:** `git push origin origin/uat:main`. Controllare l'avviso Slack, approvare, verificare sito, Horizon e file di backup. Annotare la durata della manutenzione.
+- [x] **3. [P] Proteggere:** `dev` accetta solo `develop`, `uat` solo `uat`; ruleset su `uat` e `main` con *block force pushes* e *restrict deletions*, senza PR né check obbligatori, che bloccherebbero il fast-forward.
+- [x] **4. [P] Branch di default `develop`** ([R13](overview.md#r13)), prima di aprire la PR. GitHub Pages resta su `main`.
+- [x] **5. Mergiare la PR in `develop` con un merge commit.** Si aggiorna solo dev. Verificare che `git rev-list --count origin/develop..origin/main` dia `0`, che la nuova PR di release proponga una versione successiva alla 1.5.0, e chiudere la #77.
+- [x] **6. Creare `uat` dal commit di quel merge:** `git push origin <sha del merge>:refs/heads/uat`. Parte il deploy di UAT. Poi, sul server, `git branch -m main uat` e `git branch -u origin/uat`: allineano solo il branch locale.
+  ⚠️ `uat` creato prima del merge: vedi [notes.md](notes.md#2026-12-22--messa-in-opera-branch-uat-creato).
+- [x] **7. Provare su UAT il percorso della produzione:** «Run workflow» di `deploy-uat.yml` con `backup` acceso. Misurare la manutenzione e la durata totale rispetto ai 30 minuti di `command_timeout`.
+- [x] **8. Provare il ripristino** in locale, con un backup della produzione: `wm:download-db-backup --latest --s3`, poi `wm:restore-db`. Annotare durata e passi in `deploy-automatico.md`.
+- [x] **9. [P] Inserire i segreti SSH di `prod`**, con una chiave generata apposta.
+- [x] **10. Primo rilascio:** `git push origin origin/uat:main`. Controllare l'avviso Slack, approvare, verificare sito, Horizon e file di backup. Annotare la durata della manutenzione.
   ⚠️ Nessuna approvazione: vedi [notes.md](notes.md#modifiche-ai-requisiti).
 - [ ] **11. Provare il rifiuto:** «Run workflow» di `deploy-prod.yml` da un branch diverso da `main` non deve arrivare al server.
+  ⚠️ Non fatto per scelta: vedi [notes.md](notes.md#2026-12-22--nessuna-prova-del-rifiuto-da-un-altro-branch).
