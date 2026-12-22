@@ -13,7 +13,7 @@ branch dell'ambiente.
 
 Prima del deploy girano i controlli (`run-tests.yml`): se uno fallisce il deploy non parte. Quali sono,
 come si lanciano in locale e cosa controlla l'hook `pre-push`:
-[deploy-e-controlli-in-locale.md](../knowledge/deploy-e-controlli-in-locale.md).
+[sviluppo-rilascio-e-deploy.md](../knowledge/sviluppo-rilascio-e-deploy.md), che descrive tutto il ciclo.
 
 ## Rilasciare
 
