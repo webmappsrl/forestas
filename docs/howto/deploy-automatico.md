@@ -11,14 +11,9 @@ Ogni ambiente ha il suo branch e si aggiorna da solo con GitHub Actions:
 I tre deploy si lanciano anche a mano: GitHub, Actions, il workflow, «Run workflow», scegliendo il
 branch dell'ambiente.
 
-Prima del deploy girano i controlli (`run-tests.yml`): se uno fallisce il deploy non parte. Sono
-quelli di `scripts/check.sh`, nello stesso ordine in cui si lanciano in locale con
-`docker exec php-forestas composer check`: stile, PHPStan, migration, test. Il primo che fallisce
-ferma gli altri. Lo stile non viene più corretto dalla CI: si usa `composer format` prima del push.
-
-Stile e PHPStan li controlla anche l'hook `pre-push` del repo (`.githooks/pre-push`), che ferma il
-push se falliscono. È uguale per tutti e lo attiva `composer install`; serve il container acceso.
-Un rilascio in fast-forward non porta commit nuovi, e l'hook lo lascia passare.
+Prima del deploy girano i controlli (`run-tests.yml`): se uno fallisce il deploy non parte. Quali sono,
+come si lanciano in locale e cosa controlla l'hook `pre-push`:
+[deploy-e-controlli-in-locale.md](../knowledge/deploy-e-controlli-in-locale.md).
 
 ## Rilasciare
 
@@ -61,7 +56,7 @@ Il workflow riutilizzabile `deploy.yml` si collega al server via SSH ed esegue
    (`wm:backup-run --only-db`, sul disco `wmdumps`);
 3. porta il codice al commit testato, non alla punta del branch, e aggiorna `wm-package`;
 4. `docker compose build php horizon` (sempre: con la cache è quasi istantanea) e `up -d php`;
-5. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, `migrate --force`, svuotamento delle cache,
+5. `scripts/deploy.sh` nel container `php-<APP_NAME>`: dipendenze, svuotamento delle cache, `migrate --force`,
    riavvio di Horizon, con il sito in manutenzione durante quei passi (oc:9142); poi `up -d horizon`;
 6. `scripts/wordpress-up.sh`, solo se il puntatore di `wp-forestas` è diverso dall'ultimo
    aggiornato con successo;
