@@ -1,6 +1,18 @@
 name: Run Tests
 
+# I controlli di scripts/check.sh, nello stesso ordine in cui si lanciano in locale: stile,
+# PHPStan, migration, test. Il primo che fallisce ferma gli altri (oc:9171).
+#
+# Stanno tutti nel job laravel-tests, che e' il check obbligatorio su develop. Con i test in un job
+# a parte, dopo un PHPStan fallito il check risulterebbe «skipped», e GitHub lo conta come
+# superato: la PR si potrebbe mergiare.
 on: [pull_request, workflow_call, workflow_dispatch]
+
+# Un push nuovo sulla stessa PR annulla i controlli del commit precedente. I deploy, che chiamano
+# questo workflow, non si annullano mai.
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 jobs:
   laravel-tests:
@@ -33,14 +45,7 @@ jobs:
           php-version: "8.4"
           # exif come sui server: senza, spatie/image non legge l'Exif delle foto (oc:9141)
           extensions: exif
-      - name: Install GDAL dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y gdal-bin
-      - name: Verify GDAL installation
-        run: |
-          ogr2ogr --version
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@v4
         with:
           submodules: recursive
       - name: Copy .env
@@ -50,8 +55,24 @@ jobs:
           composer config "http-basic.nova.laravel.com" "${{ secrets.NOVA_USERNAME }}" "${{ secrets.NOVA_PASSWORD }}"
       - name: Install composer dependencies
         uses: ramsey/composer-install@v2
-      - name: Generate key
-        run: php artisan key:generate
+      - name: Style
+        run: bash scripts/check.sh style
+      # Larastan avvia l'applicazione per risolvere le facade sulle classi vere
+      # (JWTAuth::fromUser, per esempio). Senza un .env con chiave e segreto JWT
+      # l'avvio non costruisce quei servizi, e PHPStan segnala metodi che esistono.
+      - name: Generate keys
+        run: |
+          php artisan key:generate
+          php artisan jwt:secret --force --quiet
+      - name: PHPStan
+        run: bash scripts/check.sh phpstan
+      - name: Install GDAL dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gdal-bin
+      - name: Verify GDAL installation
+        run: |
+          ogr2ogr --version
       # public/vendor/nova non e' versionato: senza, le pagine di Nova rispondono 500
       # (manca mix-manifest.json) invece dello stato che i test si aspettano.
       - name: Publish Nova assets
@@ -63,10 +84,8 @@ jobs:
           cp .env.testing-example .env.testing
           php artisan key:generate --env=testing --quiet
           php artisan jwt:secret --env=testing --force --quiet
-      - name: Migrate
-        run: php artisan migrate --force
-      - name: Check wm-package stub vs schema DB
-        run: php artisan wm-package:publish-missing-migrations --with=trail_registry --dry-run
+      - name: Migrations
+        run: bash scripts/check.sh migrations
       - name: Clear the config cache
         run: php artisan config:clear
       - name: Optimize
@@ -80,7 +99,7 @@ jobs:
       - name: Prepare Log File
         run: mkdir -p storage/logs && touch storage/logs/test.log
       - name: Laravel Tests
-        run: php artisan test --log-events-verbose-text storage/logs/test.log
+        run: bash scripts/check.sh tests --log-events-verbose-text storage/logs/test.log
       - name: Upload Test Results
         if: failure()
         uses: actions/upload-artifact@v4

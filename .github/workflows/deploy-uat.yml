@@ -1,13 +1,18 @@
 name: Deploy UAT
 
-# A ogni push su main: i test, poi il deploy su UAT, senza approvazione. I passi a
-# mano che il deploy non fa — le colonne scritte nelle migration di creazione gia'
-# eseguite, i rilasci di WordPress con passi propri — vanno fatti prima del merge su
-# main (vedi docs/howto/deploy-automatico.md).
+# A ogni push su uat: i test, poi il deploy su UAT. I passi a mano che il
+# deploy non fa — le variabili nuove nel .env, i rilasci di WordPress con passi propri — sono in
+# docs/howto/deploy-automatico.md: prima di portare develop su uat, salvo quelli da fare dopo.
 on:
   push:
-    branches: [main]
+    branches: [uat]
   workflow_dispatch:
+    inputs:
+      backup:
+        description: Manutenzione e backup del database, come in produzione
+        required: false
+        default: false
+        type: boolean
 
 concurrency:
   group: deploy-uat
@@ -22,7 +27,8 @@ jobs:
     uses: ./.github/workflows/deploy.yml
     with:
       environment: uat
-      branch: main
+      branch: uat
+      backup: ${{ inputs.backup || false }}
     secrets: inherit
 
   notify:

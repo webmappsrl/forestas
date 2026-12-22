@@ -9,7 +9,9 @@ parameters:
         - database
         - routes
         - tests
-    tmpDir: build/phpstan
+    # Niente tmpDir dentro il repo: sul Mac la cartella e' condivisa con il container, e i processi
+    # paralleli di PHPStan falliscono a caso quando ricreano la cache («Unable to create file»).
+    # Vale il default, la cartella temporanea del container (oc:9171).
     ignoreErrors:
         # Nelle closure Pest `$this` e' legato a Tests\TestCase da tests/Pest.php,
         # ma PHPStan non interpreta quel binding e vede PHPUnit\Framework\TestCase:

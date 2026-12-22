@@ -1,7 +1,9 @@
+# Su develop, non su main: la PR di release aggiunge un commit, e main avanza solo in
+# fast-forward da uat (oc:9171). Il tag nasce quindi prima che la versione sia in produzione.
 on:
   push:
     branches:
-      - main
+      - develop
 
 permissions:
   contents: write

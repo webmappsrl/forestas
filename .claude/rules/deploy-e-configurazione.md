@@ -15,6 +15,9 @@ paths:
 - **Non estendere a `migrate` il `trap` che riporta su il sito**: le migrazioni del batch già
   applicate restano, e il sito servirebbe il codice nuovo su uno schema a metà mentre i worker di
   Horizon, fermi in manutenzione, ripartirebbero con il codice vecchio (oc:9142)
+- **In `deploy-host.sh` manutenzione e backup vengono prima di `git merge`**: la cartella è montata
+  nel container, e il codice nuovo è servito appena cambia. Spostarli dopo farebbe servire il codice
+  nuovo sullo schema vecchio, anche se poi il backup fallisce e lo script torna indietro (oc:9171)
 - **Usa `env()` solo nei file di `config/`**: il deploy non mette in cache la configurazione
   (`optimize:clear`), ma se un giorno si aggiungesse `php artisan optimize` fuori da lì
   restituirebbe null. Un `.env` modificato vale dalla richiesta successiva; i worker di Horizon

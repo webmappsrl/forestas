@@ -22,6 +22,7 @@ con `JWTAuth::invalidate()` (snippet qui sotto).
 
 ```bash
 composer format                                  # formattazione codice
+docker exec php-forestas composer check          # prima di ogni push: stile, PHPStan, migration, test
 composer dev                                     # ambiente locale (serve + horizon + pail + vite)
 vendor/bin/pest                                  # test — leggi prima .claude/rules/test.md
 vendor/bin/pest --filter=<nome-test>
@@ -43,18 +44,31 @@ docker exec -it php-forestas php artisan tinker --execute="
 
 - **Documentazione, commenti e messaggi di commit in italiano.** I termini tecnici restano in
   inglese.
+- **Prima di ogni push la sequenza di `scripts/check.sh` deve passare in locale**: è la stessa delle
+  Actions e si ferma al primo errore. Un errore si corregge e si riprova in locale, rilanciando solo
+  il controllo fallito (`check.sh phpstan`), non con un commit per vedere cosa dice la CI. I test
+  partono solo se stile e PHPStan passano. Stile e PHPStan li controlla comunque l'hook `pre-push`
+  (`.githooks/`), attivato da `composer install`; chi ha già hook propri lo attiva a mano.
+  `--no-verify` solo in emergenza.
 - **Le Resource Nova del progetto estendono quelle del package**, non le duplicano.
 - **Quando modifichi il `wm-package`, ricorda che è condiviso fra progetti**: è un submodule
   (`wm-package/`), ha un repo e un `CLAUDE.md` propri. Un fatto che vale per chiunque monti il
   package si documenta lì, non qui.
+- **La `create` di una tabella si modifica solo finché la migration vive nel branch della feature.**
+  Dopo il merge in `develop` lo schema si cambia con una migration nuova: la produzione ha dati
+  permanenti e `migrate` non riesegue ciò che ha già eseguito.
+- **Il codice avanza `develop` → `uat` → `main` in fast-forward**, con un push da terminale e mai con
+  uno squash, che impedirebbe il fast-forward successivo; un push su `main` avvia il deploy in produzione. Come si rilascia:
+  [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md).
 - **Forestas importa da Sardegna Sentieri, non da GeoHub**: il flusso GeoHub del package non è
   usato qui — vedi le trappole sull'import.
 - **Non usare `scripts/wordpress-reset.sh` in produzione**: cancella database e file di WordPress,
   che lì sono permanenti. Su UAT si lancia a mano: il ciclo giornaliero non è ancora attivo (oc:8711,
   oc:8717).
-- **Dopo un aggiornamento che porta un nuovo puntatore di `wp-forestas`, lancia
-  `scripts/wordpress-up.sh` sull'host**: altrimenti i container WordPress restano vecchi e un
-  compose rotto emerge solo al primo riavvio della macchina, bloccando l'intero shard (oc:8711).
+- **Il deploy automatico lancia `scripts/wordpress-up.sh` quando cambia il puntatore di
+  `wp-forestas`.** Se il puntatore arriva sull'host in un altro modo, va lanciato a mano: altrimenti i
+  container WordPress restano vecchi e un compose rotto emerge solo al primo riavvio della macchina,
+  bloccando l'intero shard (oc:8711).
 
 ## Trappole
 
@@ -82,7 +96,7 @@ Le trappole del dominio Catasto Sentieri stanno nel package: sezione «Trappole�
 | Valori tecnici dei sentieri | l'import non scrive `manual_data` né calcola il DEM, e perché | [docs/knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md](docs/knowledge/8641-import-sardegna-sentieri-non-scrive-manual-data.md) |
 | Registro catastale | come si legge il foglio Google, come le righe si agganciano ai codici, quali anomalie produce, i fogli che non si scaricano saltati con un ERROR, il reindex dei percorsi a cui scrive i km | [docs/knowledge/registro-catastale.md](docs/knowledge/registro-catastale.md) |
 | Messa in sicurezza PHP2Shell | Dockerfile sorgente dell'immagine PHP dello shard e cosa è specifico di forestas rispetto alla procedura del package | [docs/knowledge/8833-messa-in-sicurezza-php2shell.md](docs/knowledge/8833-messa-in-sicurezza-php2shell.md) |
-| Ambienti e import | locale, dev, UAT e produzione (dal 15/12/2026), dati permanenti ovunque, nessun import automatico, perché l'import non si lancia in produzione | [docs/knowledge/ambienti-e-import.md](docs/knowledge/ambienti-e-import.md) |
+| Ambienti e import | locale, dev, UAT e produzione (dal 15/12/2026), dati permanenti ovunque, nessun import automatico, perché l'import non si lancia in produzione, perché c'è un branch per ambiente e nessuna approvazione prima del deploy in produzione | [docs/knowledge/ambienti-e-import.md](docs/knowledge/ambienti-e-import.md) |
 | Copia del DB Drupal | fonte dell'import; accesa dal compose su UAT, a mano in locale; come si interroga, schema Drupal, il record completo che l'import legge, come replica le API, bozze e traduzioni in bozza escluse, da dove viene ogni campo, dove l'import corregge le API | [docs/knowledge/copia-database-drupal.md](docs/knowledge/copia-database-drupal.md) |
 | WordPress nello shard | submodule `wp-forestas`, include nei compose, i due `.env`, aggiornare e azzerare WordPress | [docs/knowledge/wordpress-nello-shard.md](docs/knowledge/wordpress-nello-shard.md) |
 | Filtri della lista EC Tracce | layer con le tracce associate (regola a quattro passi), come l'import mette le tracce nei layer, aree catastali come multiselect, `--reset` e `layerables`, il filtro Attività a sette voci dopo che i tipi di percorso sono passati ai termini | [docs/knowledge/8806-filtro-ec-tracce.md](docs/knowledge/8806-filtro-ec-tracce.md) |
@@ -106,7 +120,7 @@ customizzazione di Forestas.
 | Cosa devi fare | Procedura |
 |---|---|
 | Installare il progetto da zero | [docs/howto/setup-progetto.md](docs/howto/setup-progetto.md) |
-| Aggiornare dev e il collaudo (deploy automatico, cosa resta a mano) | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
+| Rilasciare su dev, UAT e produzione, fare un hotfix, tornare indietro | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
 | Lanciare a mano l'import da Sardegna Sentieri e rigenerare il `config.json` | [docs/howto/import-sardegna-sentieri-a-mano.md](docs/howto/import-sardegna-sentieri-a-mano.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |
