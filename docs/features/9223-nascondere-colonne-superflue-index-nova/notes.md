@@ -24,8 +24,9 @@ Nessuna.
 ## Decisioni
 
 - **2026-12-23 — Le colonne si scelgono in `indexFields()`** (dev, dopo la challenge). **Scartato:**
-  `fieldsForIndex()`, indicato dalle regole di `wm-package`, perché Nova lo chiama in aggiunta a
-  `fields()` e non al suo posto.
+  `fieldsForIndex()`, indicato dalle regole di `wm-package`, perché per contare i
+  campi dell'anteprima Nova lo chiama insieme a `fields()`, e a ogni riga i campi si costruiscono tre
+  volte invece di due.
 - **2026-12-23 — Codice scritto prima dell'approvazione dell'overview** (errore dell'agente): una
   richiesta di procedere subito è stata letta come un via libera a saltare approvazione e challenge.
   Il dev lo ha segnalato, la challenge è stata fatta, e prima dell'approvazione il codice è cambiato

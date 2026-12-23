@@ -16,9 +16,10 @@ use Laravel\Nova\Http\Requests\NovaRequest;
  * tab e quelli che il package aggiunge. Con un elenco, un campo nuovo non compare finché non lo si
  * aggiunge qui.
  *
- * Si sceglie fra le colonne già preparate da Nova, e non con `fieldsForIndex()`: Nova lo chiama in
- * aggiunta a `fields()`, che verrebbe costruito una volta in più per ogni riga (su 10 sentieri 1240
- * query invece di 850), e fra i suoi campi cerca anche le relazioni con cui mostra quelli del pivot.
+ * Si sceglie fra le colonne già preparate da Nova, e non con `fieldsForIndex()`: per contare i campi
+ * dell'anteprima Nova lo chiama insieme a `fields()`, e i campi si costruirebbero tre volte per riga
+ * invece di due (su 10 sentieri 1240 query invece di 850). Fra i suoi campi, inoltre, Nova cerca le
+ * relazioni con cui mostra quelli del pivot.
  */
 trait HasIndexColumns
 {
