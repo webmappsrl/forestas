@@ -2,12 +2,29 @@
 
 namespace App\Nova;
 
+use App\Nova\Concerns\HasIndexColumns;
 use Ebess\AdvancedNovaMediaLibrary\Fields\Images;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Wm\WmPackage\Nova\Fields\LayerFeatures\LayerFeatures;
 use Wm\WmPackage\Nova\Layer as WmNovaLayer;
 
 class Layer extends WmNovaLayer
 {
+    use HasIndexColumns;
+
+    /** @return list<string> */
+    protected function indexColumns(): array
+    {
+        return [
+            'id',
+            'ComputedField', // «In Home»: un campo calcolato non ha un attribute proprio
+            'name',
+            'rank',
+            'default',
+            LayerFeatures::class,
+        ];
+    }
+
     /**
      * I campi del package, con «Add Existing Media» sul campo «Immagine» (collection `default`), come
      * le immagini di tracce, POI ed enti (`HasForestasMediaFields`): la redazione riusa sul layer una

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Nova;
 
 use App\Nova\Concerns\HasForestasMediaFields;
+use App\Nova\Concerns\HasIndexColumns;
 use App\Nova\Concerns\HasMirroredRelations;
 use App\Support\ResourceFieldHelp;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
@@ -23,6 +24,7 @@ use Wm\WmPackage\Nova\TaxonomyPoiType;
 class EcPoi extends WmNovaEcPoi
 {
     use HasForestasMediaFields;
+    use HasIndexColumns;
     use HasMirroredRelations;
 
     public static $model = \App\Models\EcPoi::class;
@@ -51,6 +53,17 @@ class EcPoi extends WmNovaEcPoi
         }
 
         return [$card];
+    }
+
+    /** @return list<string> */
+    protected function indexColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'properties->forestas->codice',
+            'properties->forestas->updated_at',
+        ];
     }
 
     public function fields(NovaRequest $request): array

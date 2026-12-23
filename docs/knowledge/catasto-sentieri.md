@@ -15,7 +15,7 @@ Il codice di un sentiero è quello di `trail_registry_codes`. Da lì derivano:
 
 | Dove | Cosa mostra | Da dove |
 |---|---|---|
-| `properties.ref` della traccia, cioè l'etichetta accanto al titolo | area e numero, `G-602E` | scritto da `TrailRegistryCodeObserver` a ogni cambio del codice; in Nova è in sola lettura |
+| `properties.ref` della traccia, cioè l'etichetta accanto al titolo e la colonna «Codice» della index di EC Tracce | area e numero, `G-602E` | scritto da `TrailRegistryCodeObserver` a ogni cambio del codice; in Nova è in sola lettura |
 | «Codice catastale», sul sito e nel PDF | il codice completo, `Z-SS-G-602E` | `ForestasTrackDetail::build()` legge il registro a ogni costruzione |
 | ricerca | tutte e due le forme, anche in minuscolo | `EcTrack::toSearchableArray()`: quella completa in `registry_code`, letta dal registro; quella breve in `searchable`, dal `ref` |
 

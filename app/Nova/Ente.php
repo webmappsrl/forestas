@@ -7,6 +7,7 @@ namespace App\Nova;
 use App\Enums\TipoEnte;
 use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
+use App\Nova\Concerns\HasIndexColumns;
 use App\Rules\UniqueEnteSlug;
 use App\Support\ResourceFieldHelp;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
@@ -36,6 +37,7 @@ class Ente extends Resource
     public const SLUG_MAX_LENGTH = 255;
 
     use HasForestasMediaFields;
+    use HasIndexColumns;
 
     public static $model = EnteModel::class;
 
@@ -77,6 +79,16 @@ class Ente extends Resource
         $card->addLink('Sardegna Sentieri (HTML)', 'https://www.sardegnasentieri.it/node/'.$ente->sardegnasentieri_id);
 
         return [$card];
+    }
+
+    /** @return list<string> */
+    protected function indexColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'tipo_ente',
+        ];
     }
 
     public function fields(NovaRequest $request): array
