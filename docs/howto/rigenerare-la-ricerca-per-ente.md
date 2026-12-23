@@ -49,7 +49,7 @@ UAT, `php-forestas` in produzione e in locale.
 ## Controllare
 
 - **I percorsi**, sull'API dell'ambiente su cui hai lanciato la procedura: `https://forestas.dev.maphub.it`,
-  `https://forestas.uat.maphub.it` o `https://forestas.maphub.it`.
+  `https://forestas.uat.maphub.it` o, in produzione, `https://catasto.forestas.maphub.it`.
 
   ```bash
   curl -sG https://forestas.dev.maphub.it/api/v2/elasticsearch --data-urlencode 'app=1' \
