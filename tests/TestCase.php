@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Wm\WmPackage\Jobs\BuildAppPoisGeojsonJob;
+use Wm\WmPackage\Jobs\Pbf\DispatcherAppPbfsDebouncedJob;
 use Wm\WmPackage\Jobs\TaxonomyWhere\RegenerateTaxonomyWhereOutputsJob;
 use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 use Wm\WmPackage\Jobs\UpdateAppConfigJob;
@@ -34,6 +35,8 @@ abstract class TestCase extends BaseTestCase
             UpdateAppConfigJob::class,
             BuildAppPoisGeojsonJob::class,
             RegenerateTaxonomyWhereOutputsJob::class,
+            // Da oc:9160 anche un codice del Catasto che cambia ripubblica la traccia, tile comprese.
+            DispatcherAppPbfsDebouncedJob::class,
         ]);
 
         // I dischi remoti del package sono finti per tutta la suite: nessun test deve scrivere

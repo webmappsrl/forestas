@@ -187,7 +187,6 @@
     "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Forward».": "Calcolata, non si vede e il prossimo ricalcolo la sovrascrive. Per correggere la durata usa «Durata andata».",
     "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Backward».": "Calcolata, non si vede e il prossimo ricalcolo la sovrascrive. Per correggere la durata usa «Durata ritorno».",
     "A one or two sentence summary. Shown at the top of the page on app and webapp, and the search finds it.": "Un riassunto di una o due frasi. Si vede in cima alla pagina su app e webapp, e si trova con la ricerca.",
-    "The short route code. It is next to the name on website and PDF, and the search finds it.": "Il codice breve del percorso. Sul sito e nel PDF sta accanto al nome, e si trova con la ricerca.",
     "The starting place. Shown on website, PDF, app and webapp.": "La località di partenza. Si vede su sito, PDF, app e webapp.",
     "A place between start and end. Shown only in the PDF.": "Una località intermedia fra partenza e arrivo. Si vede solo nel PDF.",
     "The end place. Shown on website, PDF, app and webapp.": "La località di arrivo. Si vede su sito, PDF, app e webapp.",
@@ -232,7 +231,6 @@
     "From :min to :max: digital accessibility. «Trail for everyone» appears on website and PDF only with all three scores, not for itineraries.": "Da :min a :max: accessibilità digitale. «Sentiero per tutti» compare su sito e PDF solo con tutti e tre i punteggi, non per gli itinerari.",
     "Whether and how it can be used without help. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.": "Se e come si percorre senza aiuto. Su sito e PDF solo con tutti e tre i punteggi, non per gli itinerari. Massimo :max caratteri.",
     "What help is available on the route. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.": "Quale aiuto si trova sul percorso. Su sito e PDF solo con tutti e tre i punteggi, non per gli itinerari. Massimo :max caratteri.",
-    "The trail registry code, imported from the old website: it cannot be edited here. On website and PDF for trails, only on the website for walks.": "Il codice del catasto, arrivato dal vecchio sito: non si modifica qui. Su sito e PDF per i sentieri, solo sul sito per i cammini.",
     "When the route was surveyed. Imported from the old website, it cannot be edited here. On website and PDF, only for trails.": "Quando il percorso è stato rilevato. Arriva dal vecchio sito e non si modifica qui. Su sito e PDF, solo per i sentieri.",
     "The main one among the activities chosen above. Not shown on website and PDF. For trails created from a SUS application it is chosen on approval.": "La principale fra le attività scelte sopra. Non si vede su sito e PDF. Per i sentieri nati da una domanda del SUS si sceglie all'approvazione.",
     "The first one is the main photo. Caption, author and credits are written by opening the photo. Shown on website, app and webapp.": "La prima è la foto principale. Didascalia, autore e crediti si scrivono aprendo la foto. Si vedono su sito, app e webapp.",
@@ -248,5 +246,8 @@
     "How difficult it is by mountain bike. Shown on website and PDF.": "Quanto è difficile in mountain bike. Si vede su sito e PDF.",
     "How difficult it is for people with disabilities. On website and PDF, not for itineraries.": "Quanto è difficile per chi ha una disabilità. Su sito e PDF, non per gli itinerari.",
     "Which disabilities the route suits. Icons on website and PDF, not for itineraries.": "Per quali disabilità il percorso è adatto. Icone su sito e PDF, non per gli itinerari.",
-    "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "Che tipo di ente è. Si vede sulla sua pagina e serve a filtrare l'elenco sul sito."
+    "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "Che tipo di ente è. Si vede sulla sua pagina e serve a filtrare l'elenco sul sito.",
+    "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Eccezione: il codice :code è quello scritto sui cartelli, ma il sentiero si trova nel settore :sector. Resta così finché non viene rifatta la segnaletica.",
+    "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.": "Il codice del sentiero: area e numero. Copiato dal registro del catasto, non si modifica qui. Su sito e PDF sta accanto al nome, e si trova con la ricerca.",
+    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "Il codice arrivato dal vecchio sito: non si modifica qui. Sito e PDF mostrano quello del registro del catasto, che può essere diverso."
 }

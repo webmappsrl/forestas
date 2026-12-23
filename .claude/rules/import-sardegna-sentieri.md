@@ -87,6 +87,9 @@ da GeoHub. Comando `sardegnasentieri:import`, service
 - **L'import scrive il codice del sentiero in `properties['ref']`** e il catasto lo legge da lì: il
   service non è parametrizzato, cambiare quella chiave richiede di aggiornare
   `WM_TRAIL_LEGACY_CODE_PROPERTY` — vedi [docs/knowledge/catasto-sentieri.md](../../docs/knowledge/catasto-sentieri.md) (oc:8489)
+- **L'import riporta titoli e `ref` di Drupal** anche sulle tracce che hanno già un codice nel
+  registro: dopo, si rilancia `forestas:clean-track-titles` —
+  [docs/howto/pulire-i-titoli-delle-tracce.md](../../docs/howto/pulire-i-titoli-delle-tracce.md) (oc:9160)
 - **Il job del registro catastale non aspetta il normalize senza `--reset`**: con `--reset`
   parte solo dopo un normalize riuscito, ma nell'import incrementale (senza `--reset`) parte
   **sempre**, a ogni giro: a fine batch, o subito dal comando se non c'è nessun job da accodare,

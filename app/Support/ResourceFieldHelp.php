@@ -119,7 +119,7 @@ final class ResourceFieldHelp
             'properties->config_detail' => __('Blocks with title and text, for example one per stage. On the website they are the «Stage description (roadbook)»; also on app and webapp.'),
 
             // Dettagli: Forestas
-            'forestas_registry_code' => __('The trail registry code, imported from the old website: it cannot be edited here. On website and PDF for trails, only on the website for walks.'),
+            'forestas_registry_code' => __('The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.'),
             'forestas_survey_date' => __('When the route was surveyed. Imported from the old website, it cannot be edited here. On website and PDF, only for trails.'),
             'properties->sardegnasentieri_id' => __('The route number on the old website. It comes from the import and cannot be edited here.'),
             'properties->forestas->source_id' => __('The number the import uses to recognise the route on the old website. It cannot be edited here.'),
@@ -153,7 +153,7 @@ final class ResourceFieldHelp
 
             // Proprietà
             'properties->excerpt' => __('A one or two sentence summary. Shown at the top of the page on app and webapp, and the search finds it.'),
-            'properties->ref' => __('The short route code. It is next to the name on website and PDF, and the search finds it.'),
+            'properties->ref' => __('The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.'),
             'properties->from' => __('The starting place. Shown on website, PDF, app and webapp.'),
             'properties->via' => __('A place between start and end. Shown only in the PDF.'),
             'properties->to' => __('The end place. Shown on website, PDF, app and webapp.'),

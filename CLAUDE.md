@@ -89,7 +89,7 @@ Le trappole del dominio Catasto Sentieri stanno nel package: sezione «Trappole�
 
 | Argomento | Cosa copre | Pagina |
 |---|---|---|
-| Catasto Sentieri su Forestas | import come sorgente del codice, valori di configurazione di questo shard, cifre di go-live | [docs/knowledge/catasto-sentieri.md](docs/knowledge/catasto-sentieri.md) |
+| Catasto Sentieri su Forestas | il registro come fonte del codice e il `ref` che lo segue, le 8 tracce con i cartelli sbagliati, valori di configurazione di questo shard, cifre di go-live | [docs/knowledge/catasto-sentieri.md](docs/knowledge/catasto-sentieri.md) |
 | Gate di pubblicazione migrazioni | `publish-missing-migrations` in CI, stub dei domini opzionali | [docs/knowledge/gate-pubblicazione-migrazioni.md](docs/knowledge/gate-pubblicazione-migrazioni.md) |
 | Il client SUS | cosa può raggiungere, creazione e rotazione, revoca dei token | [docs/knowledge/client-sus.md](docs/knowledge/client-sus.md) |
 | Identifier di `TaxonomyWhere` | da dove deriva, dove vivono i suoi test | [docs/knowledge/import-taxonomy-where.md](docs/knowledge/import-taxonomy-where.md) |
@@ -124,6 +124,7 @@ customizzazione di Forestas.
 | Installare il progetto da zero | [docs/howto/setup-progetto.md](docs/howto/setup-progetto.md) |
 | Rilasciare su dev, UAT e produzione, fare un hotfix, tornare indietro | [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md) |
 | Lanciare a mano l'import da Sardegna Sentieri e rigenerare il `config.json` | [docs/howto/import-sardegna-sentieri-a-mano.md](docs/howto/import-sardegna-sentieri-a-mano.md) |
+| Togliere il codice dai titoli delle tracce e riallineare il `ref` al registro, o tornare indietro | [docs/howto/pulire-i-titoli-delle-tracce.md](docs/howto/pulire-i-titoli-delle-tracce.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |
 | Sincronizzare o ritrovare la copia di sola lettura del sito Drupal su UAT (drupal.forestas.uat) | [docs/howto/copia-drupal-sardegna-sentieri-uat.md](docs/howto/copia-drupal-sardegna-sentieri-uat.md) |

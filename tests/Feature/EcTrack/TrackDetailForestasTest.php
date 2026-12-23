@@ -90,13 +90,13 @@ it('porta codice registro, data di rilievo e inclusività dentro forestas, non p
     $track = forestasTrack(
         ['inclusivity_independent_use' => 'Sì', 'inclusivity_assistance' => 'Su richiesta'],
         [
-            'forestas_registry_code' => 'Z-NU-B-401',
             'forestas_survey_date' => '2022-08-04',
             'forestas_inclusivity_physical' => 40,
             'forestas_inclusivity_aids' => 30,
             'forestas_inclusivity_digital' => 20,
         ]
     );
+    trailRegistryCode($track->id, 'Z-NU-B-401');
 
     $properties = $track->fresh()->getDetailGeojson()['properties'];
 

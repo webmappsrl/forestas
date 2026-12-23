@@ -179,7 +179,6 @@
     "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Forward».": "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Forward».",
     "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Backward».": "Calculated, not shown, and the next recalculation overwrites it. To correct the duration use «Duration Backward».",
     "A one or two sentence summary. Shown at the top of the page on app and webapp, and the search finds it.": "A one or two sentence summary. Shown at the top of the page on app and webapp, and the search finds it.",
-    "The short route code. It is next to the name on website and PDF, and the search finds it.": "The short route code. It is next to the name on website and PDF, and the search finds it.",
     "The starting place. Shown on website, PDF, app and webapp.": "The starting place. Shown on website, PDF, app and webapp.",
     "A place between start and end. Shown only in the PDF.": "A place between start and end. Shown only in the PDF.",
     "The end place. Shown on website, PDF, app and webapp.": "The end place. Shown on website, PDF, app and webapp.",
@@ -224,7 +223,6 @@
     "From :min to :max: digital accessibility. «Trail for everyone» appears on website and PDF only with all three scores, not for itineraries.": "From :min to :max: digital accessibility. «Trail for everyone» appears on website and PDF only with all three scores, not for itineraries.",
     "Whether and how it can be used without help. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.": "Whether and how it can be used without help. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.",
     "What help is available on the route. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.": "What help is available on the route. On website and PDF only with all three scores, not for itineraries. Maximum :max characters.",
-    "The trail registry code, imported from the old website: it cannot be edited here. On website and PDF for trails, only on the website for walks.": "The trail registry code, imported from the old website: it cannot be edited here. On website and PDF for trails, only on the website for walks.",
     "When the route was surveyed. Imported from the old website, it cannot be edited here. On website and PDF, only for trails.": "When the route was surveyed. Imported from the old website, it cannot be edited here. On website and PDF, only for trails.",
     "The main one among the activities chosen above. Not shown on website and PDF. For trails created from a SUS application it is chosen on approval.": "The main one among the activities chosen above. Not shown on website and PDF. For trails created from a SUS application it is chosen on approval.",
     "The first one is the main photo. Caption, author and credits are written by opening the photo. Shown on website, app and webapp.": "The first one is the main photo. Caption, author and credits are written by opening the photo. Shown on website, app and webapp.",
@@ -240,5 +238,8 @@
     "How difficult it is by mountain bike. Shown on website and PDF.": "How difficult it is by mountain bike. Shown on website and PDF.",
     "How difficult it is for people with disabilities. On website and PDF, not for itineraries.": "How difficult it is for people with disabilities. On website and PDF, not for itineraries.",
     "Which disabilities the route suits. Icons on website and PDF, not for itineraries.": "Which disabilities the route suits. Icons on website and PDF, not for itineraries.",
-    "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "What kind of body it is. Shown on the body's page and used to filter the list on the website."
+    "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "What kind of body it is. Shown on the body's page and used to filter the list on the website.",
+    "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.",
+    "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.": "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.",
+    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different."
 }
