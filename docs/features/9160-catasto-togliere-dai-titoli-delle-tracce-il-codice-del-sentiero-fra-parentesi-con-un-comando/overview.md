@@ -206,4 +206,9 @@ Tutti in forestas:
 - `tests/TestCase.php`
 - `tests/Unit/TrackTitleCodeTest.php`
 - `docs/howto/import-sardegna-sentieri-a-mano.md`
+- `docs/knowledge/catasto-sentieri.md`
+- `docs/knowledge/classificazioni-e-inclusivita.md`
+- `docs/knowledge/dettaglio-della-traccia-dati-forestas.md`
+- `.claude/rules/import-sardegna-sentieri.md`
+- `CLAUDE.md`
 - `docs/howto/pulire-i-titoli-delle-tracce.md`
