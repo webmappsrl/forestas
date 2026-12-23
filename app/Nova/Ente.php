@@ -8,6 +8,7 @@ use App\Enums\TipoEnte;
 use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
 use App\Rules\UniqueEnteSlug;
+use App\Support\ResourceFieldHelp;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
 use Laravel\Nova\Fields\DateTime;
 use Laravel\Nova\Fields\ID;
@@ -30,6 +31,9 @@ class Ente extends Resource
     private const RICH_TEXT_BUTTONS = ['heading', 'bold', 'italic', 'link', 'bulletList', 'orderedList'];
 
     private const RICH_TEXT_HEADING_LEVELS = [2, 3, 4, 5, 6];
+
+    /** Limite dello slug: lo usano la validazione e l'help (oc:9162). */
+    public const SLUG_MAX_LENGTH = 255;
 
     use HasForestasMediaFields;
 
@@ -77,7 +81,7 @@ class Ente extends Resource
 
     public function fields(NovaRequest $request): array
     {
-        return [
+        return ResourceFieldHelp::apply([
             ID::make()->sortable(),
             Text::make('Nome', 'name'),
             Text::make('Sardegna Sentieri ID', 'sardegnasentieri_id')->readonly(),
@@ -94,7 +98,7 @@ class Ente extends Resource
                 ->hideFromIndex()
                 // Unico sul valore che si salva, cioè già normalizzato: «Comune di Lodè» va
                 // confrontato come `comune-di-lode`.
-                ->rules('nullable', 'max:255', new UniqueEnteSlug($request->resourceId))
+                ->rules('nullable', 'max:'.self::SLUG_MAX_LENGTH, new UniqueEnteSlug($request->resourceId))
                 ->fillUsing(function (NovaRequest $request, $model, string $attribute, string $requestAttribute) {
                     $name = $model instanceof EnteModel ? (string) $model->getTranslation('name', 'it', false) : '';
                     $model->{$attribute} = EnteModel::normalizeSlug((string) $request->input($requestAttribute), $name);
@@ -140,6 +144,6 @@ class Ente extends Resource
             // da qui (oc:8566).
             MorphToMany::make(__('Keeper tracks'), 'ecTracksKeeper', EcTrack::class)
                 ->display('name')->searchable()->hideFromIndex(),
-        ];
+        ], ResourceFieldHelp::enteTexts());
     }
 }

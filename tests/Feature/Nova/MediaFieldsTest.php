@@ -105,8 +105,9 @@ it("usa il campo foto del package, con le forbici che funzionano e l'avviso", fu
         $field = ($this->mediaFields)($resource)['default'];
 
         expect($field)->toBeInstanceOf(WmImages::class)
-            ->and($field->helpText)->toBe(__(WmImages::CROP_WARNING))
-            ->and($field->helpText)->not->toBe(WmImages::CROP_WARNING);
+            // L'avviso segue il testo guida del campo (oc:9162).
+            ->and($field->helpText)->toEndWith(__(WmImages::CROP_WARNING))
+            ->and($field->helpText)->not->toContain(WmImages::CROP_WARNING);
     }
 });
 
