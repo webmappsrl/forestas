@@ -2,7 +2,8 @@
 
 > **L'import è deprecato in tutto e per tutto: il suo codice non si modifica** (oc:9182). Toglie dalle tracce «Alte vie»:
 > dopo un import su dev o UAT si rilancia `forestas:assign-high-routes`. Rimette anche le attività
-> dell'inclusività come le dà Drupal: si rilancia pure `forestas:align-inclusivity-activities`.
+> dell'inclusività come le dà Drupal: si rilancia pure `forestas:align-inclusivity-activities`. E riporta
+> i titoli con il codice e il `ref` di Drupal: si rilancia anche `forestas:clean-track-titles`.
 
 Da oc:9139 l'import non parte più da solo su nessun ambiente: si lancia a mano. Perché, e quali
 ambienti esistono: [docs/knowledge/ambienti-e-import.md](../knowledge/ambienti-e-import.md).
@@ -59,3 +60,5 @@ Il comando accoda i job e ritorna subito: quando finisce, l'import è appena com
    anche `forestas:align-inclusivity-activities --republish`: l'import ha già rinominato l'attività,
    quindi il command non trova niente da rinominare e non ripubblica le tracce accessibili, che
    possono restare pubblicate con il nome vecchio.
+4. **Ripulisci titoli e `ref`** con `forestas:clean-track-titles`, dopo il ricalcolo delle anomalie del
+   punto 1: [pulire-i-titoli-delle-tracce.md](pulire-i-titoli-delle-tracce.md).

@@ -1,5 +1,5 @@
 > Ticket: oc:9160
-> Stato: approvata il 2026-12-23
+> Stato: chiusa il 2026-12-23 · approvata il 2026-12-23
 
 # Catasto: togliere dai titoli delle tracce il codice del sentiero fra parentesi, con un comando
 
@@ -72,31 +72,51 @@ Numeri della copia di produzione del 23/12/2026: 777 tracce, 610 con un codice n
   fra parentesi tonde, anche preceduto da «Trail»; senza parentesi lo riconosce solo se ha la
   lettera dell'area. Con il codice toglie anche gli spazi e il trattino che lo precedono; il resto
   del titolo non cambia. Sulla copia di produzione sono 924 titoli, su 615 tracce.
+  - Verifica: [TrackTitleCodeTest.php](../../../tests/Unit/TrackTitleCodeTest.php) › `toglie il codice in fondo se è quello del registro`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `pulisce i titoli in ogni lingua e scrive il ref`
 - <a id="r2"></a>**R2** — Un titolo che finisce con un codice ma non rispetta [R1](#r1), o che senza
   il codice resterebbe vuoto, non si tocca: il command lo elenca con id, lingua, titolo e codice del
   registro. Sulla copia di produzione sono 5: 29, 30, 408 e 592 in inglese, 777 in italiano.
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `elenca i titoli che non può pulire e non li tocca`
+  - Verifica: [TrackTitleCodeTest.php](../../../tests/Unit/TrackTitleCodeTest.php) › `non tocca un titolo quando il codice non è sicuro`
 - <a id="r3"></a>**R3** — Lo stesso command scrive nel `ref` di ogni traccia con un codice nel
   registro area e numero, nella forma `G-602E`: 558 tracce sulla copia di produzione. Il `ref` delle
   tracce senza codice nel registro resta com'è.
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `pulisce i titoli in ogni lingua e scrive il ref`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `non tocca le tracce senza codice nel registro`
 - <a id="r4"></a>**R4** — Quando il codice di una traccia cambia nel registro, il suo `ref` cambia di
   conseguenza e la traccia si ripubblica, senza passi a mano. Vale anche per la traccia che nasce
   dall'approvazione di un'istanza. Se il codice viene liberato, il `ref` si svuota.
+  - Verifica: [TrailRegistryCodeObserverTest.php](../../../tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php) › `aggiorna il ref e ripubblica la traccia quando riceve un codice`
+  - Verifica: [TrailRegistryCodeObserverTest.php](../../../tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php) › `istanza approvata`
+  - Verifica: [TrailRegistryCodeObserverTest.php](../../../tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php) › `toglie il ref quando il codice è liberato o cancellato`
+  - Verifica: [TrailRegistryCodeObserverTest.php](../../../tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php) › `ripubblica anche se cambia il codice ma non il ref`
 - <a id="r5"></a>**R5** — «Codice catastale», sul sito e nel PDF, mostra il codice completo del
   registro, nella forma `Z-SS-G-602E`.
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `mostra in «Codice catastale» il codice del registro e non quello di Drupal`
 - <a id="r6"></a>**R6** — In Nova il campo «Ref» della Resource `EcTrack` è in sola lettura per tutte
   le tracce.
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `tiene il ref in sola lettura e non lo cambia salvando un altro campo`
 - <a id="r7"></a>**R7** — Il command ha `--dry-run`, che non scrive nulla e mostra cosa cambierebbe.
   Rilanciato, non cambia più nulla. Prima di scrivere salva in un file, con data e ora nel nome, il
   titolo in tutte le lingue e il `ref` di prima di ogni traccia che modifica. Se la pubblicazione si
   interrompe, un'opzione la ripete senza bisogno di altre modifiche.
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `non scrive nulla con --dry-run`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `rilanciato non cambia nulla e non ripubblica`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `salva titoli e ref di prima in un file con data e ora`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `esce con errore se la pubblicazione fallisce, e si ripara con --republish`
 - <a id="r8"></a>**R8** — Dopo il command, titolo e `ref` nuovi sono nell'indice di ricerca, nei file
   su AWS, nelle tile PBF e nelle card delle altre schede che mostrano quella traccia. Per le card si
   riscrivono anche i file delle tracce senza codice che hanno fra i sentieri correlati una traccia
   modificata, al massimo 115; le schede dei POI si calcolano a ogni richiesta e sono già a posto. Sul sito si vedono
   dal primo rinnovo della copia delle tracce di WordPress, o subito con «Aggiorna ora».
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `ripubblica tutte le tracce con un codice, anche quelle già a posto`
+  - Verifica: [TrailRegistryCodeObserverTest.php](../../../tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php) › `riscrive anche il file delle tracce che mostrano quella modificata fra i correlati`
 - <a id="r9"></a>**R9** — La ricerca trova una traccia sia con area e numero sia con il codice
   completo, anche in minuscolo: la traccia 4 si trova con «602E», «G 602E», «G-602E», «g-602e»,
   «Z-SS-G-602E» e «z-ss-g-602e».
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `indice di ricerca, anche in minuscolo`
+  - Verifica: a mano — agente, 2026-12-23: sulla ricerca locale le sei forme trovano la traccia 4
 - <a id="r10"></a>**R10** — Il command scrive nel registro il codice dei cartelli per le 8 tracce con
   il settore discordante, da un elenco fisso: provincia dalla geometria, area e numero dal codice
   scritto nel titolo. Da quel momento valgono per loro gli altri requisiti e quei codici non
@@ -118,37 +138,32 @@ Numeri della copia di produzione del 23/12/2026: 777 tracce, 610 con un codice n
   | 556 | 674 | `Z-OR-G-611` | `Z-OR-T-5` |
   | 557 | 683 | `Z-OR-G-611B` | `Z-OR-T-5` |
   | 559 | 685 | `Z-OR-G-611C` | `Z-OR-T-5` |
-
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `aggiunge al registro le eccezioni e pulisce anche i loro titoli`
+  - Verifica: [CleanTrackTitlesCommandTest.php](../../../tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php) › `continua se una traccia dell`
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `elenca le 8 eccezioni con codici scritti nella forma completa`
 - <a id="r11"></a>**R11** — Per le 8 tracce di [R10](#r10), in Nova la detail view del codice
   (Resource `TrailRegistryCode`) e quella della traccia (Resource `EcTrack`) mostrano in alto un
   messaggio che spiega l'eccezione. Per la 213: «Eccezione: il codice Z-SU-D-132 è quello scritto
   sui cartelli, ma il sentiero si trova nel settore Z-SU-D-3. Resta così finché non viene rifatta la
   segnaletica.» Le altre tracce non hanno il messaggio, e se una delle 8 cambia codice il messaggio
   sparisce.
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `eccezione in testa alla detail view della traccia e del codice`
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `non mostra il messaggio sulle altre tracce`
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `toglie il messaggio quando la traccia cambia codice`
+- <a id="r12"></a>**R12** — In Nova l'elenco delle tracce, e i campi che ne fanno scegliere una, trovano una traccia cercando
+  il suo `ref`: «602E», «G-602E», «g-602e» e «G 602E».
+  - Verifica: [SignageCodeExceptionTest.php](../../../tests/Feature/Nova/SignageCodeExceptionTest.php) › `trova la traccia cercando il codice, che non è più nel titolo`
 
 ## Rischi
 
-- **Un secondo lancio potrebbe tagliare troppo.** «Su Cantaru - b. 111-111A - Luittu - b. 111-111A
-  (G 111A)», una volta pulito, finisce ancora con il numero del suo registro. Provato sulla copia di
-  produzione: senza la condizione sulla lettera dell'area il secondo lancio taglierebbe altri 5
-  titoli, con la condizione di [R1](#r1) nessuno.
-- **Due coppie di sentieri avranno lo stesso titolo italiano**: 130 e 406 («Preda 'e S. Anna -
-  Rendecanes»), 1 e 197 («Sa Crabarissa: Berzura - Pranu Santa Vittoria»). Li distingue il `ref`, e
-  gli indirizzi restano diversi.
-- **Il codice completo nel solo `searchable` non basta.** Provato in un indice locale temporaneo su
-  cinque tracce: «Z-SS-G-602E» si trova solo se il codice completo è anche in un campo suo
-  dell'indice, e in minuscolo solo se quel campo ha anche la forma minuscola. Per questo
-  [R9](#r9) elenca le forme da provare.
-- **618 tracce ripubblicate insieme possono saturare le code**, come il 15/12/2026 (oc:9141).
-  Mitigato con i job già usati da `forestas:assign-high-routes`: uno solo in attesa per traccia, e
-  le tile rigenerate una volta per tutta l'app.
-- **L'import da Sardegna Sentieri, se lanciato ancora a mano, riporta titoli e `ref` di Drupal.** È
-  codice deprecato e non si modifica: su dev e UAT, dopo un import, si rilancia il command. In
-  produzione l'import non si lancia.
-- **Tornare indietro richiede uno script.** Il file di [R7](#r7) ha i valori di prima, ma il command
-  non li rimette da solo. Il backup del deploy è l'ultima risorsa: ripristinarlo cancella anche ciò
-  che redattori e istanze hanno scritto dopo. Lo storico di Nova non registra le modifiche di un
-  command.
+Quelli ancora aperti riguardano il lancio, che si fa a mano dopo il deploy, e sono seguiti in
+[pulire-i-titoli-delle-tracce.md](../../howto/pulire-i-titoli-delle-tracce.md):
+
+- le 618 tracce ripubblicate insieme possono occupare a lungo le code;
+- due coppie di tracce, 130 e 406, 1 e 197, hanno lo stesso titolo italiano;
+- un import da Sardegna Sentieri riporta titoli e `ref` di Drupal: dopo, il command si rilancia;
+- tornare indietro richiede uno script, che è in quella pagina ed è provato sulla copia di
+  produzione.
 
 ## Out of scope
 
@@ -163,14 +178,32 @@ Numeri della copia di produzione del 23/12/2026: 777 tracce, 610 con un codice n
 
 ## Moduli toccati
 
-Previsti, tutti in forestas:
+Tutti in forestas:
 
-- `app/Console/Commands/` (command nuovo)
-- `app/Support/` (elenco delle 8 eccezioni e testo del messaggio)
-- `app/Observers/` (observer nuovo sul registro) e `app/Providers/AppServiceProvider.php`
-- `app/Support/ForestasTrackDetail.php` («Codice catastale»)
-- `app/Models/EcTrack.php` (codice completo nell'indice di ricerca)
-- `app/Nova/EcTrack.php` (campo «Ref», messaggio dell'eccezione)
-- `app/Nova/TrailRegistryCode.php` (messaggio dell'eccezione)
-- `tests/Feature/`
-- `docs/knowledge/catasto-sentieri.md`, `docs/knowledge/dettaglio-della-traccia-dati-forestas.md`
+- `app/Console/Commands/CleanTrackTitlesCommand.php`
+- `app/Models/EcTrack.php`
+- `app/Nova/Concerns/ShowsSignageCodeException.php`
+- `app/Nova/EcTrack.php`
+- `app/Nova/TrailRegistryCode.php`
+- `app/Observers/TrailRegistryCodeObserver.php`
+- `app/Providers/AppServiceProvider.php`
+- `app/Services/InclusivityActivitiesService.php`
+- `app/Support/ForestasTrackDetail.php`
+- `app/Support/SignageCodeExceptions.php`
+- `app/Support/TrackPublisher.php`
+- `app/Support/TrackRegistryCode.php`
+- `app/Support/TrackTitleCode.php`
+- `lang/en.json`
+- `lang/it.json`
+- `tests/Feature/EcTrack/TrackDetailForestasTest.php`
+- `tests/Feature/Import/ForestasColumnsTest.php`
+- `tests/Feature/Nova/SignageCodeExceptionTest.php`
+- `tests/Feature/Print/ForestasPrintOverrideTest.php`
+- `tests/Feature/TrailRegistry/CleanTrackTitlesCommandTest.php`
+- `tests/Feature/TrailRegistry/TrackRegistryCodeTest.php`
+- `tests/Feature/TrailRegistry/TrailRegistryCodeObserverTest.php`
+- `tests/Pest.php`
+- `tests/TestCase.php`
+- `tests/Unit/TrackTitleCodeTest.php`
+- `docs/howto/import-sardegna-sentieri-a-mano.md`
+- `docs/howto/pulire-i-titoli-delle-tracce.md`

@@ -1,5 +1,5 @@
 > Ticket: oc:9160
-> Stato: approvato il 2026-12-23, nomi compresi
+> Stato: seguito, con divergenze in 3 task annotate in notes.md
 
 # Codice del sentiero fuori dai titoli — piano di implementazione
 

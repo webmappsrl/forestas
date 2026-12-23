@@ -68,17 +68,9 @@ Dalla review finale del 2026-12-23, tutti corretti con un test:
 
 ## Follow-up
 
-- Prima del lancio su dev serve una pagina in `docs/howto/` con i passi e il ritorno indietro
-  (seconda review, 2026-12-23): `--dry-run`, lancio con `--isolated` (senza, due lanci insieme non si
-  escludono: il secondo si ferma con un errore e non scrive nulla), controllo dell'elenco,
-  `--republish` se la pubblicazione non riesce.
-- Il ritorno indietro è provato sulla copia di produzione, in una transazione poi annullata: tolte le 8
-  righe dal registro e rimessi `name` e `ref` di prima, le differenze sono 0 e i codici tornano 610.
-  Prima si tolgono le righe, poi si rimette il `ref`. Togliere una riga cancella anche le righe del
-  registro catastale agganciate a quel codice, che si ricreano rileggendo il foglio: oggi per le 8 sono 0.
-- L'elenco dei titoli da controllare vale al primo lancio. Dal secondo contiene anche le tracce 348 e
-  753, i cui titoli finiscono con il codice di un altro sentiero.
-
+- I passi del lancio e il ritorno indietro sono in [pulire-i-titoli-delle-tracce.md](../../howto/pulire-i-titoli-delle-tracce.md), dopo la seconda
+  review del 2026-12-23. Lo script di ritorno è provato sulla copia di produzione, in una transazione
+  poi annullata: 0 differenze rispetto a prima, e i codici tornano 610.
 - Dopo il lancio su dev, controllare che un indirizzo vecchio dia 301 al nuovo: il plugin è stato
   provato rinominando una traccia, non 615 insieme.
 - Una traccia nata da un'istanza entra nell'indice di ricerca prima che siano calcolati lunghezza,
