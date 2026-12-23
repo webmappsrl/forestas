@@ -213,7 +213,8 @@ Le colonne che Forestas aggiunge a una tabella del package portano il prefisso `
 `forestas_inclusivity_*`): se il package aggiungesse una colonna omonima, il suo `ALTER TABLE`
 fallirebbe al deploy. Nel dettaglio pubblico della traccia escono dentro `properties.forestas`
 (`registry_code`, `survey_date`, `inclusivity`), non piatte: vedi
-[dettaglio-della-traccia-dati-forestas.md](dettaglio-della-traccia-dati-forestas.md).
+[dettaglio-della-traccia-dati-forestas.md](dettaglio-della-traccia-dati-forestas.md). Fa eccezione
+`registry_code`, che viene dal registro dei codici e non più da `forestas_registry_code` (oc:9160).
 
 ## Lo stato di validazione è la famiglia `validation-status`
 
