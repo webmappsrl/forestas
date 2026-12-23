@@ -1,5 +1,5 @@
 > Ticket: oc:9216
-> Stato: approvata il 2026-12-22
+> Stato: chiusa il 2026-12-23 · approvata il 2026-12-22
 
 # Attività dei sentieri: separare «Sentieri accessibili» e «Sentieri per tutti»
 
@@ -32,7 +32,7 @@ Le scelte del dev, del 22/12/2026:
 - l'automatismo al salvataggio e il command applicano la stessa regola, in accensione e in
   spegnimento;
 - il command aggiorna anche le card della HOME, e alla fine riscrive sempre il `config.json`;
-- «Sentieri per tutti» va su dev, UAT e produzione senza icona, finché non se ne approva una;
+- entrambe le attività hanno un'icona su ogni ambiente (scelta del 23/12/2026);
 - conta come accessibile anche un sentiero con il solo grado, per non togliere l'attività ai
   sentieri approvati così nel Catasto.
 
@@ -66,43 +66,78 @@ Le scelte del dev, del 22/12/2026:
   italiano e «Accessible trails» in inglese, anche dove il nome è una copia: nel termine dell'attività
   primaria (`primary-activity-accessible-trails`) e nei dati pubblicati delle tracce. Nessun comando
   dello shard le ridà il nome di prima.
-- <a id="r2"></a>**R2** — Esiste l'attività `trails-for-everyone`, «Sentieri per tutti» in italiano
-  e «Trails for everyone» in inglese. Nasce senza icona, e un'icona scelta dopo in Nova non viene
-  tolta. Non entra fra le attività delle istanze del Catasto né fra i termini dell'attività primaria.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `rinomina accessible-trails, anche nel termine dell'attività primaria`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `col rinomino ripubblica anche le tracce che non cambiano attività`
+  - Verifica: [ConfigureTaxonomyTermsCommandTest.php](../../../tests/Feature/Taxonomy/ConfigureTaxonomyTermsCommandTest.php) › `dà alle due attività di Forestas i nomi concordati, con l'inglese di prima`
+- <a id="r2"></a>**R2** — Esiste l'attività `trails-for-everyone`, «Sentieri per tutti» in italiano e «Trails for everyone» in
+  inglese, con l'icona `txn-trails-for-everyone`. Un'icona scelta dopo in Nova non viene cambiata. Non
+  entra fra le attività delle istanze del Catasto né fra i termini dell'attività primaria.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `crea trails-for-everyone con la sua icona e senza termine di attività primaria`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `non tocca l'icona scelta in Nova`
 - <a id="r3"></a>**R3** — Una traccia ha «Sentieri per tutti» se e solo se ha la classe di
   inclusività.
+  - Verifica: [InclusivityActivitiesTest.php](../../../tests/Feature/Inclusivity/InclusivityActivitiesTest.php) › `dà «Sentieri per tutti» solo con tutti e tre i punteggi`
 - <a id="r4"></a>**R4** — Una traccia ha «Sentieri accessibili» se e solo se ha almeno una
   disabilità accolta oppure un grado di difficoltà di accessibilità.
+  - Verifica: [InclusivityActivitiesTest.php](../../../tests/Feature/Inclusivity/InclusivityActivitiesTest.php) › `dà «Sentieri accessibili» con una disabilità accolta o con un grado`
 - <a id="r5"></a>**R5** — Quando si crea o si modifica una traccia in Nova, le due attività si
   allineano a [R3](#r3) e [R4](#r4) nello stesso salvataggio, qualunque sia la scelta fatta nel
   campo delle attività. Le altre attività restano come le ha scelte il redattore.
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `accende «Sentieri per tutti» cambiando solo i punteggi`
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `«Sentieri accessibili» segue disabilità e grado cambiati dal form`
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `rimette «Sentieri accessibili» deselezionata se i dati ci sono`
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `allinea anche una traccia appena creata`
 - <a id="r6"></a>**R6** — Se il salvataggio cambia una delle due attività, lista, dettaglio, mappa
   e filtro «Attività» si aggiornano senza altri interventi. Se non cambia nulla, non parte nessuna
   pubblicazione in più.
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `pubblica solo se cambia una delle due attività`
+  - Verifica: [InclusivityActivitiesServiceTest.php](../../../tests/Feature/Inclusivity/InclusivityActivitiesServiceTest.php) › `pubblica le tracce: job AWS per traccia, tile e config.json una volta per app`
 - <a id="r7"></a>**R7** — Nel form della traccia, sotto il campo delle attività, un testo di aiuto
   in italiano e in inglese spiega che le due attività si assegnano da sole dai dati di inclusività.
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `spiega sotto il campo che le due attività si assegnano da sole`
 - <a id="r8"></a>**R8** — Un command porta un ambiente allo stato di [R1](#r1), [R2](#r2),
   [R3](#r3) e [R4](#r4). Ripubblica le tracce che hanno ricevuto o perso un'attività e, quando
   rinomina `accessible-trails`, tutte quelle che la hanno. Rilanciato subito dopo, non cambia
   nessuna attività, nessuna traccia e nessuna card. Con `--dry-run` elenca le tracce che
   riceverebbero o perderebbero ciascuna attività, e non scrive niente. Con `--republish` ripubblica
   tutte le tracce che hanno una delle due attività, per riparare una pubblicazione interrotta.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `allinea le tracce ai dati di inclusività`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `rilanciato non cambia e non ripubblica nessuna traccia`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `con --dry-run elenca e non scrive niente`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `con --republish ripubblica le tracce con una delle due attività e non allinea`
+  - Verifica: a mano — dev, 2026-12-23: lanciato in locale; la 389 ha ricevuto «Sentieri per tutti», nessuna traccia ha perso un'attività, ripubblicate la 296 e la 389
 - <a id="r9"></a>**R9** — Nella HOME il command rinomina la card di `accessible-trails` in «Sentieri
   accessibili» se ha ancora il titolo vecchio, e le aggiunge accanto la card «Sentieri per tutti» se
   manca. Un titolo già cambiato dalla redazione e le altre card non si toccano.
-- <a id="r10"></a>**R10** — Alla fine il command riscrive sempre il `config.json` dell'app, anche
-  quando non ha trovato niente da cambiare.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `aggiorna le card della HOME di ogni app`
+  - Verifica: [InclusivityHomeCardsTest.php](../../../tests/Unit/InclusivityHomeCardsTest.php) › `non tocca un titolo già cambiato dalla redazione`
+- <a id="r10"></a>**R10** — Alla fine il command riscrive sempre il `config.json` e l'`icons.json` di ogni app, anche quando non
+  ha trovato niente da cambiare.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `riscrive il config.json di ogni app una volta, anche senza cambiamenti`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `aggiunge le icone al set e porta quella usata nell'icons.json di ogni app`
 - <a id="r11"></a>**R11** — Il codice di `sardegnasentieri:import` e di
   `SardegnaSentieriImportService` resta identico.
-- <a id="r12"></a>**R12** — Una proposta di icona per «Sentieri per tutti», disegnata da noi, si può
-  vedere in locale. Non viene installata su dev, UAT e produzione.
+  - Verifica: a mano — agente, 2026-12-23: `git diff` fra `develop` e il branch non contiene né il comando né il service dell'import
+- <a id="r12"></a>**R12** — Il command aggiunge al set di icone dell'ambiente quelle delle due attività che mancano, più una
+  versione alternativa per «Sentieri per tutti», senza cambiare le altre icone e dopo aver salvato una
+  copia del file. Se il set manca o non si legge, non lo tocca, lascia «Sentieri per tutti» senza icona,
+  completa il resto ed esce con errore.
+  - Verifica: [InclusivityIconSetTest.php](../../../tests/Feature/Inclusivity/InclusivityIconSetTest.php) › `aggiunge le icone che mancano, leggibili dal package, senza cambiare quelle che ci sono`
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `se il set manca fa il resto, lascia l'attività senza icona ed esce con errore`
+  - Verifica: a mano — agente, 2026-12-23: nel set locale, dopo il lancio, 595 icone invece di 592, e le due attività con la loro icona nel `config.json`
 - <a id="r13"></a>**R13** — Prima di scrivere, il command registra nel log quanto serve a tornare
   indietro: gli id delle tracce che ricevono e che perdono ciascuna attività, le durate delle
   assegnazioni tolte, il `config_home` precedente.
+  - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `registra nel log quanto serve a tornare indietro`
 - <a id="r14"></a>**R14** — Fra il deploy e il lancio del command, quando «Sentieri per tutti» non
   esiste ancora, una traccia si salva in Nova senza errori. La riceve dal command.
+  - Verifica: [InclusivityActivitiesSaveTest.php](../../../tests/Feature/Nova/InclusivityActivitiesSaveTest.php) › `salva senza errori se l'attività nuova non esiste ancora`
 
 ## Rischi
+
+Restano aperti. Come riconoscerli e rimediare sta in
+[classificazioni-e-inclusivita.md](../../knowledge/classificazioni-e-inclusivita.md); ciò che va
+chiesto o detto al cliente sta nei [follow-up](notes.md#follow-up).
 
 - **Un'attività messa a mano senza dati si perde.** Succede al primo salvataggio o al lancio del
   command. Prima di lanciarlo su un ambiente si legge l'elenco di `--dry-run`, e in produzione lo si
@@ -119,8 +154,9 @@ Le scelte del dev, del 22/12/2026:
   disabilità accolte. Va comunicato ad Alessio Saba.
 - **Un import toglie «Sentieri per tutti».** L'import sostituisce le attività di ogni traccia e non
   si adatta. Dopo un import su dev o UAT si rilancia il command.
-- **Senza icona**, il backend omette `icon_name` dal filtro. Come lo mostrano l'app e il sito non è
-  verificato: si controlla su dev prima di UAT.
+- **Un set di icone caricato da `/icons-upload` sostituisce tutto il file**: se non ha le icone delle
+  due attività, spariscono finché non si rilancia il command.
+- **Come app e sito mostrano la nuova icona non è verificato**: si controlla su dev prima di UAT.
 - **L'immagine della card** `sentieri-per-tutti-card.png` resta su «Sentieri accessibili», e la card
   nuova nasce senza immagine finché non se ne carica una sull'attività in Nova.
 
@@ -129,20 +165,21 @@ Le scelte del dev, del 22/12/2026:
 - La voce «Sentieri per tutti» del menu del sito, che porta a
   `/sentieri/?activity=accessible-trails`. Cosa metterci va deciso: il dev lo fa presente a Rubens
   Garofalo. Finché non cambia, dopo il command la voce apre la lista di «Sentieri accessibili».
-- L'installazione dell'icona definitiva sugli ambienti.
+- L'approvazione dell'icona da parte di Forestas, da chiedere prima della produzione.
 - Il layer «Sentieri Accessibili» e il suo filtro.
 - Le soglie delle classi A3-A6 e il calcolo del punteggio.
 
 ## Moduli toccati
 
-Previsti, tutti nel repo principale `forestas`; niente in `wm-package` e in `wp-forestas`:
+Tutti nel repo principale `forestas`; niente in `wm-package` e in `wp-forestas`:
 
-- `app/Console/Commands/ConfigureTaxonomyTermsCommand.php`: i nomi delle due attività
-- `app/Console/Commands/`: il command nuovo
-- `app/Support/` o `app/Services/`: la regola e la pubblicazione, in comune fra command e Nova
-- `app/Nova/EcTrack.php`: l'allineamento al salvataggio e il testo di aiuto
-- `lang/`: il testo di aiuto
-- `config/scramble.php`: il nome dell'attività nella documentazione delle API
-- `tests/Feature/Taxonomy/`: test nuovi, e il nome atteso in `ConfigureTaxonomyTermsCommandTest.php`
-- `docs/knowledge/classificazioni-e-inclusivita.md`
-- `docs/howto/import-sardegna-sentieri-a-mano.md`: dopo un import si rilancia il command
+- `app/Console/Commands/AlignInclusivityActivitiesCommand.php`, `ConfigureTaxonomyTermsCommand.php`
+- `app/Services/InclusivityActivitiesService.php`, `InclusivityIconSet.php`
+- `app/Support/InclusivityActivities.php`, `InclusivityHomeCards.php`
+- `app/Nova/EcTrack.php`
+- `config/scramble.php`, `lang/it.json`, `lang/en.json`
+- `resources/icons/`: i disegni delle tre icone
+- `tests/Pest.php`, `tests/Unit/InclusivityHomeCardsTest.php`, `tests/Feature/Inclusivity/`,
+  `tests/Feature/Nova/InclusivityActivitiesSaveTest.php`, `tests/Feature/Taxonomy/`
+- `docs/knowledge/classificazioni-e-inclusivita.md`, `docs/knowledge/8806-filtro-ec-tracce.md`,
+  `docs/howto/import-sardegna-sentieri-a-mano.md`, `CLAUDE.md`

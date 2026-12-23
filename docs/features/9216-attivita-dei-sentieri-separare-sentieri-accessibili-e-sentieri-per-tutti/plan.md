@@ -1,5 +1,5 @@
 > Ticket: oc:9216
-> Stato: approvato il 2026-12-22
+> Stato: seguito, con 6 divergenze annotate in notes.md
 
 # Attività dell'inclusività: piano di implementazione
 

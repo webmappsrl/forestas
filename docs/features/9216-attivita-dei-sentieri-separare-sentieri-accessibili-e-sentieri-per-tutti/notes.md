@@ -5,13 +5,39 @@
 
 ## Modifiche ai requisiti
 
-- **2026-12-23 — [R2](overview.md#r2) e [R12](overview.md#r12), l'icona si installa ovunque:** «Sentieri
-  per tutti» nasce con l'icona `txn-trails-for-everyone`, su ogni ambiente. Prima doveva nascere senza,
-  e la proposta restare in locale. Deciso dal dev: entrambe le attività devono avere un'icona.
-  Un'icona scelta in Nova continua a non essere toccata.
-- **2026-12-23 — [R8](overview.md#r8), il command aggiunge le icone al set:** scrive anche
-  `<shard>/json/icons.json` e l'`icons.json` di ogni app. Deciso dal dev, al posto del caricamento a
-  mano da `/icons-upload`.
+### 2026-12-23 — «Sentieri per tutti» nasce con la sua icona
+- **Requisito:** [R2](overview.md#r2)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** entrambe le attività devono avere un'icona, su ogni ambiente.
+- **Scartato:** farla nascere senza icona finché il cliente non ne approva una.
+- **Testo nuovo:**
+  > Esiste l'attività `trails-for-everyone`, «Sentieri per tutti» in italiano e «Trails for everyone» in
+  > inglese, con l'icona `txn-trails-for-everyone`. Un'icona scelta dopo in Nova non viene cambiata. Non
+  > entra fra le attività delle istanze del Catasto né fra i termini dell'attività primaria.
+
+### 2026-12-23 — Il command riscrive anche l'icons.json delle app
+- **Requisito:** [R10](overview.md#r10)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** il frontend legge le icone da lì: senza, la nuova non si vedrebbe.
+- **Scartato:** rigenerarlo a mano dall'action di Nova dopo il lancio.
+- **Testo nuovo:**
+  > Alla fine il command riscrive sempre il `config.json` e l'`icons.json` di ogni app, anche quando non
+  > ha trovato niente da cambiare.
+
+### 2026-12-23 — Le icone le aggiunge il command, su ogni ambiente
+- **Requisito:** [R12](overview.md#r12)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** il dev ha chiesto di aggiungerle da script, nello stesso formato delle altre, invece di una
+  proposta visibile solo in locale.
+- **Scartato:** caricare a mano da `/icons-upload` un set esportato da IcoMoon, ambiente per ambiente.
+- **Testo nuovo:**
+  > Il command aggiunge al set di icone dell'ambiente quelle delle due attività che mancano, più una
+  > versione alternativa per «Sentieri per tutti», senza cambiare le altre icone e dopo aver salvato una
+  > copia del file. Se il set manca o non si legge, non lo tocca, lascia «Sentieri per tutti» senza icona,
+  > completa il resto ed esce con errore.
 
 ## Divergenze dal piano, task per task
 
@@ -80,7 +106,6 @@ Trovato dalla review del ticket, prima del primo commit.
 - **2026-12-23 — Il command aggiunge e non aggiorna:** un'icona che nel set c'è già non viene
   riscritta, così un ritocco fatto in IcoMoon resta. Prima di scrivere salva una copia,
   `icons-backup-<data>.json`, accanto al set.
-
 - **2026-12-22 — `--tracks` invece di ripubblicare tutto:** [R8](overview.md#r8) resta com'è,
   l'opzione si aggiunge. **Scartato:** ripubblicare ogni traccia dell'app, che accoderebbe un job AWS
   anche per quelle mai toccate.
