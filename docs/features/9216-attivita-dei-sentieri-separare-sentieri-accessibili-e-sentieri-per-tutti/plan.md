@@ -316,9 +316,12 @@ Prima dev, poi UAT, poi produzione.
 
 1. Dopo il deploy: `forestas:align-inclusivity-activities --dry-run`. Si salva l'elenco; in produzione
    lo guarda il dev prima di andare avanti.
-2. `forestas:align-inclusivity-activities --isolated`. Aggiunge al set dello shard anche le icone che mancano.
-   Subito dopo `horizon:terminate`: i worker tengono in memoria il set di prima.
-3. In Nova si carica l'immagine di «Sentieri per tutti» sull'attività, per la card della HOME.
+2. `docker exec -e LOG_LEVEL=info php-<app> php artisan forestas:align-inclusivity-activities --isolated`.
+   Aggiunge al set dello shard anche le icone che mancano. Il livello di log va alzato per il lancio:
+   su dev e in produzione è `warning`, e il log per tornare indietro non verrebbe scritto.
+   Subito dopo, `docker exec horizon-<app> php artisan horizon:terminate`: i worker tengono in memoria
+   il set di prima, e dal container PHP il comando non li trova. Il container riparte da solo.
+3. Nella HOME si controllano le immagini: logo su «Sentieri per tutti», foto su «Sentieri accessibili».
 4. Si controllano HOME, filtro «Attività» e dettaglio di un sentiero, su app e sito. Su dev si guarda
    in particolare l'icona di «Sentieri per tutti» nel filtro.
 5. Se la pubblicazione si interrompe: `--republish --tracks=<id>`. La riga pronta la stampa il command;

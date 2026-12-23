@@ -106,11 +106,14 @@ Le scelte del dev, del 22/12/2026:
   - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `con --dry-run elenca e non scrive niente`
   - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `con --republish ripubblica le tracce con una delle due attività e non allinea`
   - Verifica: a mano — dev, 2026-12-23: lanciato in locale; la 389 ha ricevuto «Sentieri per tutti», nessuna traccia ha perso un'attività, ripubblicate la 296 e la 389
-- <a id="r9"></a>**R9** — Nella HOME il command rinomina la card di `accessible-trails` in «Sentieri
-  accessibili» se ha ancora il titolo vecchio, e le aggiunge accanto la card «Sentieri per tutti» se
-  manca. Un titolo già cambiato dalla redazione e le altre card non si toccano.
+- <a id="r9"></a>**R9** — Nella HOME il command rinomina la card di `accessible-trails` in «Sentieri accessibili» se ha ancora
+  il titolo vecchio, e le aggiunge accanto la card «Sentieri per tutti» se manca. Il logo «Sardegna
+  Sentieri per tutti» passa dalla prima alla seconda, e la prima mostra la foto della sua attività; se
+  quella foto non c'è, il logo resta su tutte e due. Un titolo o un'immagine già scelti dalla redazione
+  e le altre card non si toccano.
   - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `aggiorna le card della HOME di ogni app`
   - Verifica: [InclusivityHomeCardsTest.php](../../../tests/Unit/InclusivityHomeCardsTest.php) › `non tocca un titolo già cambiato dalla redazione`
+  - Verifica: [InclusivityHomeCardsTest.php](../../../tests/Unit/InclusivityHomeCardsTest.php) › `sposta il logo «per tutti» sulla card nuova e lascia all\'altra la foto della sua attività`
 - <a id="r10"></a>**R10** — Alla fine il command riscrive sempre il `config.json` e l'`icons.json` di ogni app, anche quando non
   ha trovato niente da cambiare.
   - Verifica: [AlignInclusivityActivitiesCommandTest.php](../../../tests/Feature/Taxonomy/AlignInclusivityActivitiesCommandTest.php) › `riscrive il config.json di ogni app una volta, anche senza cambiamenti`
@@ -157,8 +160,8 @@ chiesto o detto al cliente sta nei [follow-up](notes.md#follow-up).
 - **Un set di icone caricato da `/icons-upload` sostituisce tutto il file**: se non ha le icone delle
   due attività, spariscono finché non si rilancia il command.
 - **Come app e sito mostrano la nuova icona non è verificato**: si controlla su dev prima di UAT.
-- **L'immagine della card** `sentieri-per-tutti-card.png` resta su «Sentieri accessibili», e la card
-  nuova nasce senza immagine finché non se ne carica una sull'attività in Nova.
+- **Le card trovano le immagini per nome e per attività**: se un ambiente non ha il logo
+  `sentieri-per-tutti-card.png` sulla card, quella nuova nasce senza immagine e si carica in Nova.
 
 ## Out of scope
 

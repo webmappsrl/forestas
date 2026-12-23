@@ -24,6 +24,7 @@ function homeWithActivityCards(array $items): array
 const ACCESSIBLE_CARD = ['title' => ['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'], 'res' => 'accessible-trails', 'image_url' => 'https://example.org/card.png'];
 const RENAMED_CARD = ['title' => ['it' => 'Sentieri accessibili', 'en' => 'Accessible trails'], 'res' => 'accessible-trails', 'image_url' => 'https://example.org/card.png'];
 const FOR_EVERYONE_CARD = ['title' => ['it' => 'Sentieri per tutti', 'en' => 'Trails for everyone'], 'res' => 'trails-for-everyone', 'image_url' => ''];
+const LOGO_URL = 'https://example.org/media/7/sentieri-per-tutti-card.png';
 const OTHER_CARD = ['title' => ['it' => 'Mountain bike', 'en' => 'Mountain bike'], 'res' => 'mtb', 'image_url' => ''];
 
 it('rinomina la card vecchia e aggiunge accanto quella nuova', function () {
@@ -79,4 +80,34 @@ it('lascia identica una home senza box delle attività', function (array $home) 
     'vuota' => [['HOME' => []]],
     'senza HOME' => [[]],
     'box senza items' => [['HOME' => [['box_type' => 'horizontal_scroll', 'item_type' => 'activities']]]],
+]);
+
+it('sposta il logo «per tutti» sulla card nuova e lascia all\'altra la foto della sua attività', function () {
+    expect(InclusivityHomeCards::apply(homeWithActivityCards([[...ACCESSIBLE_CARD, 'image_url' => LOGO_URL]]), ['accessible-trails']))
+        ->toBe(homeWithActivityCards([[...RENAMED_CARD, 'image_url' => ''], [...FOR_EVERYONE_CARD, 'image_url' => LOGO_URL]]));
+});
+
+it('sposta il logo anche se la card nuova c\'era già senza immagine, in un altro carosello', function () {
+    $home = homeWithActivityCards([[...RENAMED_CARD, 'image_url' => LOGO_URL]]);
+    $home['HOME'][] = ['box_type' => 'horizontal_scroll', 'item_type' => 'activities', 'items' => [FOR_EVERYONE_CARD]];
+
+    $result = InclusivityHomeCards::apply($home, ['accessible-trails']);
+
+    expect($result['HOME'][1]['items'][0]['image_url'])->toBe('')
+        ->and($result['HOME'][3]['items'][0]['image_url'])->toBe(LOGO_URL)
+        ->and(InclusivityHomeCards::apply($result, ['accessible-trails']))->toBe($result);
+});
+
+it('tiene il logo su tutte e due se «Sentieri accessibili» non ha una foto sua', function () {
+    expect(InclusivityHomeCards::apply(homeWithActivityCards([[...ACCESSIBLE_CARD, 'image_url' => LOGO_URL]])))
+        ->toBe(homeWithActivityCards([[...RENAMED_CARD, 'image_url' => LOGO_URL], [...FOR_EVERYONE_CARD, 'image_url' => LOGO_URL]]));
+});
+
+it('non tocca le immagini scelte dalla redazione', function (array $newCard, array $withImage) {
+    $home = homeWithActivityCards([[...RENAMED_CARD, 'image_url' => LOGO_URL], $newCard]);
+
+    expect(InclusivityHomeCards::apply($home, $withImage))->toBe($home);
+})->with([
+    'sulla card' => [[...FOR_EVERYONE_CARD, 'image_url' => 'https://example.org/scelta.jpg'], ['accessible-trails']],
+    "sull'attività" => [FOR_EVERYONE_CARD, ['accessible-trails', 'trails-for-everyone']],
 ]);
