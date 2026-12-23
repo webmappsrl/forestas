@@ -8,6 +8,7 @@ use App\Models\EcTrack as EcTrackModel;
 use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
 use App\Nova\Concerns\HasMirroredRelations;
+use App\Nova\Concerns\ShowsSignageCodeException;
 use App\Nova\Filters\EcTrackActivityFilter;
 use App\Nova\Filters\EcTrackCadastralAreaFilter;
 use App\Services\Import\SardegnaSentieriImportService;
@@ -31,6 +32,7 @@ use Laravel\Nova\Fields\Select;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Fields\Textarea;
 use Laravel\Nova\Http\Requests\NovaRequest;
+use Laravel\Nova\Query\Search\Column;
 use Laravel\Nova\Tabs\Tab;
 use Laravel\Nova\Tabs\TabsGroup;
 use Marshmallow\Tiptap\Tiptap;
@@ -52,6 +54,7 @@ class EcTrack extends WmNovaEcTrack
 {
     use HasForestasMediaFields;
     use HasMirroredRelations;
+    use ShowsSignageCodeException;
 
     public static $model = EcTrackModel::class;
 
@@ -66,6 +69,21 @@ class EcTrack extends WmNovaEcTrack
      * validazione invece di una stringa — `Tab::make()` riceve un array e la scheda va in 500.
      */
     public const STATUS_TAB = 'Status';
+
+    /**
+     * Anche il codice del Catasto: fino a oc:9160 si trovava perché era scritto nel titolo. Con lo
+     * spazio al posto del trattino vale la forma dei titoli di prima, «G 602E».
+     *
+     * @return array<int, string|Column>
+     */
+    public static function searchableColumns(): array
+    {
+        return [
+            ...parent::searchableColumns(),
+            Column::raw("ec_tracks.properties->>'ref'"),
+            Column::raw("replace(ec_tracks.properties->>'ref', '-', ' ')"),
+        ];
+    }
 
     /** Il campo delle attività nel form, disegnato dal package (`makeLegacyTaxonomyFieldsByTab()`). */
     private const ACTIVITIES_FIELD = 'legacy_taxonomy_activities';
@@ -96,8 +114,10 @@ class EcTrack extends WmNovaEcTrack
         // Si estrae qui e si riaggancia dopo i tab, altrimenti finirebbe solo in fondo ai campi
         // semplici e resterebbe comunque sopra le sezioni.
         [$regularFields, $properties] = $this->extract($regularFields, __('Properties'));
+        $this->lockRef($properties);
 
         return [
+            ...$this->signageCodeExceptionFields($request, $this->resource->id),
             ...$regularFields,
             Tab::group(__('Details'), [
                 Tab::make(__('Forestas'), $this->getForestasTabFields()),
@@ -140,6 +160,23 @@ class EcTrack extends WmNovaEcTrack
                 ->collapsedByDefault(),
             ...$properties,
         ];
+    }
+
+    /**
+     * Il `ref` è una copia del registro del Catasto (oc:9160): scritto a mano, sarebbe diverso dal
+     * codice vero fino al cambio successivo.
+     *
+     * @param  array<int, mixed>  $panels
+     */
+    private function lockRef(array $panels): void
+    {
+        foreach ($panels as $panel) {
+            foreach ($panel->data ?? [] as $field) {
+                if (($field->attribute ?? null) === 'properties->ref') {
+                    $field->readonly();
+                }
+            }
+        }
     }
 
     /**

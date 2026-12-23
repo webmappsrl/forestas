@@ -160,5 +160,6 @@
     "Legacy site (read only)": "Sito legacy (sola lettura)",
     "Website": "Sito web",
     "Webapp": "Webapp",
-    "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.": "«Sentieri accessibili» e «Sentieri per tutti» si assegnano da sole in base ai dati del tab Inclusività."
+    "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.": "«Sentieri accessibili» e «Sentieri per tutti» si assegnano da sole in base ai dati del tab Inclusività.",
+    "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Eccezione: il codice :code è quello scritto sui cartelli, ma il sentiero si trova nel settore :sector. Resta così finché non viene rifatta la segnaletica."
 }

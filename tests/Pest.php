@@ -8,6 +8,7 @@ use App\Services\Import\Source\SardegnaSentieriSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -21,6 +22,8 @@ use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
 use Wm\WmPackage\Services\IconSvgService;
 use Wm\WmPackage\Services\StorageService;
+use Wm\WmPackage\TrailRegistry\Enums\TrailCodeStatus;
+use Wm\WmPackage\TrailRegistry\Models\TrailRegistryCode;
 
 /*
 |--------------------------------------------------------------------------
@@ -198,4 +201,37 @@ function resetIconSetMemory(): void
     $class->setStaticPropertyValue('pathsByName', null);
     $class->setStaticPropertyValue('height', null);
     Cache::forget('file_icons_icons.json');
+}
+
+/**
+ * Una riga del registro del Catasto per la traccia, dal codice completo «Z-SS-G-602E» (oc:9160).
+ * Senza eventi: il `ref` della traccia resta quello che il test ha scritto.
+ *
+ * @param  array<string, mixed>  $overrides
+ */
+function trailRegistryCode(int $trackId, string $fullCode, array $overrides = []): TrailRegistryCode
+{
+    [$region, $province, $area, $digits] = explode('-', $fullCode);
+
+    return TrailRegistryCode::withoutEvents(fn () => TrailRegistryCode::create([
+        'region' => $region,
+        'province' => $province,
+        'area' => $area,
+        'sector' => $digits[0],
+        'number' => (int) substr($digits, 1, 2),
+        'variant' => $digits[3] ?? '0',
+        'status' => TrailCodeStatus::Assigned,
+        'ec_track_id' => $trackId,
+        ...$overrides,
+    ]));
+}
+
+/** Un settore del Catasto, con il codice senza trattini «ZSSG6» e il suo poligono (oc:9160). */
+function trailRegistrySector(string $fullCode, string $polygonWkt): int
+{
+    return DB::selectOne(
+        'INSERT INTO taxonomy_wheres (name, properties, geometry, created_at, updated_at)
+         VALUES (?, ?::jsonb, ST_GeomFromText(?, 4326)::geography, now(), now()) RETURNING id',
+        [json_encode(['it' => $fullCode]), json_encode(['full_code' => $fullCode, 'source' => 'osm2cai']), $polygonWkt]
+    )->id;
 }

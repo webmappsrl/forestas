@@ -7,6 +7,7 @@ namespace App\Models;
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Support\ForestasTrackDetail;
 use App\Support\InclusivityScore;
+use App\Support\TrackRegistryCode;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
@@ -172,12 +173,22 @@ class EcTrack extends WmEcTrack
      * della traccia sta in `forestas.sardegnasentieri_id`: è la chiave stabile con cui il WordPress
      * aggancia segnalazioni e recensioni, perché l'id dello shard su dev e UAT cambia a ogni reset
      * notturno. Nell'indice è piatto come gli altri campi, perché il `_source` non ha `forestas`.
+     *
+     * E il codice completo del Catasto (oc:9160): il `ref` ha solo area e numero. Dentro `searchable`
+     * da solo non basta: Elasticsearch lo spezza ai trattini e «Z-SS-G-602E» non si trova. Serve anche
+     * un campo suo, `registry_code`, con la forma minuscola accanto a quella maiuscola perché lì il
+     * confronto distingue maiuscole e minuscole.
      */
     public function toSearchableArray()
     {
         $inclusivity = InclusivityScore::for($this);
+        $code = TrackRegistryCode::activeFor((int) $this->id);
+        $fullCode = $code === null ? null : TrackRegistryCode::full($code);
+        $document = parent::toSearchableArray();
 
-        return array_merge(parent::toSearchableArray(), [
+        return array_merge($document, [
+            'registry_code' => $fullCode === null ? null : [$fullCode, mb_strtolower($fullCode)],
+            'searchable' => trim($document['searchable'].' '.$fullCode),
             'sardegnasentieri_id' => $this->properties['sardegnasentieri_id'] ?? null,
             'inclusivity_score' => $inclusivity['score'] ?? null,
             'inclusivity_class' => $inclusivity['class'] ?? null,

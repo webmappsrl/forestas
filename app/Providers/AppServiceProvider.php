@@ -11,6 +11,7 @@ use App\Models\RegistroCatastaleRow;
 use App\Observers\RelatedTrackCardObserver;
 use App\Observers\RelatedTrackMediaObserver;
 use App\Observers\RelatedTrackRouteTypeObserver;
+use App\Observers\TrailRegistryCodeObserver;
 use App\Policies\EcTrackPolicy;
 use App\Policies\EntePolicy;
 use App\Policies\RegistroCatastaleRowPolicy;
@@ -53,6 +54,7 @@ use Wm\WmPackage\Policies\RolePolicy;
 use Wm\WmPackage\Policies\TilePolicy;
 use Wm\WmPackage\TrailRegistry\Events\WalkabilityChanged;
 use Wm\WmPackage\TrailRegistry\Schema\ApplicationSchema;
+use Wm\WmPackage\TrailRegistry\TrailRegistryClasses;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -167,6 +169,9 @@ class AppServiceProvider extends ServiceProvider
         EcTrack::observe(RelatedTrackCardObserver::class);
         config('media-library.media_model')::observe(RelatedTrackMediaObserver::class);
         TaxonomyTermable::observe(RelatedTrackRouteTypeObserver::class);
+
+        // Il `ref` della traccia segue il registro del Catasto (oc:9160).
+        TrailRegistryClasses::code()::observe(TrailRegistryCodeObserver::class);
 
         // Dettaglio del POI di Forestas (oc:8959): sostituisce la rotta del package con lo stesso
         // URI e nome. Registrata qui, dopo il package: la rotta registrata per ultima vince, e

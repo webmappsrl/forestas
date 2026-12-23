@@ -30,6 +30,7 @@ class ForestasTrackDetail
     public static function build(EcTrack $track): array
     {
         $stored = (array) ($track->properties['forestas'] ?? []);
+        $registryCode = TrackRegistryCode::activeFor((int) $track->id);
 
         return array_filter([
             // Il nid di Drupal: chiave stabile della traccia per il WordPress, perché l'id dello
@@ -48,7 +49,8 @@ class ForestasTrackDetail
                 ...ForestasDetailParts::files($track, SardegnaSentieriMediaSyncService::VIDEOS_COLLECTION),
             ],
             'attachments' => ForestasDetailParts::files($track, SardegnaSentieriMediaSyncService::ATTACHMENTS_COLLECTION),
-            'registry_code' => $track->forestas_registry_code,
+            // Dal registro del Catasto e non dalla colonna arrivata da Drupal (oc:9160).
+            'registry_code' => $registryCode === null ? null : TrackRegistryCode::full($registryCode),
             'survey_date' => $track->forestas_survey_date?->format('Y-m-d'),
             'inclusivity' => self::inclusivity($track, $stored),
             'organizations' => ForestasDetailParts::organizations($track->enti),
