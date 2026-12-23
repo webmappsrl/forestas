@@ -100,11 +100,13 @@ it('espone le colonne dentro forestas nel dettaglio, non piatte (oc:8959)', func
         'forestas_inclusivity_aids' => 5,
         'forestas_inclusivity_digital' => 0,
     ])->saveQuietly();
+    trailRegistryCode($track->id, 'Z-NU-B-401');
 
     $properties = $track->fresh()->getDetailGeojson()['properties'];
 
     expect((array) $properties['forestas'])->toMatchArray([
-        'registry_code' => 'SE-001',
+        // Dal registro e non dalla colonna dell'import, che qui vale SE-001 (oc:9160).
+        'registry_code' => 'Z-NU-B-401',
         'survey_date' => '2024-05-17',
     ])
         ->and($properties['forestas']['inclusivity'])->toMatchArray(['physical' => 30, 'aids' => 5, 'digital' => 0])

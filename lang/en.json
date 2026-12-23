@@ -150,5 +150,6 @@
     "Legacy site (read only)": "Legacy site (read only)",
     "Website": "Website",
     "Webapp": "Webapp",
-    "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.": "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab."
+    "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.": "Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.",
+    "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone."
 }

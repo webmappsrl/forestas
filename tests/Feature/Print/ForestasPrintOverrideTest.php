@@ -271,9 +271,10 @@ describe('la mappa: una pagina a sé, A4 al vivo', function () {
 describe('scheda del sentiero', function () {
     it('segue l\'ordine del foglio: in pagina 1 testata, stato, in breve, dati e rimando; poi la mappa', function () {
         $track = printOverrideTrack(
-            ['forestas_registry_code' => 'Z-NU-B-401', 'forestas_inclusivity_physical' => 40, 'forestas_inclusivity_aids' => 30, 'forestas_inclusivity_digital' => 20],
+            ['forestas_inclusivity_physical' => 40, 'forestas_inclusivity_aids' => 30, 'forestas_inclusivity_digital' => 20],
             ['not_accessible' => true, 'not_accessible_message' => ['it' => 'Sentiero chiuso per frana'], 'forestas' => ['url' => 'https://www.example.test/sentieri/monte-corrasi']],
         );
+        trailRegistryCode($track->id, 'Z-NU-B-401');
         printOverrideTerm($track, 'hiking-difficulty', 'hiking-difficulty-e', 'E');
 
         $tex = printOverrideBody(printOverrideRender($track));
@@ -518,9 +519,10 @@ describe('scheda del sentiero', function () {
 
     it('mette nei dati brevi solo i dati catastali che non sono già sopra, senza righe vuote', function () {
         $track = printOverrideTrack(
-            ['forestas_registry_code' => 'Z-NU-B-401', 'forestas_survey_date' => '2025-06-04'],
+            ['forestas_survey_date' => '2025-06-04'],
             ['from' => ['it' => 'Oliena'], 'roundtrip' => false, 'distance' => 6.6],
         );
+        trailRegistryCode($track->id, 'Z-NU-B-401');
         printOverrideTerm($track, 'hiking-difficulty', 'hiking-difficulty-e', 'E');
         printOverrideTerm($track, 'validation-status', 'validation-status-5', 'Validato');
         $tex = printOverrideBody(printOverrideRender($track));
@@ -537,7 +539,8 @@ describe('scheda del sentiero', function () {
         }
 
         // Gli itinerari non hanno i dati del catasto, come sul sito.
-        $itinerary = printOverrideTrack(['forestas_registry_code' => 'Z-NU-B-402'], ['from' => ['it' => 'Oliena']]);
+        $itinerary = printOverrideTrack([], ['from' => ['it' => 'Oliena']]);
+        trailRegistryCode($itinerary->id, 'Z-NU-B-402');
         printOverrideTerm($itinerary, 'route-type', 'route-type-itinerary', 'Itinerario');
         $itineraryTex = printOverrideBody(printOverrideRender($itinerary));
         expect($itineraryTex)->toContain('\ForestasDato{Partenza}{Oliena}');
@@ -640,7 +643,7 @@ describe('scheda del sentiero', function () {
         $evil = 'X \input{x} 100% #1 & {y}';
         $escaped = 'X \textbackslash{}input\{x\} 100\% \#1 \& \{y\}';
         $track = printOverrideTrack(
-            ['forestas_registry_code' => 'Z_NU#1'],
+            [],
             [
                 'not_accessible' => true,
                 'not_accessible_message' => ['it' => 'Avviso '.$evil],
@@ -654,7 +657,6 @@ describe('scheda del sentiero', function () {
         $tex = printOverrideRender($track);
 
         expect($tex)->not->toContain('\input{')
-            ->toContain('Z\_NU\#1')
             ->toContain('Avviso '.$escaped)
             ->toContain('Da '.$escaped)
             ->toContain('A '.$escaped)
@@ -759,7 +761,6 @@ it('compila la scheda della traccia e del POI con il preambolo vero', function (
     $this->compiler->real = true;
     // Con il rimando al sito, per compilare anche il QR code (pacchetto qrcode).
     $track = printOverrideTrack([
-        'forestas_registry_code' => 'Z-NU-B-401',
         'forestas_inclusivity_physical' => 40,
         'forestas_inclusivity_aids' => 30,
         'forestas_inclusivity_digital' => 20,
@@ -770,6 +771,7 @@ it('compila la scheda della traccia e del POI con il preambolo vero', function (
         'config_detail' => [['box_type' => 'info', 'items' => [['title' => ['it' => 'Tappa 1'], 'content' => ['it' => '<p>Si sale.</p>']]]]],
         'forestas' => ['url' => 'https://www.example.test/sentieri/monte-corrasi'],
     ]);
+    trailRegistryCode($track->id, 'Z-NU-B-401');
     printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Percorribile');
     printOverrideTerm($track, 'validation-status', 'validation-status-3', 'Accreditamento parziale');
     printOverrideTerm($track, 'inclusivity-difficulty', 'inclusivity-difficulty-ae', 'AE');
@@ -789,7 +791,7 @@ it('compila un foglio di due facciate: i dati in pagina 1, anche quando sono tan
     // Il caso più pieno: avviso, «Sentiero per tutti», nome e località lunghi, tutti i dati brevi.
     $track = printOverrideTrack([
         'name' => ['it' => 'Sca Martini, bivio 324 - Ollastus (D 334) e ritorno per la valle del rio'],
-        'forestas_registry_code' => 'Z-NU-B-401', 'forestas_survey_date' => '2025-06-04',
+        'forestas_survey_date' => '2025-06-04',
         'forestas_inclusivity_physical' => 40, 'forestas_inclusivity_aids' => 30, 'forestas_inclusivity_digital' => 20,
     ], [
         'not_accessible' => true,
@@ -805,6 +807,7 @@ it('compila un foglio di due facciate: i dati in pagina 1, anche quando sono tan
             'R7' => ['it' => 'Gairo', '_admin_level' => 8], 'R8' => ['it' => 'Cardedu', '_admin_level' => 8],
         ],
     ]);
+    trailRegistryCode($track->id, 'Z-NU-B-401');
     printOverrideTerm($track, 'validation-status', 'validation-status-5', 'Validato');
     printOverrideTerm($track, 'walkability-status', 'walkability-status-4', 'Percorribile');
     printOverrideTerm($track, 'inclusivity-difficulty', 'inclusivity-difficulty-ae', 'AE');

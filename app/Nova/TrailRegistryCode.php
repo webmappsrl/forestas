@@ -2,6 +2,7 @@
 
 namespace App\Nova;
 
+use App\Nova\Concerns\ShowsSignageCodeException;
 use Laravel\Nova\Fields\Text;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Tabs\Tab;
@@ -12,6 +13,8 @@ use Wm\WmPackage\TrailRegistry\Nova\TrailRegistryCode as WmTrailRegistryCode;
 // classe base, da cui il package continua a cercare questa Resource.
 class TrailRegistryCode extends WmTrailRegistryCode
 {
+    use ShowsSignageCodeException;
+
     /**
      * I campi del package restano invariati dentro la Tab «Codice»: la Tab
      * «Registro» (oc:8539) affianca lo specchio del foglio Google, senza
@@ -20,6 +23,7 @@ class TrailRegistryCode extends WmTrailRegistryCode
     public function fields(NovaRequest $request): array
     {
         return [
+            ...$this->signageCodeExceptionFields($request, $this->resource->ec_track_id),
             Tab::group(__('Code'), [
                 Tab::make(__('Code'), parent::fields($request)),
                 Tab::make(__('Registry'), [

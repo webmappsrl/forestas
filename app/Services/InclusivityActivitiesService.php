@@ -17,7 +17,7 @@ use Wm\WmPackage\Models\TaxonomyActivityable;
 /**
  * Applica a una traccia la regola di `InclusivityActivities` e pubblica le tracce cambiate
  * (oc:9216). Lo usano la Resource Nova `EcTrack`, a ogni salvataggio, e il command
- * `forestas:align-inclusivity-activities`.
+ * `forestas:align-inclusivity-activities`. `publish()` serve anche a `TrackPublisher` (oc:9160).
  */
 class InclusivityActivitiesService
 {
