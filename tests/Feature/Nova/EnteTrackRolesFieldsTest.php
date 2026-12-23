@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Jobs\ReindexTracksJob;
 use App\Models\EcTrack;
 use App\Models\Ente;
 use App\Models\User;
@@ -223,6 +224,30 @@ it('stacca da Nova solo il ruolo del campo', function (string $relation, string 
     'gestore, resta il complesso forestale' => ['ecTracksGestore', 'gestore', 'complesso_forestale'],
     'custode, resta il manutentore' => ['ecTracksKeeper', 'custode', 'manutentore'],
 ]);
+
+it('aggiorna la ricerca quando da Nova si collega o si stacca un gestore, e non per gli altri ruoli', function () {
+    // Dalle rotte vere di Nova (oc:9228): gli altri test della ricerca rifanno a mano ciò che fa Nova.
+    $user = novaRolesAdmin();
+    $ente = novaRolesEnte();
+    $track = novaRolesTrack();
+
+    novaRolesAttach($this, $user, $ente, $track, 'ecTracksManutentore')->assertOk();
+    Bus::assertNotDispatched(ReindexTracksJob::class);
+
+    novaRolesAttach($this, $user, $ente, $track, 'ecTracksGestore')->assertOk();
+    Bus::assertDispatchedTimes(ReindexTracksJob::class, 1);
+
+    $pivotId = novaRolesList($this, $user, $ente, 'ecTracksGestore')->json('resources.0.id.pivotValue');
+    $this->actingAs($user)->deleteJson('/nova-api/ec-tracks/detach?'.http_build_query([
+        'viaResource' => 'entes',
+        'viaResourceId' => $ente->id,
+        'viaRelationship' => 'ecTracksGestore',
+        'resources' => [$track->id],
+        'pivots' => [$pivotId],
+    ]))->assertOk();
+    Bus::assertDispatchedTimes(ReindexTracksJob::class, 2);
+    Bus::assertDispatched(ReindexTracksJob::class, fn (ReindexTracksJob $job): bool => $job->trackIds === [$track->id]);
+});
 
 it('stacca solo il ruolo del campo anche con tutti i sentieri selezionati', function () {
     $user = novaRolesAdmin();

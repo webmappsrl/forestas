@@ -2,6 +2,8 @@
 
 namespace Tests;
 
+use App\Jobs\ReindexTracksJob;
+use App\Jobs\UniqueBuildAppPoisGeojsonJob;
 use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 use Illuminate\Support\Facades\Bus;
@@ -37,6 +39,9 @@ abstract class TestCase extends BaseTestCase
             RegenerateTaxonomyWhereOutputsJob::class,
             // Da oc:9160 anche un codice del Catasto che cambia ripubblica la traccia, tile comprese.
             DispatcherAppPbfsDebouncedJob::class,
+            // Da oc:9228 collegare un ente gestore reindicizza il percorso e riscrive pois.geojson.
+            ReindexTracksJob::class,
+            UniqueBuildAppPoisGeojsonJob::class,
         ]);
 
         // I dischi remoti del package sono finti per tutta la suite: nessun test deve scrivere

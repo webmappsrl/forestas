@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Models;
 
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
+use App\Services\EnteSearchTextService;
 use App\Support\ForestasTrackDetail;
 use App\Support\InclusivityScore;
 use App\Support\TrackRegistryCode;
@@ -178,6 +179,8 @@ class EcTrack extends WmEcTrack
      * da solo non basta: Elasticsearch lo spezza ai trattini e «Z-SS-G-602E» non si trova. Serve anche
      * un campo suo, `registry_code`, con la forma minuscola accanto a quella maiuscola perché lì il
      * confronto distingue maiuscole e minuscole.
+     *
+     * E in `searchable` i nomi degli enti gestori (oc:9228).
      */
     public function toSearchableArray()
     {
@@ -185,10 +188,11 @@ class EcTrack extends WmEcTrack
         $code = TrackRegistryCode::activeFor((int) $this->id);
         $fullCode = $code === null ? null : TrackRegistryCode::full($code);
         $document = parent::toSearchableArray();
+        $managers = app(EnteSearchTextService::class)->forTrack((int) $this->id);
 
         return array_merge($document, [
             'registry_code' => $fullCode === null ? null : [$fullCode, mb_strtolower($fullCode)],
-            'searchable' => trim($document['searchable'].' '.$fullCode),
+            'searchable' => implode(' ', array_filter([trim((string) $document['searchable']), $fullCode, $managers])),
             'sardegnasentieri_id' => $this->properties['sardegnasentieri_id'] ?? null,
             'inclusivity_score' => $inclusivity['score'] ?? null,
             'inclusivity_class' => $inclusivity['class'] ?? null,

@@ -34,6 +34,9 @@ class Ente extends Model implements HasMedia
         unsearchable as protected scoutUnsearchable;
     }
 
+    /** Il ruolo del gestore: l'unico che conta per la ricerca di un percorso per ente (oc:9228). */
+    public const MANAGER_ROLE = 'gestore';
+
     /**
      * Il ruolo del custode in `enteables.ruolo` (oc:8566). Gli altri cinque ruoli li scrive anche
      * l'import da Sardegna Sentieri; questo solo Nova, perché in Drupal non esiste.
@@ -48,7 +51,7 @@ class Ente extends Model implements HasMedia
      * collegando un ente da una parte o dall'altra, uno di questi va sempre scelto.
      */
     public const TRACK_ROLES = [
-        'gestore' => 'Gestore',
+        self::MANAGER_ROLE => 'Gestore',
         'manutentore' => 'Manutentore',
         'rilevatore' => 'Rilevatore',
         'operatore' => 'Operatore',
@@ -127,7 +130,7 @@ class Ente extends Model implements HasMedia
 
     public function ecTracksGestore(): MorphToMany
     {
-        return $this->ecTracksWithRole('gestore');
+        return $this->ecTracksWithRole(self::MANAGER_ROLE);
     }
 
     public function ecTracksManutentore(): MorphToMany
