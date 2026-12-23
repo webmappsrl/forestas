@@ -7,6 +7,7 @@ namespace App\Nova;
 use App\Enums\TipoEnte;
 use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
+use App\Nova\Concerns\HasIndexColumns;
 use App\Rules\UniqueEnteSlug;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
 use Laravel\Nova\Fields\DateTime;
@@ -32,6 +33,7 @@ class Ente extends Resource
     private const RICH_TEXT_HEADING_LEVELS = [2, 3, 4, 5, 6];
 
     use HasForestasMediaFields;
+    use HasIndexColumns;
 
     public static $model = EnteModel::class;
 
@@ -73,6 +75,16 @@ class Ente extends Resource
         $card->addLink('Sardegna Sentieri (HTML)', 'https://www.sardegnasentieri.it/node/'.$ente->sardegnasentieri_id);
 
         return [$card];
+    }
+
+    /** @return list<string> */
+    protected function indexColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'tipo_ente',
+        ];
     }
 
     public function fields(NovaRequest $request): array

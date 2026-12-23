@@ -1,0 +1,52 @@
+> Ticket: oc:9223
+> Overview approvata il 2026-12-23 · impronta `265015266eebbe9caf06d63ccb2957672d884af8`
+
+# Notes — Colonne delle index di EC Tracce, EC POI, Layer ed Enti
+
+## Modifiche ai requisiti
+
+Nessuna.
+
+## Divergenze dal piano, task per task
+
+Nessuna.
+
+## Bug trovati
+
+- **La colonna «Ruolo» spariva dagli «Enti» di un sentiero** (risolto prima del commit). Nova cerca i
+  campi del pivot fra i campi index della Resource da cui parte la relazione: la prima versione del
+  trait scartava i campi relazione. Lo ha trovato il test sulle relazioni.
+
+- **Con `fieldsForIndex()` le index facevano più query di prima** (risolto prima del commit), trovato
+  dalla challenge. In locale, su 10 righe: EC Tracce da 850 a 1240, EC POI da 160 a 210, Layer da 310
+  a 440. Con `indexFields()` i numeri sono tornati quelli di prima.
+
+## Decisioni
+
+- **2026-12-23 — Le colonne si scelgono in `indexFields()`** (dev, dopo la challenge). **Scartato:**
+  `fieldsForIndex()`, indicato dalle regole di `wm-package`, perché Nova lo chiama in aggiunta a
+  `fields()` e non al suo posto.
+- **2026-12-23 — Codice scritto prima dell'approvazione dell'overview** (errore dell'agente): una
+  richiesta di procedere subito è stata letta come un via libera a saltare approvazione e challenge.
+  Il dev lo ha segnalato, la challenge è stata fatta, e prima dell'approvazione il codice è cambiato
+  solo per il rischio trovato lì, con il sì del dev.
+- **2026-12-23 — Un elenco di colonne da mostrare, non da nascondere** (dev). **Scartato:**
+  `hideFromIndex()` sui singoli campi, perché ogni campo nuovo del package tornerebbe nella index.
+- **2026-12-23 — Colonne ridotte anche nelle relazioni** (dev). **Scartato:** tenere lì le colonne di
+  prima, con due insiemi di colonne da mantenere per la stessa Resource.
+- **2026-12-23 — Le call del giorno non sono state consultate:** la cartella delle call su Drive non
+  era raggiungibile.
+
+## Follow-up
+
+- **«Aggiornato il» mostra la data dell'ultima modifica in Drupal**, non in forestas: legge
+  `properties->forestas->updated_at`, che scrive solo l'import. Una modifica fatta in Nova non la
+  cambia. Era così anche prima di questo ticket.
+- **Codice si vede ma non si cerca:** la ricerca di EC Tracce ed EC POI guarda solo ID e Name. Il
+  ticket chiede di non cambiare la ricerca.
+- **I sentieri creati in Nova avranno Codice e Data di rilievo vuoti:** in Nova i due campi sono in
+  sola lettura e li scrive solo l'import. Nel database locale sono vuoti su tutti i 779 sentieri; UAT e
+  produzione non sono stati controllati.
+- **Una regola di `wm-package` consiglia `fieldsForIndex()`** (`.claude/rules/nova.md`, oc:8571) per
+  togliere dalla index le colonne del tab DEM. Funziona, ma fa costruire i campi una volta in più per
+  riga: da valutare nel package, fuori da questo ticket.

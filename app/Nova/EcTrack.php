@@ -7,6 +7,7 @@ namespace App\Nova;
 use App\Models\EcTrack as EcTrackModel;
 use App\Models\Ente as EnteModel;
 use App\Nova\Concerns\HasForestasMediaFields;
+use App\Nova\Concerns\HasIndexColumns;
 use App\Nova\Concerns\HasMirroredRelations;
 use App\Nova\Concerns\ShowsSignageCodeException;
 use App\Nova\Filters\EcTrackActivityFilter;
@@ -53,6 +54,7 @@ use Wm\WmPackage\TrailRegistry\Services\TrailStatusService;
 class EcTrack extends WmNovaEcTrack
 {
     use HasForestasMediaFields;
+    use HasIndexColumns;
     use HasMirroredRelations;
     use ShowsSignageCodeException;
 
@@ -90,6 +92,19 @@ class EcTrack extends WmNovaEcTrack
 
     /** Attributo della richiesta con le attività dell'inclusività di prima del salvataggio. */
     private const ACTIVITIES_BEFORE = 'inclusivity_activities_before';
+
+    /** @return list<string> */
+    protected function indexColumns(): array
+    {
+        return [
+            'id',
+            'name',
+            'forestas_registry_code',
+            'validation_status',
+            'forestas_survey_date',
+            'properties->forestas->updated_at',
+        ];
+    }
 
     public function fields(NovaRequest $request): array
     {
