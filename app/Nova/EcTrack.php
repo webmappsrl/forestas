@@ -11,8 +11,12 @@ use App\Nova\Concerns\HasMirroredRelations;
 use App\Nova\Filters\EcTrackActivityFilter;
 use App\Nova\Filters\EcTrackCadastralAreaFilter;
 use App\Services\Import\SardegnaSentieriImportService;
+use App\Services\InclusivityActivitiesService;
 use App\Support\InclusivityScore;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
 use Laravel\Nova\Fields\BelongsTo;
@@ -62,6 +66,12 @@ class EcTrack extends WmNovaEcTrack
      * validazione invece di una stringa — `Tab::make()` riceve un array e la scheda va in 500.
      */
     public const STATUS_TAB = 'Status';
+
+    /** Il campo delle attività nel form, disegnato dal package (`makeLegacyTaxonomyFieldsByTab()`). */
+    private const ACTIVITIES_FIELD = 'legacy_taxonomy_activities';
+
+    /** Attributo della richiesta con le attività dell'inclusività di prima del salvataggio. */
+    private const ACTIVITIES_BEFORE = 'inclusivity_activities_before';
 
     public function fields(NovaRequest $request): array
     {
@@ -166,7 +176,7 @@ class EcTrack extends WmNovaEcTrack
      */
     public function makeTermFieldsByTab(string $default = 'General'): array
     {
-        $byTab = parent::makeTermFieldsByTab($default);
+        $byTab = $this->withInclusivityActivitiesHelp(parent::makeTermFieldsByTab($default));
         $byTab[self::STATUS_TAB] = [
             Heading::make('<h3 class="text-base font-bold">'.e(__('Trail validation')).'</h3>')->asHtml(),
             $this->validationStatusDetailBlock(),
@@ -176,6 +186,81 @@ class EcTrack extends WmNovaEcTrack
         ];
 
         return $byTab;
+    }
+
+    /**
+     * Sotto il campo delle attività spiega che due di loro non si scelgono (oc:9216): senza, chi
+     * ne seleziona una su un sentiero senza dati la vede sparire al salvataggio e non sa perché.
+     *
+     * @param  array<string, array<int, Field>>  $byTab
+     * @return array<string, array<int, Field>>
+     */
+    private function withInclusivityActivitiesHelp(array $byTab): array
+    {
+        foreach ($byTab as $fields) {
+            foreach ($fields as $field) {
+                if ($field->attribute === self::ACTIVITIES_FIELD && $field->showOnUpdate) {
+                    $field->help(__('Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.'));
+                }
+            }
+        }
+
+        return $byTab;
+    }
+
+    public static function afterCreate(NovaRequest $request, Model $model): void
+    {
+        parent::afterCreate($request, $model);
+        self::alignInclusivityActivities($model, []);
+    }
+
+    /** Ricorda le attività di prima: dopo, il campo del form le ha già riscritte. */
+    public static function beforeUpdate(NovaRequest $request, Model $model): void
+    {
+        parent::beforeUpdate($request, $model);
+        if ($model instanceof EcTrackModel) {
+            $request->attributes->set(self::ACTIVITIES_BEFORE, app(InclusivityActivitiesService::class)->assignedTo($model));
+        }
+    }
+
+    public static function afterUpdate(NovaRequest $request, Model $model): void
+    {
+        parent::afterUpdate($request, $model);
+        self::alignInclusivityActivities($model, $request->attributes->get(self::ACTIVITIES_BEFORE, []));
+    }
+
+    /**
+     * Le due attività dell'inclusività seguono i dati appena salvati (oc:9216).
+     *
+     * Qui e non in un observer né in `afterTaxonomyFieldsSaved()`: Nova chiama questi metodi dopo i
+     * callback dei campi, che scrivono attività e termini dopo il modello, e li chiama anche quando
+     * cambiano solo i punteggi. La pubblicazione aspetta il commit, così i job leggono i dati nuovi.
+     *
+     * Si pubblica se le attività sono diverse da quelle di prima del salvataggio, e non se `align()`
+     * ha cambiato qualcosa: chi compila i punteggi e seleziona anche l'attività giusta non lascia
+     * niente da allineare, ma la traccia è cambiata lo stesso.
+     *
+     * @param  list<string>  $before
+     */
+    private static function alignInclusivityActivities(Model $model, array $before): void
+    {
+        if (! $model instanceof EcTrackModel) {
+            return;
+        }
+
+        $service = app(InclusivityActivitiesService::class);
+        $service->align($model);
+        if ($service->assignedTo($model) === $before) {
+            return;
+        }
+
+        $trackId = (int) $model->id;
+        DB::afterCommit(function () use ($service, $trackId) {
+            $failures = $service->publish([$trackId]);
+            if ($failures !== []) {
+                Log::error('Attività dell\'inclusività: pubblicazione non riuscita', ['failures' => $failures]);
+            }
+        });
     }
 
     /**

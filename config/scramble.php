@@ -419,7 +419,7 @@ return [
         | `hiking` | Escursionismo |
         | `mtb` | Mountain bike |
         | `horse` | Equitazione |
-        | `accessible-trails` | Sentieri per tutti |
+        | `accessible-trails` | Sentieri accessibili |
         | `nordic-walking` | Nordic Walking |
         | `educational-trails` | Sentieri didattici |
 

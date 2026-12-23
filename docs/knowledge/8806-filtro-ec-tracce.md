@@ -45,8 +45,9 @@ quel filtro non filtra più.
 - **Le attività stanno ancora in `taxonomy_activities`**, non in `taxonomy_terms`: per questo il
   filtro non è un `TaxonomyTermFilter` ma una sottoclasse di `ChoiceFilter` che legge la relazione
   `taxonomyActivities`. Il valore è l'identifier dell'attività; un identifier che non esiste dà un
-  elenco vuoto. Le opzioni sono otto attività, «Alte vie» (`high-routes`, oc:9182)
-  compresa, con i nomi di
+  elenco vuoto. Le opzioni sono nove attività, con «Alte vie» (`high-routes`, oc:9182)
+  e «Sentieri per tutti» (`trails-for-everyone`, oc:9216, dopo il lancio di
+  `forestas:align-inclusivity-activities`), e hanno i nomi di
   `ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES`: Itinerario, Sentiero e Cammini di Sardegna non ci
   sono più, perché sono tipi di percorso e vivono nel filtro «Tipo percorso» (oc:9086).
 - **Le aree catastali** sono le `TaxonomyWhere` di sorgente `geohub_conf_32`
@@ -70,13 +71,14 @@ Con i filtri del menu si ottiene il contenuto dei quattro layer di tipologia:
 | Sentieri | Tipo percorso = Sentiero |
 | Itinerari | Tipo percorso = Itinerario |
 | Cammini di Sardegna | Tipo percorso = Cammino |
-| Sentieri Accessibili | Attività = «Sentieri (accessibili) per tutti» (`accessible-trails`) |
+| Sentieri Accessibili | Attività = «Sentieri accessibili» (`accessible-trails`) |
 
 Il layer «Sentieri Accessibili» resta definito dalla scala della difficoltà di accessibilità
-(sezione sotto). Il filtro dell'attività `accessible-trails` lo approssima: l'import scrive
-l'attività dai termini di `field_tipologia_sentiero`, e la scala dai campi dell'inclusività, quindi
-le due cose possono non coincidere su ogni traccia. In locale, il 17/11: 2 tracce con l'attività,
-4 con un grado della scala, 2 in comune.
+(sezione sotto). Il filtro dell'attività `accessible-trails` lo approssima: da oc:9216 l'attività
+segue i dati, e basta un grado della scala **oppure** una disabilità accolta. Il filtro può quindi
+trovare tracce in più, quelle con la sola disabilità. Tracce in meno si hanno solo finché la regola
+non è stata applicata, per esempio dopo un import
+([classificazioni-e-inclusivita.md](classificazioni-e-inclusivita.md)).
 
 ### Come le tracce finiscono nei layer (oc:8827)
 
@@ -87,7 +89,8 @@ tabella sopra.
 
 Dentro una stessa tassonomia i termini sono in OR, fra tassonomie diverse in AND: per questo il
 layer dei percorsi accessibili prende tutta la scala, e vale come «ha una difficoltà di
-accessibilità, qualunque sia». «Accessibile» non è un'attività né un campo a sé.
+accessibilità, qualunque sia». Per il layer «accessibile» non è un'attività né un campo a sé: l'attività
+`accessible-trails` ha una regola più larga (oc:9216).
 
 - **l'import scrive le attività**: solo quelle vere, dai termini di `field_tipologia_sentiero`
   (da cui `accessible-trails`). Il tipo del nodo Drupal e il termine 4728 di

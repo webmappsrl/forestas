@@ -1,10 +1,26 @@
 <?php
 
+use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Http\Clients\SardegnaSentieriClient;
+use App\Jobs\UniqueUpdateEcTrackAwsJob;
+use App\Models\EcTrack;
 use App\Services\Import\Source\SardegnaSentieriSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Bus;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use Tests\TestCase;
+use Wm\WmPackage\Jobs\BuildAppPoisGeojsonJob;
+use Wm\WmPackage\Jobs\Pbf\DispatcherAppPbfsDebouncedJob;
+use Wm\WmPackage\Jobs\TaxonomyWhere\RegenerateTaxonomyWhereOutputsJob;
+use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
+use Wm\WmPackage\Jobs\UpdateAppConfigJob;
+use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
+use Wm\WmPackage\Models\TaxonomyActivity;
+use Wm\WmPackage\Models\TaxonomyTerm;
+use Wm\WmPackage\Services\IconSvgService;
+use Wm\WmPackage\Services\StorageService;
 
 /*
 |--------------------------------------------------------------------------
@@ -83,4 +99,103 @@ function fakeSardegnaSentieriSource(array $tracks = [], array $pois = [], bool $
     $source->shouldReceive('getTaxonomy', 'getTaxonomyWarnings')->andReturn([]);
 
     app()->instance(SardegnaSentieriSource::class, $source);
+}
+
+/** Le tassonomie da cui dipende «Sentieri accessibili», più una che non c'entra (oc:9216). */
+function createInclusivityTaxonomies(): void
+{
+    foreach ([
+        'inclusivity-disabilities' => 'inclusivity-disabilities-physical',
+        'inclusivity-difficulty' => 'inclusivity-difficulty-AE',
+        'hiking-difficulty' => 'hiking-difficulty-E',
+    ] as $taxonomy => $term) {
+        $parent = TaxonomyTerm::create(['identifier' => $taxonomy, 'name' => ['it' => $taxonomy]]);
+        TaxonomyTerm::create(['parent_id' => $parent->id, 'identifier' => $term, 'name' => ['it' => $term]]);
+    }
+}
+
+/**
+ * Una traccia con i tre punteggi di inclusività (fisica, ausili, digitale) e, se dato, un termine
+ * di `createInclusivityTaxonomies()` (oc:9216).
+ *
+ * @param  array{0: ?int, 1: ?int, 2: ?int}  $scores
+ * @param  array<string, mixed>  $attributes
+ */
+function inclusivityTrack(array $scores = [null, null, null], ?string $term = null, array $attributes = []): EcTrack
+{
+    // La factory crea il modello del package: qui serve quello dello shard.
+    $created = PackageEcTrack::factory()->createQuietly(['osmid' => null, 'properties' => [], ...$attributes]);
+    $track = EcTrack::findOrFail($created->id);
+    $track->forceFill([
+        'forestas_inclusivity_physical' => $scores[0],
+        'forestas_inclusivity_aids' => $scores[1],
+        'forestas_inclusivity_digital' => $scores[2],
+    ])->saveQuietly();
+
+    if ($term !== null) {
+        $track->taxonomyTerms()->attach(TaxonomyTerm::where('identifier', $term)->sole()->id);
+    }
+
+    return $track;
+}
+
+/** I job della pubblicazione di una traccia: quelli finti in `tests/TestCase.php` più le tile (oc:9216). */
+function fakeInclusivityPublishing(): void
+{
+    Bus::fake([
+        UpdateEcTrackAwsJob::class,
+        UniqueUpdateEcTrackAwsJob::class,
+        UpdateAppConfigJob::class,
+        BuildAppPoisGeojsonJob::class,
+        RegenerateTaxonomyWhereOutputsJob::class,
+        DispatcherAppPbfsDebouncedJob::class,
+    ]);
+}
+
+/**
+ * Le attività di `taxonomy_activities`, senza gli observer che scrivono le icone (oc:9216).
+ *
+ * @param  list<string>  $identifiers
+ * @return array<string, TaxonomyActivity>
+ */
+function createInclusivityActivities(array $identifiers = ['hiking', 'accessible-trails', 'trails-for-everyone']): array
+{
+    $activities = [];
+    foreach ($identifiers as $identifier) {
+        $activities[$identifier] = TaxonomyActivity::withoutEvents(
+            fn () => TaxonomyActivity::create(['identifier' => $identifier, 'name' => ConfigureTaxonomyTermsCommand::ACTIVITY_NAMES[$identifier]])
+        );
+    }
+
+    return $activities;
+}
+
+/** @return list<string> */
+function trackActivityIdentifiers(PackageEcTrack $track): array
+{
+    return $track->taxonomyActivities()->pluck('identifier')->sort()->values()->all();
+}
+
+/** Dove sta il set IcoMoon dello shard, lo stesso file di `/icons-upload` (oc:9216). */
+function iconSetPath(): string
+{
+    return app(StorageService::class)->getShardBasePath().'json/icons.json';
+}
+
+/** Un set con la sola `txn-hiking`, in uno dei due formati di IcoMoon (oc:9216). */
+function putIconSet(string $format = 'icon-set'): void
+{
+    $set = $format === 'icon-set'
+        ? ['icons' => [['paths' => ['M0 0z'], 'attrs' => [new stdClass], 'grid' => 0]], 'height' => 1024, 'selection' => [['order' => 1780, 'name' => 'txn-hiking', 'prevSize' => 32, 'codes' => [60367, 60418]]]]
+        : ['IcoMoonType' => 'selection', 'height' => 1024, 'icons' => [['icon' => ['paths' => ['M0 0z'], 'attrs' => [new stdClass], 'grid' => 0], 'attrs' => [new stdClass], 'properties' => ['order' => 1780, 'id' => 0, 'name' => 'txn-hiking', 'prevSize' => 32, 'code' => 59657], 'setIdx' => 0, 'setId' => 2, 'iconIdx' => 0]]];
+    Storage::disk('wmfe')->put(iconSetPath(), json_encode($set));
+}
+
+/** Il package tiene il set in una proprietà statica e in cache: fra un test e l'altro va dimenticato. */
+function resetIconSetMemory(): void
+{
+    $class = new ReflectionClass(IconSvgService::class);
+    $class->setStaticPropertyValue('pathsByName', null);
+    $class->setStaticPropertyValue('height', null);
+    Cache::forget('file_icons_icons.json');
 }
