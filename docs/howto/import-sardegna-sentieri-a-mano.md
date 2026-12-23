@@ -1,7 +1,8 @@
 # Lanciare a mano l'import da Sardegna Sentieri
 
 > **L'import è deprecato in tutto e per tutto: il suo codice non si modifica** (oc:9182). Toglie dalle tracce «Alte vie»:
-> dopo un import su dev o UAT si rilancia `forestas:assign-high-routes`.
+> dopo un import su dev o UAT si rilancia `forestas:assign-high-routes`. Rimette anche le attività
+> dell'inclusività come le dà Drupal: si rilancia pure `forestas:align-inclusivity-activities`.
 
 Da oc:9139 l'import non parte più da solo su nessun ambiente: si lancia a mano. Perché, e quali
 ambienti esistono: [docs/knowledge/ambienti-e-import.md](../knowledge/ambienti-e-import.md).
@@ -49,3 +50,12 @@ Il comando accoda i job e ritorna subito: quando finisce, l'import è appena com
    ```
 
    Il sito WordPress rinnova la sua copia del `config.json` ogni ora.
+3. **Riallinea le attività** che l'import ha sostituito, a batch finito: `forestas:assign-high-routes`
+   per «Alte vie» e `forestas:align-inclusivity-activities` per «Sentieri accessibili» e «Sentieri per
+   tutti». Entrambi hanno `--dry-run`; il secondo riscrive anche il `config.json`.
+
+   Se il secondo è già stato lanciato su quell'ambiente, si usa `--skip-home`: senza, una card
+   «Sentieri per tutti» tolta dalla HOME ricompare. Se invece è il **primo** lancio, dopo si lancia
+   anche `forestas:align-inclusivity-activities --republish`: l'import ha già rinominato l'attività,
+   quindi il command non trova niente da rinominare e non ripubblica le tracce accessibili, che
+   possono restare pubblicate con il nome vecchio.

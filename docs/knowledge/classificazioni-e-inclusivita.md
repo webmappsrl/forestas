@@ -23,15 +23,16 @@ scrive l'import, quali dati sono manuali e quali importati, come si calcola l'in
   azzerare i termini romperebbe le relazioni dei sentieri non reimportati.
 - **Nomi e icone concordati con Forestas stanno nel comando, non in Nova** (oc:9105). A ogni
   import il comando riscrive i nomi delle attività da `ACTIVITY_NAMES` (`accessible-trails`
-  «Sentieri per tutti», `educational-trails` «Sentieri didattici»; in inglese «Accessible trails» ed
-  «Educational trail») e le icone dei termini da `taxonomies()` (`inclusivity-disabilities-physical`,
+  «Sentieri accessibili», `trails-for-everyone` «Sentieri per tutti», `educational-trails` «Sentieri
+  didattici»; in inglese «Accessible trails», «Trails for everyone» ed «Educational trail») e le icone dei termini da `taxonomies()` (`inclusivity-disabilities-physical`,
   `-sensory`, `-cognitive`: `txn-disability-motor`, `txn-disability-sensory`,
   `txn-disability-cognitive`, le stesse del sito). Una modifica fatta in Nova a questi valori dura
   fino all'import dopo. L'icona di un'attività invece si scrive solo se manca: da `ACTIVITY_ICONS`
   nel comando e, quando l'import crea l'attività, dalla mappa di riserva `ICON_FALLBACK_MAP` del
   service. Le tre icone `txn-disability-*` devono essere nel set di icone dell'ambiente, lo stesso
   che usano Nova e l'App: su dev e UAT ci sono (09/12), su un ambiente nuovo arrivano con la messa
-  in opera di oc:8969.
+  in opera di oc:8969. `txn-disability-motor` la aggiunge anche
+  `forestas:align-inclusivity-activities`, se manca (oc:9216).
 - Il reset (`resetData()`) cancella anche le relazioni di tracce e POI in `taxonomy_termables`, ma
   non la tassonomia: il pivot polimorfo non ha chiave esterna, e con `RESTART IDENTITY` le righe
   vecchie si attaccherebbero ai sentieri nuovi.
@@ -112,6 +113,44 @@ si è deciso di assegnarla con un command.
   `forestas:assign-high-routes`) e non con `--republish`, che cerca le tracce con l'attività, e
   infine le tile PBF dell'app, il `config.json` e l'`icons.json`.
 
+## «Sentieri accessibili» e «Sentieri per tutti» seguono i dati (oc:9216)
+
+Fino a oc:9216 c'era una sola attività, `accessible-trails`, che si chiamava «Sentieri per tutti» e
+filtrava i sentieri accessibili.
+
+| Attività | Identifier | Una traccia ce l'ha se e solo se |
+|---|---|---|
+| «Sentieri accessibili» | `accessible-trails` | ha almeno una disabilità accolta **oppure** un grado di difficoltà di accessibilità |
+| «Sentieri per tutti» | `trails-for-everyone` | ha la classe di inclusività, cioè tutti e tre i punteggi; vale una classe qualsiasi, anche A6 |
+
+- **Il grado conta** perché è l'unico dato di accessibilità che l'approvazione di un'istanza del
+  Catasto scrive sulla traccia. Un'istanza approvata con `accessible-trails` ma senza grado perde
+  l'attività al primo salvataggio.
+- **La regola sta in un punto solo**, `App\Support\InclusivityActivities`. La applicano la Resource
+  `EcTrack` a ogni salvataggio e il command `forestas:align-inclusivity-activities`. Una scelta
+  fatta a mano nel campo delle attività dura fino al salvataggio: lo dice il testo sotto il campo.
+- **Le altre strade non la applicano**: import, approvazione nel Catasto, tinker, cambio delle classi
+  in `config/forestas.php`, e in Nova collegare o staccare una traccia dalla pagina di un termine o
+  di un'attività. La traccia si allinea al suo salvataggio successivo, o rilanciando il command.
+- **Quando usare `--skip-home` e `--republish`** dopo un import:
+  [import-sardegna-sentieri-a-mano.md](../howto/import-sardegna-sentieri-a-mano.md).
+- **Il command toglie anche le attività messe a mano** sulle tracce senza i dati: prima si legge
+  l'elenco del `--dry-run`. Rinomina `accessible-trails`, crea `trails-for-everyone`, sistema le card
+  della HOME (`config_home` ha una copia dei titoli) e riscrive il `config.json`. Se la pubblicazione
+  si interrompe si ripara con `--republish --tracks=<id>`: gli id sono nel log, alla voce `published`.
+- **Le icone delle due attività le aggiunge il command**, se mancano, al set dello shard
+  (`<shard>/json/icons.json`, l'export di IcoMoon di `/icons-upload`), dai disegni in
+  `resources/icons/`: `txn-trails-for-everyone`, in uso, `txn-trails-for-everyone-alt`, che si può
+  scegliere in Nova, e `txn-disability-motor` di «Sentieri accessibili». Non cambia le icone che ci sono e salva prima una copia `icons-backup-<data>.json`.
+  Poi riscrive l'`icons.json` di ogni app, che contiene solo le icone in uso ed è quello che legge il
+  frontend. Un set caricato dopo da `/icons-upload` sostituisce tutto: se non ha queste icone, si
+  rilancia il command. I worker di Horizon tengono il set in memoria: dopo si lancia `horizon:terminate`.
+- **L'immagine della card della HOME** di «Sentieri per tutti» si carica in Nova sull'attività.
+- **Per tornare indietro** non basta il revert del codice. Il command scrive nel log, alla voce
+  `forestas:align-inclusivity-activities`, gli id delle tracce che hanno ricevuto e perso ciascuna
+  attività, le durate delle righe tolte e il `config_home` di prima. I salvataggi in Nova invece non
+  lasciano traccia. Il log è di livello `info`: con `LOG_LEVEL` più alto non viene scritto.
+
 ## Quali dati sono manuali e quali importati
 
 | Dato | Come si compila | Cosa fa l'import |
@@ -131,20 +170,12 @@ proteggerli sono in `docs/features/8910-modello-dati-unico-classificazioni-acces
 
 ## «Accessibile» non è un campo, è una conseguenza
 
-Decisione presa con il cliente nella call del 2 novembre 2026 e confermata il 3 (oc:8910).
-**Non è ancora implementata**: nel codice non esiste nessuna derivazione di «accessibile», e
-chi la cerca non la trova.
+Decisione presa con il cliente nella call del 2 novembre 2026 e confermata il 3 (oc:8910): niente
+interruttore sì/no. Da oc:9216 la conseguenza è un'attività che si accende e si spegne da sé: vedi
+[«Sentieri accessibili» e «Sentieri per tutti»](#sentieri-accessibili-e-sentieri-per-tutti-seguono-i-dati-oc9216).
 
-- **Niente interruttore sì/no.** Il cliente lo aveva chiesto; Alessio Piccioli ha risposto
-  «basta che se c'è un solo elemento è sì, se non ce n'è neanche uno è no». Un sentiero è
-  accessibile se almeno uno dei dati di inclusività è valorizzato. Resta da decidere quali dei
-  sette elementi contano — i tre interi, i due testi, i due tassonomie — e se uno zero conta
-  come valorizzato: `forestas_inclusivity_digital` parte da 0, quindi zero è un valore legittimo
-  e non un campo vuoto.
 - **Il tab resta visibile anche quando è tutto spento**, perché si veda che la classificazione è
   in corso: oggi sono due sentieri su trecento ad averla.
-- **Come conseguenza, quando un sentiero avrà almeno una disabilità accolta, l'attività
-  «percorsi accessibili» dovrà accendersi da sé.** È segnata come desiderabile, non obbligatoria.
 
 ### Nova e sito pubblico si comportano diversamente, e va bene così
 

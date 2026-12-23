@@ -56,7 +56,7 @@ it("dà alle due attività di Forestas i nomi concordati, con l'inglese di prima
 
     $this->artisan('sardegnasentieri:configure-taxonomy-terms')->assertSuccessful();
 
-    expect($accessible->fresh()->getTranslations('name'))->toBe(['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'])
+    expect($accessible->fresh()->getTranslations('name'))->toBe(['it' => 'Sentieri accessibili', 'en' => 'Accessible trails'])
         ->and($educational->fresh()->getTranslations('name'))->toBe(['it' => 'Sentieri didattici', 'en' => 'Educational trail']);
 });
 

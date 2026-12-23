@@ -375,6 +375,8 @@ class ConfigureTaxonomyTermsCommand extends Command
         'horse' => 'txn-horse-riding',
         'educational-trails' => 'txn-environmental-education',
         'accessible-trails' => 'txn-disability-motor',
+        // Disegno nostro: lo aggiunge al set `forestas:align-inclusivity-activities` (oc:9216).
+        'trails-for-everyone' => 'txn-trails-for-everyone',
         // Montagna con la vetta in evidenza, scelta allo scrum del 21/12 (oc:9182).
         'high-routes' => 'txn-mountain',
     ];
@@ -384,9 +386,13 @@ class ConfigureTaxonomyTermsCommand extends Command
         'hiking' => ['it' => 'Escursionismo', 'en' => 'Hiking'],
         'mtb' => ['it' => 'Mountain bike', 'en' => 'Mountain bike'],
         'horse' => ['it' => 'Equitazione', 'en' => 'Horse riding'],
-        // I due nomi italiani concordati con Forestas (oc:9105)
-        'accessible-trails' => ['it' => 'Sentieri per tutti', 'en' => 'Accessible trails'],
+        // Il nome italiano è concordato con Forestas: fino a oc:9216 era «Sentieri per tutti»,
+        // che ora è il nome dell'attività `trails-for-everyone`.
+        'accessible-trails' => ['it' => 'Sentieri accessibili', 'en' => 'Accessible trails'],
+        // La crea e la assegna `forestas:align-inclusivity-activities` (oc:9216).
+        'trails-for-everyone' => ['it' => 'Sentieri per tutti', 'en' => 'Trails for everyone'],
         'nordic-walking' => ['it' => 'Nordic Walking', 'en' => 'Nordic walking'],
+        // Nome italiano concordato con Forestas (oc:9105).
         'educational-trails' => ['it' => 'Sentieri didattici', 'en' => 'Educational trail'],
         // La assegna `forestas:assign-high-routes` (oc:9182).
         'high-routes' => ['it' => 'Alte vie', 'en' => 'High routes'],
