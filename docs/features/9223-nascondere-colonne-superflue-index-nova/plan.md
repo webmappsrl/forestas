@@ -1,5 +1,5 @@
 > Ticket: oc:9223
-> Stato: approvato il 2026-12-23
+> Stato: seguito senza divergenze
 
 # Piano — colonne delle index di EC Tracce, EC POI, Layer ed Enti
 
