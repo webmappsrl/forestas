@@ -31,7 +31,8 @@ scrive l'import, quali dati sono manuali e quali importati, come si calcola l'in
   nel comando e, quando l'import crea l'attività, dalla mappa di riserva `ICON_FALLBACK_MAP` del
   service. Le tre icone `txn-disability-*` devono essere nel set di icone dell'ambiente, lo stesso
   che usano Nova e l'App: su dev e UAT ci sono (09/12), su un ambiente nuovo arrivano con la messa
-  in opera di oc:8969.
+  in opera di oc:8969. `txn-disability-motor` la aggiunge anche
+  `forestas:align-inclusivity-activities`, se manca (oc:9216).
 - Il reset (`resetData()`) cancella anche le relazioni di tracce e POI in `taxonomy_termables`, ma
   non la tassonomia: il pivot polimorfo non ha chiave esterna, e con `RESTART IDENTITY` le righe
   vecchie si attaccherebbero ai sentieri nuovi.
@@ -131,11 +132,8 @@ filtrava i sentieri accessibili.
 - **Le altre strade non la applicano**: import, approvazione nel Catasto, tinker, cambio delle classi
   in `config/forestas.php`, e in Nova collegare o staccare una traccia dalla pagina di un termine o
   di un'attività. La traccia si allinea al suo salvataggio successivo, o rilanciando il command.
-- **Nei rilanci si usa `--skip-home`**: senza, una card «Sentieri per tutti» tolta dalla HOME
-  ricompare.
-- **Se il nome è già giusto al primo lancio** — l'import e `sardegnasentieri:configure-taxonomy-terms`
-  lo scrivono da `ACTIVITY_NAMES` — il command non ripubblica le tracce accessibili che non cambiano
-  attività: per quelle si lancia anche `--republish`.
+- **Quando usare `--skip-home` e `--republish`** dopo un import:
+  [import-sardegna-sentieri-a-mano.md](../howto/import-sardegna-sentieri-a-mano.md).
 - **Il command toglie anche le attività messe a mano** sulle tracce senza i dati: prima si legge
   l'elenco del `--dry-run`. Rinomina `accessible-trails`, crea `trails-for-everyone`, sistema le card
   della HOME (`config_home` ha una copia dei titoli) e riscrive il `config.json`. Se la pubblicazione

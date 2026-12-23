@@ -89,7 +89,7 @@ tabella sopra.
 
 Dentro una stessa tassonomia i termini sono in OR, fra tassonomie diverse in AND: per questo il
 layer dei percorsi accessibili prende tutta la scala, e vale come «ha una difficoltà di
-accessibilità, qualunque sia». Per il layer «accessibile» non è un'attività né un campo a sé: l'attività
+accessibilità, qualunque sia». Per il layer, «accessibile» non è un'attività né un campo a sé: l'attività
 `accessible-trails` ha una regola più larga (oc:9216).
 
 - **l'import scrive le attività**: solo quelle vere, dai termini di `field_tipologia_sentiero`
