@@ -6,6 +6,7 @@ namespace App\Nova;
 
 use App\Nova\Concerns\HasForestasMediaFields;
 use App\Nova\Concerns\HasMirroredRelations;
+use App\Support\ResourceFieldHelp;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
 use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\MorphToMany;
@@ -62,7 +63,7 @@ class EcPoi extends WmNovaEcPoi
             fn ($f) => ! in_array(get_class($f), $relationTypes)
         ));
 
-        return [
+        return ResourceFieldHelp::apply([
             ...$regularFields,
             Tab::group(__('Details'), [
                 Tab::make(__('Info'), $this->getInfoTabFields()),
@@ -71,7 +72,7 @@ class EcPoi extends WmNovaEcPoi
             BelongsToMany::make('Related POIs', 'relatedPois', self::class)->collapsedByDefault(),
             MorphToMany::make(__('Taxonomy Poi Types'), 'taxonomyPoiTypes', TaxonomyPoiType::class)->collapsedByDefault(),
             BelongsToMany::make('EcTracks', 'ecTracks', EcTrack::class)->collapsedByDefault(),
-        ];
+        ], ResourceFieldHelp::poiTexts());
     }
 
     public function getForestasTabFields(): array

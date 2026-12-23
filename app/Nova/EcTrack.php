@@ -13,6 +13,7 @@ use App\Nova\Filters\EcTrackCadastralAreaFilter;
 use App\Services\Import\SardegnaSentieriImportService;
 use App\Services\InclusivityActivitiesService;
 use App\Support\InclusivityScore;
+use App\Support\ResourceFieldHelp;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -67,8 +68,8 @@ class EcTrack extends WmNovaEcTrack
      */
     public const STATUS_TAB = 'Status';
 
-    /** Il campo delle attività nel form, disegnato dal package (`makeLegacyTaxonomyFieldsByTab()`). */
-    private const ACTIVITIES_FIELD = 'legacy_taxonomy_activities';
+    /** Limite dei due testi liberi dell'inclusività: lo usano la validazione e l'help (oc:9162). */
+    public const INCLUSIVITY_TEXT_MAX_LENGTH = 30;
 
     /** Attributo della richiesta con le attività dell'inclusività di prima del salvataggio. */
     private const ACTIVITIES_BEFORE = 'inclusivity_activities_before';
@@ -97,7 +98,7 @@ class EcTrack extends WmNovaEcTrack
         // semplici e resterebbe comunque sopra le sezioni.
         [$regularFields, $properties] = $this->extract($regularFields, __('Properties'));
 
-        return [
+        return ResourceFieldHelp::apply([
             ...$regularFields,
             Tab::group(__('Details'), [
                 Tab::make(__('Forestas'), $this->getForestasTabFields()),
@@ -139,7 +140,7 @@ class EcTrack extends WmNovaEcTrack
                 ->searchable()
                 ->collapsedByDefault(),
             ...$properties,
-        ];
+        ], ResourceFieldHelp::trackTexts());
     }
 
     /**
@@ -176,7 +177,7 @@ class EcTrack extends WmNovaEcTrack
      */
     public function makeTermFieldsByTab(string $default = 'General'): array
     {
-        $byTab = $this->withInclusivityActivitiesHelp(parent::makeTermFieldsByTab($default));
+        $byTab = parent::makeTermFieldsByTab($default);
         $byTab[self::STATUS_TAB] = [
             Heading::make('<h3 class="text-base font-bold">'.e(__('Trail validation')).'</h3>')->asHtml(),
             $this->validationStatusDetailBlock(),
@@ -184,26 +185,6 @@ class EcTrack extends WmNovaEcTrack
             $this->validationNoteField(),
             ...($byTab[self::STATUS_TAB] ?? []),
         ];
-
-        return $byTab;
-    }
-
-    /**
-     * Sotto il campo delle attività spiega che due di loro non si scelgono (oc:9216): senza, chi
-     * ne seleziona una su un sentiero senza dati la vede sparire al salvataggio e non sa perché.
-     *
-     * @param  array<string, array<int, Field>>  $byTab
-     * @return array<string, array<int, Field>>
-     */
-    private function withInclusivityActivitiesHelp(array $byTab): array
-    {
-        foreach ($byTab as $fields) {
-            foreach ($fields as $field) {
-                if ($field->attribute === self::ACTIVITIES_FIELD && $field->showOnUpdate) {
-                    $field->help(__('Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.'));
-                }
-            }
-        }
 
         return $byTab;
     }
@@ -317,8 +298,7 @@ class EcTrack extends WmNovaEcTrack
             Heading::make('<h3 class="text-base font-bold">'.e(__('Notice')).'</h3>')->asHtml()->hideFromIndex(),
             Boolean::make(__('Publish notice'), self::NOTICE_FLAG)->hideFromIndex(),
             NovaTabTranslatable::make([
-                Textarea::make(__('Notice message'), self::NOTICE_MESSAGE)
-                    ->help(__('Without an Italian message the notice is not shown on the website.')),
+                Textarea::make(__('Notice message'), self::NOTICE_MESSAGE),
             ])->hideFromIndex(),
             Text::make(__('Notice date'), self::NOTICE_DATE)
                 ->readonly()
@@ -357,8 +337,8 @@ class EcTrack extends WmNovaEcTrack
                 $this->inclusivityField(__('Physical inclusivity'), 'forestas_inclusivity_physical', 'physical'),
                 $this->inclusivityField(__('Aids inclusivity'), 'forestas_inclusivity_aids', 'aids'),
                 $this->inclusivityField(__('Digital inclusivity'), 'forestas_inclusivity_digital', 'digital'),
-                Text::make(__('Independent use'), 'properties->forestas->inclusivity_independent_use')->rules('nullable', 'max:30')->hideFromIndex(),
-                Text::make(__('Assistance availability'), 'properties->forestas->inclusivity_assistance')->rules('nullable', 'max:30')->hideFromIndex(),
+                Text::make(__('Independent use'), 'properties->forestas->inclusivity_independent_use')->rules('nullable', 'max:'.self::INCLUSIVITY_TEXT_MAX_LENGTH)->hideFromIndex(),
+                Text::make(__('Assistance availability'), 'properties->forestas->inclusivity_assistance')->rules('nullable', 'max:'.self::INCLUSIVITY_TEXT_MAX_LENGTH)->hideFromIndex(),
                 // Derivati, non scritti da nessuno: si calcolano dai tre valori sopra.
                 Text::make(__('Inclusivity score'), fn () => $this->inclusivity()['score'] ?? null)->onlyOnDetail(),
                 Text::make(__('Inclusivity class'), fn () => $this->inclusivity()['class'] ?? null)->onlyOnDetail(),
@@ -480,8 +460,7 @@ class EcTrack extends WmNovaEcTrack
             ->nullable()
             ->onlyOnForms()
             ->resolveUsing(fn () => null)
-            ->fillUsing(fn () => null)
-            ->help(__('Why the status changed: it stays in the history, with your name and the date.'));
+            ->fillUsing(fn () => null);
     }
 
     /**

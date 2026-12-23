@@ -196,7 +196,7 @@ it('non pubblica se la scelta a mano viene annullata dalla regola', function () 
     Bus::assertNotDispatched(DispatcherAppPbfsDebouncedJob::class);
 });
 
-it('spiega sotto il campo che le due attività si assegnano da sole', function (string $locale, string $expected) {
+it('spiega sotto il campo che alcune attività si assegnano da sole', function (string $locale, string $expected) {
     app()->setLocale($locale);
     $help = null;
     foreach ((new EcTrackResource(inclusivityNovaTrack()))->fields(NovaRequest::create('/nova-api/ec-tracks', 'GET')) as $field) {
@@ -214,6 +214,6 @@ it('spiega sotto il campo che le due attività si assegnano da sole', function (
 
     expect($help)->toBe($expected);
 })->with([
-    ['it', '«Sentieri accessibili» e «Sentieri per tutti» si assegnano da sole in base ai dati del tab Inclusività.'],
-    ['en', 'Accessible trails and Trails for everyone are assigned automatically from the data in the Inclusivity tab.'],
+    ['it', 'Le attività che si possono fare su questo percorso. Si vedono su sito, PDF, app e webapp. Alcune si assegnano da sole dai dati del tab Inclusività.'],
+    ['en', 'The activities people can do on this route. Shown on website, PDF, app and webapp. Some are assigned from the data in the Inclusivity tab.'],
 ]);
