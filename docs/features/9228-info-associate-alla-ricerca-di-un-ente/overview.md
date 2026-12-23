@@ -160,4 +160,6 @@ Tutti in forestas; niente in `wm-package`, `wp-forestas` e `wp-package`:
 - `app/Models/EcTrack.php`, `Ente.php`
 - `app/Providers/AppServiceProvider.php`
 - `tests/TestCase.php`, `tests/Feature/Entes/`, `tests/Feature/Nova/EnteTrackRolesFieldsTest.php`
-- `docs/howto/rigenerare-la-ricerca-per-ente.md`, `deploy-automatico.md`, `import-sardegna-sentieri-a-mano.md`
+- `docs/howto/rigenerare-la-ricerca-per-ente.md`, `deploy-automatico.md`
+- `docs/knowledge/9228-info-associate-alla-ricerca-di-un-ente.md`, `dettaglio-del-poi-dati-forestas.md`
+- `CLAUDE.md`

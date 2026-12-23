@@ -83,8 +83,9 @@ Nessuno.
   subito prima di salvare, quindi il file più vecchio resterebbe solo se il suo salvataggio durasse più di
   un'intera generazione.
 - **Un import che porta solo enti non aggiorna la ricerca**: li salva senza eventi e non lancia la
-  rigenerazione finale. Scartato: aggiungerla all'import, che è deprecato e non si modifica. Lo dicono la
-  procedura di [R9](overview.md#r9) e quella dell'import a mano.
+  rigenerazione finale. Scartato: aggiungerla all'import, che è deprecato e non si modifica. Lo dice
+  la procedura di [R9](overview.md#r9). La procedura e la regola dell'import non si toccano, per scelta del
+  dev: l'import è già avvenuto.
 - **Allowlist degli identificatori**: aggiunta la parola `ruolo` in `claude-marketplace`
   (`plugins/wm-skills/scripts/data/identifier-allowlist.txt`), perché è una colonna già in produzione. È
   una modifica in un altro repo, da committare lì.
