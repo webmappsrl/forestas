@@ -8,7 +8,8 @@
 posizione fra le altre rotte dei POI. Il package carica sempre `Wm\WmPackage\Models\EcPoi`
 (`EditorialContentController`), quindi lo shard non ha altro punto in cui aggiungere i suoi dati. Le
 altre rotte (`{id}.geojson`, download, `api/v2/ec/poi/{id}`) e `pois.geojson` restano del package e
-portano il `forestas` salvato.
+portano il `forestas` salvato; in `pois.geojson` lo shard aggiunge solo gli enti al testo di ricerca, vedi
+[9228-info-associate-alla-ricerca-di-un-ente.md](9228-info-associate-alla-ricerca-di-un-ente.md).
 
 La risposta parte da `getGeojson()` del package e aggiunge `name`, `taxonomies` (stessa forma di
 `pois.geojson`) e `properties.forestas` costruito in uscita da `App\Support\ForestasPoiDetail`; toglie
@@ -20,10 +21,9 @@ perché l'id dello shard cambia a ogni `--reset` (fino a oc:9139, su dev e UAT o
 `properties.out_source_feature_id`, la chiave del package (i POI più vecchi in
 `properties.sardegnasentieri_id`), e da oc:8959 anche in `properties.forestas.sardegnasentieri_id`:
 - nel dettaglio, `ForestasPoiDetail` lo legge da `out_source_feature_id`, o dal vecchio nome;
-- in `pois.geojson`, che il package scrive con il `forestas` salvato così com'è e senza un punto in
-  cui lo shard possa aggiungere dati, arriva dal `forestas` salvato, quindi solo dopo che l'import
-  ha riscritto il POI (`sardegnasentieri:import --force` o `--reset`, lanciato a mano). Lì
-  esce anche `out_source_feature_id`, fuori da `forestas`, perché il package mette nel file tutte le
+- in `pois.geojson`, che il package scrive con il `forestas` salvato così com'è, arriva da lì, quindi
+  solo dopo che l'import ha riscritto il POI (`sardegnasentieri:import --force` o `--reset`, lanciato a
+  mano). Lì esce anche `out_source_feature_id`, fuori da `forestas`, perché il package mette nel file tutte le
   `properties` del POI.
 
 ```json
