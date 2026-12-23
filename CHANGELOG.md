@@ -1,5 +1,22 @@
 # Changelog
 
+## [1.8.0](https://github.com/webmappsrl/forestas/compare/v1.7.0...v1.8.0) (2026-12-23)
+
+
+### Features
+
+* **oc:9160:** il codice del sentiero esce dai titoli e il ref segue il registro ([#147](https://github.com/webmappsrl/forestas/issues/147)) ([e65bf2a](https://github.com/webmappsrl/forestas/commit/e65bf2a0bceed6758bff3d32251e326e8ae889eb))
+* **oc:9162:** testi guida sotto i campi di tracce, POI ed enti ([#150](https://github.com/webmappsrl/forestas/issues/150)) ([2efbd42](https://github.com/webmappsrl/forestas/commit/2efbd423353ab00d7c08603ab4bade27ba895418))
+* **oc:9216:** «Sentieri accessibili» e «Sentieri per tutti» seguono i dati di inclusività ([#144](https://github.com/webmappsrl/forestas/issues/144)) ([e83f59c](https://github.com/webmappsrl/forestas/commit/e83f59cbfa88b4cbd88b31b729ee5c3bdc8e8d89))
+* **oc:9216:** il command mette il logo sulla card «Sentieri per tutti» ([#146](https://github.com/webmappsrl/forestas/issues/146)) ([e8bea80](https://github.com/webmappsrl/forestas/commit/e8bea801955ddda71cc2bdd815e2e64fd90ee429))
+* **oc:9223:** solo le colonne utili nelle index di EC Tracce, EC POI, Layer ed Enti ([#148](https://github.com/webmappsrl/forestas/issues/148)) ([4ca0fad](https://github.com/webmappsrl/forestas/commit/4ca0fadf75ff8073e92e648fced0f7dc859d792a))
+* **oc:9228:** cercando un ente escono i percorsi che gestisce e i POI collegati ([#149](https://github.com/webmappsrl/forestas/issues/149)) ([20542de](https://github.com/webmappsrl/forestas/commit/20542de1f1521dfce03b85af6b7f3ed8d48b9d91))
+
+
+### Miscellaneous Chores
+
+* **oc:9215:** aggiornato wp-forestas a main (parte da vedere delle foto, Elenco | Mappa, news ed eventi) ([#151](https://github.com/webmappsrl/forestas/issues/151)) ([ab3de11](https://github.com/webmappsrl/forestas/commit/ab3de11f050782ced4435553c442feeeb26d07c9))
+
 ## [1.7.0](https://github.com/webmappsrl/forestas/compare/v1.6.0...v1.7.0) (2026-12-22)
 
 
