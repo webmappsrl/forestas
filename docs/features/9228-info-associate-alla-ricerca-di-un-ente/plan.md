@@ -1,5 +1,5 @@
 > Ticket: oc:9228
-> Stato: approvato il 2026-12-23
+> Stato: seguito, con divergenze annotate in notes.md per 3 task
 
 # Info associate alla ricerca di un ente — piano
 
