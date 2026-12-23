@@ -5,7 +5,30 @@
 
 ## Modifiche ai requisiti
 
-- **2026-12-23 — [R11](overview.md#r11): gli help vanno anche su `EcPoi` ed `Ente`.** L'overview li lasciava invariati; il dev chiarisce che voleva tutte e tre le schede. `wm-package` resta intatto. I requisiti sui testi (significato, dove si vede, limite, 160 caratteri, italiano e inglese) valgono anche per loro.
+### 2026-12-23 — Gli help vanno anche su POI ed enti
+- **Requisito:** [R1](overview.md#r1)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** il dev chiarisce che voleva tutte e tre le schede. I requisiti sui testi valgono anche per loro, e cambia di conseguenza l'out of scope.
+- **Scartato:** fare POI ed enti in un ticket a parte, dopo la revisione di Forestas.
+- **Testo nuovo:**
+  > Nei form di modifica di `EcTrack`, `EcPoi` ed `Ente` ogni campo che si può compilare ha un help, comprese le classificazioni configurate oggi e i campi definiti in `wm-package`.
+
+### 2026-12-23 — POI ed enti escono da ciò che resta com'è
+- **Requisito:** [R11](overview.md#r11)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** segue da [R1](overview.md#r1): `wm-package` resta intatto.
+- **Testo nuovo:**
+  > `wm-package` non si modifica, e gli help degli altri shard restano come sono. Sui POI «Mostra immagine sulla mappa» e «Globale» tengono l'help del package.
+
+### 2026-12-23 — Niente che possa cambiare da Nova o nei dati
+- **Requisito:** [R15](overview.md#r15)
+- **Effetto:** aggiunto
+- **Decide:** dev
+- **Perché:** lo chiede il dev rileggendo i testi: quello di «App» diceva che Forestas ne ha una sola, e domani può averne un'altra.
+- **Testo nuovo:**
+  > Un help non dà per scontato un dato che si può cambiare da Nova o nel database: quante app ci sono, elenchi di valori, nomi dei termini.
 
 ## Divergenze dal piano, task per task
 
@@ -13,8 +36,8 @@
 - **Task 2:** nei test la famiglia dell'attività primaria si accende con `PrimaryActivityTaxonomyInstaller`, perché `createQuietly` salta l'observer dell'app.
 - **Task 4:** i test di POI ed enti sono stati lanciati la prima volta con il codice già scritto, senza vederli fallire prima.
 - **Task 3:** il form in inglese non è stato aperto nel browser; i testi inglesi li controllano i test.
-
 - **Task 1 e 4, testi:** la review ha corretto 20 testi delle tabelle del piano, che dicevano cose incomplete o false. Fanno fede quelli in `app/Support/ResourceFieldHelp.php`. I principali: la nota di percorribilità è pubblica; le due note si salvano solo se cambia anche lo stato; stati e inclusività non si vedono per gli itinerari; sulla card comuni e complessi forestali escono come «Altre Pubbliche Istituzioni».
+- **Merge di `develop` (oc:9160):** `ref` è diventato in sola lettura e «Codice catastale» esce dal registro. I due help sono stati riscritti.
 
 ## Bug trovati
 
@@ -26,8 +49,6 @@
 - **2026-12-23 — Testi nel codice (`lang/*.json`).** Decide il dev: se Forestas li vuole cambiare, li chiede. **Scartato:** usare la `description` delle famiglie in Nova, che coprirebbe solo le classificazioni e andrebbe caricata su ogni ambiente.
 - **2026-12-23 — «Tipo di validazione» è «Stato» sotto «Validazione».** È la lettura più probabile secondo il dev, non una certezza.
 - **2026-12-23 — Nessun tag aggiunto al ticket.** Decide il dev.
-
-- **2026-12-23 — Un help non dà per scontato un dato che cambia da Nova o nel database** (quante app ci sono, elenchi di valori, nomi dei termini): decide il dev. Restano i punti in cui un valore si vede, che cambiano solo con un rilascio. Tolte così le sigle delle scale CAI e dei gradi di accessibilità.
 
 ## Follow-up
 

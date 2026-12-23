@@ -1,5 +1,5 @@
 > Ticket: oc:9162
-> Stato: approvato il 2026-12-23
+> Stato: seguito, con 6 divergenze annotate in notes.md
 
 # Testi guida sotto i campi del sentiero — piano di implementazione
 
