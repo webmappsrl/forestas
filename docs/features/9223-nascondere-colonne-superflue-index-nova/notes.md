@@ -42,8 +42,13 @@ Nessuna.
 - **«Aggiornato il» mostra la data dell'ultima modifica in Drupal**, non in forestas: legge
   `properties->forestas->updated_at`, che scrive solo l'import. Una modifica fatta in Nova non la
   cambia. Era così anche prima di questo ticket.
-- **Codice si vede ma non si cerca:** la ricerca di EC Tracce ed EC POI guarda solo ID e Name. Il
-  ticket chiede di non cambiare la ricerca.
+- **In EC Tracce «Codice» mostra il codice di Drupal, non quello del registro.** Con oc:9160, entrato
+  in `develop` lo stesso giorno, il codice ufficiale è il `ref`, copiato dal registro: esce dai titoli
+  ed è quello che trova la ricerca. «Codice» legge invece `forestas_registry_code`, che secondo
+  l'overview di oc:9160 è diverso dal registro in 16 tracce. La colonna segue il ticket; da decidere
+  se deve mostrare il `ref`.
+- **In EC POI Codice si vede ma non si cerca:** la ricerca guarda solo ID e Name, e il ticket chiede di
+  non cambiarla.
 - **I sentieri creati in Nova avranno Codice e Data di rilievo vuoti:** in Nova i due campi sono in
   sola lettura e li scrive solo l'import. Nel database locale sono vuoti su tutti i 779 sentieri; UAT e
   produzione non sono stati controllati.
