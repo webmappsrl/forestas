@@ -62,3 +62,6 @@ Il comando accoda i job e ritorna subito: quando finisce, l'import è appena com
    possono restare pubblicate con il nome vecchio.
 4. **Ripulisci titoli e `ref`** con `forestas:clean-track-titles`, dopo il ricalcolo delle anomalie del
    punto 1: [pulire-i-titoli-delle-tracce.md](pulire-i-titoli-delle-tracce.md).
+5. **Se l'import ha portato solo enti**, rigenera la ricerca:
+   [rigenerare-la-ricerca-per-ente.md](rigenerare-la-ricerca-per-ente.md). Un ente rinominato o sparito da
+   Drupal altrimenti resta com'era nella ricerca di percorsi e POI.

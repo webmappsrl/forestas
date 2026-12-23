@@ -131,6 +131,10 @@ dice dopo il deploy.
   senza nessun segnale. Da oc:9139 nessun import parte da solo, quindi i file della `v1` non
   nascono senza un intervento: dopo ogni deploy che introduce una versione nuova si lancia una
   volta l'Action Nova «Update Tracks on AWS» sulla lista delle EC Tracce.
+- **Il primo deploy della ricerca per ente (oc:9228)**, su ogni server, **subito dopo il deploy**:
+  reindicizzare i percorsi, riscrivere `pois.geojson` e rinnovare la copia dei POI sul sito, in
+  [rigenerare-la-ricerca-per-ente.md](rigenerare-la-ricerca-per-ente.md). Senza, la ricerca di un ente
+  dà solo i percorsi salvati in Nova dopo il deploy.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
   1. scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato da
      `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Lo legge ogni

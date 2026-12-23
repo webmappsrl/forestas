@@ -7,7 +7,10 @@ use App\Http\Controllers\Api\Sus\SusTestDecisionController;
 use App\Models\EcPoi;
 use App\Models\EcTrack;
 use App\Models\Ente;
+use App\Models\Enteable;
 use App\Models\RegistroCatastaleRow;
+use App\Observers\EnteableObserver;
+use App\Observers\EnteObserver;
 use App\Observers\RelatedTrackCardObserver;
 use App\Observers\RelatedTrackMediaObserver;
 use App\Observers\RelatedTrackRouteTypeObserver;
@@ -16,6 +19,7 @@ use App\Policies\EcTrackPolicy;
 use App\Policies\EntePolicy;
 use App\Policies\RegistroCatastaleRowPolicy;
 use App\Search\EnteSearchIndex;
+use App\Services\ForestasStorageService;
 use App\Services\Import\Source\SardegnaSentieriDatabaseSource;
 use App\Services\Import\Source\SardegnaSentieriSource;
 use App\Services\RegistroCatastale\AnomalyTypes\LinkOrfano;
@@ -52,6 +56,7 @@ use Wm\WmPackage\Policies\EcPoiPolicy;
 use Wm\WmPackage\Policies\PermissionPolicy;
 use Wm\WmPackage\Policies\RolePolicy;
 use Wm\WmPackage\Policies\TilePolicy;
+use Wm\WmPackage\Services\StorageService;
 use Wm\WmPackage\TrailRegistry\Events\WalkabilityChanged;
 use Wm\WmPackage\TrailRegistry\Schema\ApplicationSchema;
 use Wm\WmPackage\TrailRegistry\TrailRegistryClasses;
@@ -65,6 +70,9 @@ class AppServiceProvider extends ServiceProvider
     {
         // Da dove l'import di Sardegna Sentieri legge i dati (oc:8900).
         $this->app->bind(SardegnaSentieriSource::class, SardegnaSentieriDatabaseSource::class);
+
+        // Gli enti nella ricerca dei POI (oc:9228): si aggiungono quando il package salva pois.geojson.
+        $this->app->bind(StorageService::class, ForestasStorageService::class);
 
         // oc:8333 — la documentazione vive su /docs/api/sus e non sul default
         // /docs/api: il branch SUS e' una delle integrazioni del Catasto, e il
@@ -172,6 +180,10 @@ class AppServiceProvider extends ServiceProvider
 
         // Il `ref` della traccia segue il registro del Catasto (oc:9160).
         TrailRegistryClasses::code()::observe(TrailRegistryCodeObserver::class);
+
+        // La ricerca di percorsi e POI segue gli enti gestori e i loro nomi (oc:9228).
+        Enteable::observe(EnteableObserver::class);
+        Ente::observe(EnteObserver::class);
 
         // Dettaglio del POI di Forestas (oc:8959): sostituisce la rotta del package con lo stesso
         // URI e nome. Registrata qui, dopo il package: la rotta registrata per ultima vince, e
