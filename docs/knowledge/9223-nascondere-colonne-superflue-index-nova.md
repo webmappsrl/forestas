@@ -13,6 +13,9 @@ Le index Nova di `EcTrack`, `EcPoi`, `Layer` ed `Ente` mostrano solo le colonne 
 - **Una colonna si indica con l'attribute del campo**, per esempio `properties->forestas->codice`. Un
   campo traducibile si indica con l'attribute che contiene, come `name`. Una classe, come
   `LayerFeatures::class`, prende tutti i campi di quella classe.
+- **In EC Tracce «Codice» è il `ref`**, la copia del codice del registro ([catasto-sentieri.md](catasto-sentieri.md)):
+  è lo stesso che trova la ricerca della index. Il codice arrivato da Drupal,
+  `forestas_registry_code`, si vede nella detail view.
 - **`hideFromIndex()` vince sull'elenco**: un campo che Nova esclude dalla index non compare anche se è
   elencato.
 - **Le stesse colonne valgono nelle relazioni**, per esempio i sentieri dentro un ente. In più restano
@@ -31,6 +34,8 @@ Quando si cambia l'elenco va cambiato anche
   molte vuote o uguali su ogni riga.
 - **Le colonne si scelgono in `indexFields()`** (oc:9223), fra quelle che Nova ha già preparato: il
   numero di query resta quello di prima.
+- **Il `ref` e non il codice completo del registro** (oc:9223): non costa una query per riga, e il
+  codice che si legge nella lista è quello che si può cercare.
 - **Le stesse colonne anche nelle relazioni** (oc:9223): anche lì serve riconoscere l'elemento, e due
   elenchi per la stessa Resource andrebbero mantenuti separati.
 
@@ -41,5 +46,7 @@ Quando si cambia l'elenco va cambiato anche
   campi si costruiscono tre volte invece di due, e su 10 righe EC Tracce passava da 850 a 1240 query
   (database locale, 23/12/2026). In più faceva sparire
   «Ruolo» dagli «Enti» di un sentiero, se dall'elenco mancavano le relazioni.
+- **«Codice» da `forestas_registry_code`** (oc:9223, superato nella review): 17 tracce mostravano un
+  codice diverso da quello del registro, e un sentiero creato dopo l'import lo aveva vuoto.
 - **`hideFromIndex()` sui singoli campi** (oc:9223, scartato): ogni campo aggiunto dal package sarebbe
   tornato nella index.

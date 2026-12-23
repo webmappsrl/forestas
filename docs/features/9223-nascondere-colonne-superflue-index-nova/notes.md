@@ -5,7 +5,20 @@
 
 ## Modifiche ai requisiti
 
-Nessuna.
+### 2026-12-23 — In EC Tracce «Codice» mostra il codice del registro
+
+- **Requisito:** [R1](overview.md#r1)
+- **Effetto:** modificato
+- **Decide:** dev, nella review
+- **Perché:** da oc:9160 il codice di un sentiero è quello del registro, e il `ref` lo segue da solo. La
+  colonna leggeva `forestas_registry_code`, arrivato da Drupal: nel database locale, su 617 tracce, 17
+  avevano un codice diverso da quello del registro (la 197 e la 564 mostravano entrambe «G-511») e 494
+  non si trovavano cercando il codice mostrato. Un sentiero creato dopo l'import aveva la colonna vuota.
+- **Scartato:** il codice completo, `Z-SS-G-602E`, letto dal registro: servirebbe una query in più per
+  riga ([R9](overview.md#r9)) e la ricerca della index non lo trova.
+- **Testo nuovo:**
+  > La index di `EcTrack` mostra, in ordine: ID, Name, Codice, Stato, Data di rilievo, Aggiornato il.
+  > Codice è il `ref`, cioè area e numero del codice che il sentiero ha nel registro del Catasto.
 
 ## Divergenze dal piano, task per task
 
@@ -47,12 +60,15 @@ Nessuna.
   in `develop` lo stesso giorno, il codice ufficiale è il `ref`, copiato dal registro: esce dai titoli
   ed è quello che trova la ricerca. «Codice» legge invece `forestas_registry_code`, che secondo
   l'overview di oc:9160 è diverso dal registro in 16 tracce. La colonna segue il ticket; da decidere
-  se deve mostrare il `ref`.
+  se deve mostrare il `ref`. **Superato il 2026-12-23:** la colonna mostra il `ref`, vedi
+  [Modifiche ai requisiti](#modifiche-ai-requisiti).
 - **In EC POI Codice si vede ma non si cerca:** la ricerca guarda solo ID e Name, e il ticket chiede di
   non cambiarla.
 - **I sentieri creati in Nova avranno Codice e Data di rilievo vuoti:** in Nova i due campi sono in
   sola lettura e li scrive solo l'import. Nel database locale sono vuoti su tutti i 779 sentieri; UAT e
-  produzione non sono stati controllati.
+  produzione non sono stati controllati. **Superato in parte il 2026-12-23:** Codice ora è il `ref`, che
+  un sentiero nuovo riceve con il codice del registro; resta vera per Data di rilievo. In un altro
+  database locale i due campi erano pieni su 617 e 204 tracce di 777.
 - **Una regola di `wm-package` consiglia `fieldsForIndex()`** (`.claude/rules/nova.md`, oc:8571) per
   togliere dalla index le colonne del tab DEM. Funziona, ma fa costruire i campi una volta in più per
   riga: da valutare nel package, fuori da questo ticket.

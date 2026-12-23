@@ -26,7 +26,7 @@ uses(RefreshDatabase::class);
 
 /** Le colonne attese; un campo traducibile è indicato con l'attribute che contiene. */
 const INDEX_COLUMNS = [
-    'ec-tracks' => ['id', 'name', 'forestas_registry_code', 'validation_status', 'forestas_survey_date', 'properties->forestas->updated_at'],
+    'ec-tracks' => ['id', 'name', 'properties->ref', 'validation_status', 'forestas_survey_date', 'properties->forestas->updated_at'],
     'ec-pois' => ['id', 'name', 'properties->forestas->codice', 'properties->forestas->updated_at'],
     'layers' => ['id', 'In Home', 'name', 'rank', 'default', 'layer-features', 'layer-features'],
     'entes' => ['id', 'name', 'tipo_ente'],
@@ -35,7 +35,7 @@ const INDEX_COLUMNS = [
 /** I campi tolti dalle index, che devono restare nella detail view. */
 const HIDDEN_FROM_INDEX = [
     'ec-tracks' => [
-        'app', 'user', 'properties->sardegnasentieri_id', 'properties->forestas->source_id',
+        'forestas_registry_code', 'app', 'user', 'properties->sardegnasentieri_id', 'properties->forestas->source_id',
         'properties->forestas->url', 'properties->forestas->created_at', 'properties->dem_data->round_trip',
         'properties->dem_data->duration_forward_bike', 'properties->dem_data->duration_backward_bike',
         'properties->dem_data->duration_forward_hiking', 'properties->dem_data->duration_backward_hiking',
@@ -93,6 +93,17 @@ it('shows only the chosen columns, in the chosen order', function (string $resou
 
     expect(indexColumnKeys($fields))->toBe(INDEX_COLUMNS[$resource]);
 })->with(array_keys(INDEX_COLUMNS));
+
+it('shows the code of the registry and not the one from Drupal', function () {
+    DB::table('ec_tracks')->where('id', $this->track->id)->update([
+        'forestas_registry_code' => 'G-511',
+        'properties' => json_encode(['ref' => 'T-511']),
+    ]);
+
+    $fields = collect($this->getJson('/nova-api/ec-tracks')->assertOk()->json('resources.0.fields'));
+
+    expect($fields->where('name', 'Codice')->pluck('value')->all())->toBe(['T-511']);
+});
 
 it('keeps the hidden fields in the detail view', function (string $resource) {
     // La detail view del sentiero chiede le quote al servizio DEM.

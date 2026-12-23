@@ -23,7 +23,9 @@ Oggi nessuna delle quattro Resource definisce `fieldsForIndex()`: Nova porta sul
 ## Requisiti
 
 - <a id="r1"></a>**R1** — La index di `EcTrack` mostra, in ordine: ID, Name, Codice, Stato, Data di rilievo, Aggiornato il.
+  Codice è il `ref`, cioè area e numero del codice che il sentiero ha nel registro del Catasto.
   - Verifica: [IndexColumnsTest.php](../../../tests/Feature/Nova/IndexColumnsTest.php) › `shows only the chosen columns, in the chosen order`
+  - Verifica: [IndexColumnsTest.php](../../../tests/Feature/Nova/IndexColumnsTest.php) › `shows the code of the registry and not the one from Drupal`
 - <a id="r2"></a>**R2** — La index di `EcPoi` mostra, in ordine: ID, Name, Codice, Aggiornato il.
   - Verifica: [IndexColumnsTest.php](../../../tests/Feature/Nova/IndexColumnsTest.php) › `shows only the chosen columns, in the chosen order`
 - <a id="r3"></a>**R3** — La index di `Layer` mostra, in ordine: ID, In Home, Name, Rank, Immagine, tracce, pois.
@@ -54,7 +56,7 @@ Oggi nessuna delle quattro Resource definisce `fieldsForIndex()`: Nova porta sul
 ## Out of scope
 
 - Le index delle altre Resource (tassonomie, UGC, Feature Collection).
-- La ricerca per Codice, che si vede nella index ma non si può cercare.
+- La ricerca per Codice in EC POI, dove si vede nella index ma non si può cercare.
 - Il valore mostrato da «Aggiornato il»: vedi i follow-up in [notes.md](notes.md#follow-up).
 
 ## Moduli toccati

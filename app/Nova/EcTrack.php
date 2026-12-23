@@ -99,7 +99,7 @@ class EcTrack extends WmNovaEcTrack
         return [
             'id',
             'name',
-            'forestas_registry_code',
+            'properties->ref',
             'validation_status',
             'forestas_survey_date',
             'properties->forestas->updated_at',
@@ -613,6 +613,9 @@ class EcTrack extends WmNovaEcTrack
     public function getForestasTabFields(): array
     {
         return [
+            // Nella index il codice del registro, che è anche quello che trova la ricerca (oc:9160); il
+            // codice arrivato da Drupal, che può essere diverso, resta nella detail view (oc:9223).
+            Text::make('Codice', 'properties->ref')->onlyOnIndex(),
             Text::make('Codice', 'forestas_registry_code')->readonly(),
             Date::make('Data di rilievo', 'forestas_survey_date')->readonly(),
             Text::make('Sardegna Sentieri ID', 'properties->sardegnasentieri_id')->readonly(),
