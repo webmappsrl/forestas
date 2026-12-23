@@ -144,12 +144,16 @@ filtrava i sentieri accessibili.
   scegliere in Nova, e `txn-disability-motor` di «Sentieri accessibili». Non cambia le icone che ci sono e salva prima una copia `icons-backup-<data>.json`.
   Poi riscrive l'`icons.json` di ogni app, che contiene solo le icone in uso ed è quello che legge il
   frontend. Un set caricato dopo da `/icons-upload` sostituisce tutto: se non ha queste icone, si
-  rilancia il command. I worker di Horizon tengono il set in memoria: dopo si lancia `horizon:terminate`.
-- **L'immagine della card della HOME** di «Sentieri per tutti» si carica in Nova sull'attività.
+  rilancia il command. I worker di Horizon tengono il set in memoria: dopo si lancia
+  `horizon:terminate` nel container `horizon-<app>`, perché da quello PHP non li trova.
+- **Le immagini delle card della HOME**: il command sposta il logo `sentieri-per-tutti-card.png` dalla card
+  di «Sentieri accessibili» a quella nuova, e la prima mostra la foto della sua attività. Un'immagine
+  scelta dalla redazione, sulla card o sull'attività, non si tocca.
 - **Per tornare indietro** non basta il revert del codice. Il command scrive nel log, alla voce
   `forestas:align-inclusivity-activities`, gli id delle tracce che hanno ricevuto e perso ciascuna
   attività, le durate delle righe tolte e il `config_home` di prima. I salvataggi in Nova invece non
-  lasciano traccia. Il log è di livello `info`: con `LOG_LEVEL` più alto non viene scritto.
+  lasciano traccia. Il log è di livello `info`: con `LOG_LEVEL` più alto, com'è su dev e in
+  produzione, si lancia con `docker exec -e LOG_LEVEL=info`, altrimenti non viene scritto.
 
 ## Quali dati sono manuali e quali importati
 

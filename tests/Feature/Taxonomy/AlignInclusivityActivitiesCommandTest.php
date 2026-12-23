@@ -11,10 +11,12 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 use Wm\WmPackage\Jobs\UpdateAppConfigJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
+use Wm\WmPackage\Services\Models\MediaService;
 use Wm\WmPackage\Services\StorageService;
 
 /*
@@ -234,6 +236,23 @@ it('aggiorna le card della HOME di ogni app', function () {
             ->and($home['HOME'][0]['items'][0]['title']['it'])->toBe('Sentieri accessibili');
     }
 });
+
+it('sposta il logo sulla card nuova se «Sentieri accessibili» ha una foto con la miniatura', function (bool $withThumbnail) {
+    $logo = 'https://example.org/media/7/sentieri-per-tutti-card.png';
+    $this->home['HOME'][0]['items'][0]['image_url'] = $logo;
+    DB::table('apps')->where('id', $this->mainApp->id)->update(['config_home' => json_encode($this->home)]);
+    DB::table('media')->insert([
+        'model_type' => $this->accessible->getMorphClass(), 'model_id' => $this->accessible->id, 'uuid' => (string) Str::uuid(),
+        'app_id' => $this->mainApp->id, 'collection_name' => 'default', 'name' => 'foto', 'file_name' => 'foto.jpg', 'mime_type' => 'image/jpeg', 'disk' => 'wmfe',
+        'conversions_disk' => 'wmfe', 'size' => 1, 'geometry' => DB::raw("ST_GeomFromText('POINT Z (9 40 0)', 4326)"), 'manipulations' => '[]', 'custom_properties' => '[]', 'responsive_images' => '[]',
+        'generated_conversions' => json_encode($withThumbnail ? [MediaService::make()->thumbnailConversionName() => true] : []),
+    ]);
+
+    $this->artisan(ALIGN_COMMAND)->assertSuccessful();
+
+    $home = json_decode(DB::table('apps')->where('id', $this->mainApp->id)->value('config_home'), true);
+    expect(array_column($home['HOME'][0]['items'], 'image_url'))->toBe([$withThumbnail ? '' : $logo, $logo]);
+})->with(['con la miniatura' => [true], 'senza la miniatura' => [false]]);
 
 it("aggiorna la data dell'app solo se ne cambia la HOME", function () {
     // Nova confronta `updated_at` per accorgersi che un form aperto prima del lancio è vecchio.

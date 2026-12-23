@@ -39,6 +39,21 @@
   > copia del file. Se il set manca o non si legge, non lo tocca, lascia «Sentieri per tutti» senza icona,
   > completa il resto ed esce con errore.
 
+### 2026-12-23 — Il command mette l'immagine sulla card nuova
+- **Requisito:** [R9](overview.md#r9)
+- **Effetto:** modificato
+- **Decide:** dev
+- **Perché:** provata su dev, la card senza immagine è un riquadro grigio e sembra un errore; il logo
+  «per tutti» restava sulla card degli accessibili.
+- **Scartato:** caricarla a mano in Nova dopo il lancio; aggiungere un file nuovo al repo, perché le due
+  immagini sono già in tutti gli ambienti.
+- **Testo nuovo:**
+  > Nella HOME il command rinomina la card di `accessible-trails` in «Sentieri accessibili» se ha ancora
+  > il titolo vecchio, e le aggiunge accanto la card «Sentieri per tutti» se manca. Il logo «Sardegna
+  > Sentieri per tutti» passa dalla prima alla seconda, e la prima mostra la foto della sua attività; se
+  > quella foto non c'è, il logo resta su tutte e due. Un titolo o un'immagine già scelti dalla redazione
+  > e le altre card non si toccano.
+
 ## Divergenze dal piano, task per task
 
 ### Task 1, la regola accetta il modello dello shard
@@ -91,6 +106,11 @@ Trovato dalla review del ticket, prima del primo commit.
 
 - **2026-12-22 — HOME sovrascritta da un form aperto prima del lancio:** il command scriveva
   `config_home` senza `updated_at`, il dato con cui Nova si accorge che il form è vecchio.
+
+Trovato lanciando il command su dev, dopo la prima PR.
+
+- **2026-12-23 — `horizon:terminate` dal container PHP non fa niente:** Horizon gira in un container suo,
+  e da fuori risponde «No processes to terminate». Corretti messaggio del command e documenti.
 
 ## Decisioni
 

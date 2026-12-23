@@ -21,6 +21,7 @@ use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
 use Wm\WmPackage\Services\AppIconsService;
+use Wm\WmPackage\Services\Models\MediaService;
 use Wm\WmPackage\TrailRegistry\Services\PrimaryActivityTaxonomyInstaller;
 
 /**
@@ -93,7 +94,7 @@ class AlignInclusivityActivitiesCommand extends Command implements Isolatable
         try {
             $added = $iconSet->addMissing();
             if ($added !== []) {
-                $this->warn('Icone aggiunte al set. Horizon tiene in memoria quello di prima: va riavviato con horizon:terminate.');
+                $this->warn('Icone aggiunte al set. Horizon tiene in memoria quello di prima: va riavviato lanciando horizon:terminate nel suo container.');
             }
             $iconsReady = true;
         } catch (Throwable $e) {
@@ -175,18 +176,39 @@ class AlignInclusivityActivitiesCommand extends Command implements Isolatable
     private function homeChanges(): array
     {
         $homes = [];
+        $withImage = $this->activitiesWithImage();
         foreach (DB::table('apps')->orderBy('id')->pluck('config_home', 'id') as $appId => $raw) {
             $home = is_string($raw) ? json_decode($raw, true) : null;
             if (! is_array($home)) {
                 continue;
             }
-            $updated = InclusivityHomeCards::apply($home);
+            $updated = InclusivityHomeCards::apply($home, $withImage);
             if ($updated !== $home) {
                 $homes[(int) $appId] = ['old' => $raw, 'new' => json_encode($updated, JSON_THROW_ON_ERROR)];
             }
         }
 
         return $homes;
+    }
+
+    /**
+     * Le attività con un'immagine che la HOME sa mostrare: come `HomeTaxonomyImageResolver`, conta
+     * solo se la miniatura è già stata generata.
+     *
+     * @return list<string>
+     */
+    private function activitiesWithImage(): array
+    {
+        $conversion = MediaService::make()->thumbnailConversionName();
+
+        return TaxonomyActivity::query()
+            ->whereIn('identifier', InclusivityActivities::identifiers())
+            ->with('media')
+            ->get()
+            ->filter(fn (TaxonomyActivity $activity) => $activity->getFirstMedia('default')?->hasGeneratedConversion($conversion) === true)
+            ->map(fn (TaxonomyActivity $activity) => (string) $activity->identifier)
+            ->values()
+            ->all();
     }
 
     /**
