@@ -86,7 +86,9 @@ Il cliente la chiede come filtro, «tutti i percorsi che oltrepassano i 1000 m»
 si è deciso di assegnarla con un command.
 
 - **L'attività è `high-routes`**, «Alte vie» / «High routes», con l'icona `txn-mountain`: nomi e
-  icona stanno in `ACTIVITY_NAMES` e `ACTIVITY_ICONS`, come quelli delle altre attività.
+  icona stanno in `ACTIVITY_NAMES` e `ACTIVITY_ICONS`, come quelli delle altre attività. L'icona del
+  comando vale solo se manca: su dev, UAT e produzione dal 28/12/2026 ha `txn-activity-high-routes`,
+  scelta in Nova come per altre sei attività, con i disegni del vecchio sito (oc:9237).
 - **La assegna una volta `forestas:assign-high-routes`**, con una regola fissa: tipo di percorso
   Sentiero e `properties.dem_data.ele_max` maggiore di 1000. Itinerari e cammini restano fuori.
   Aggiunge e non toglie: non tocca le altre
