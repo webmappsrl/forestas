@@ -187,7 +187,7 @@
     "The name of the point of interest. It is the title on website, PDF, app and webapp, and the search finds it.": "The name of the point of interest. It is the title on website, PDF, app and webapp, and the search finds it.",
     "The Nova user who owns the point of interest.": "The Nova user who owns the point of interest.",
     "The position on the map. Municipalities, areas and nearby routes are worked out from it.": "The position on the map. Municipalities, areas and nearby routes are worked out from it.",
-    "What is at this point. Shown on website, PDF, app and webapp; with several types the PDF shows only the first one.": "What is at this point. Shown on website, PDF, app and webapp; with several types the PDF shows only the first one.",
+    "What is here: on website, app, webapp and PDF (first only). «Warnings»: a problem at this point; general notices and fixed risks go in the track.": "What is here: on website, app, webapp and PDF (first only). «Warnings»: a problem at this point; general notices and fixed risks go in the track.",
     "The activities linked to this point. They are used by the app and webapp filters: not shown on website and PDF.": "The activities linked to this point. They are used by the app and webapp filters: not shown on website and PDF.",
     "Blocks with title and text. Shown on app and webapp, not on the website or in the PDF.": "Blocks with title and text. Shown on app and webapp, not on the website or in the PDF.",
     "The text that introduces the point of interest. Shown on website, app and webapp, not in the PDF.": "The text that introduces the point of interest. Shown on website, app and webapp, not in the PDF.",
@@ -241,5 +241,6 @@
     "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "What kind of body it is. Shown on the body's page and used to filter the list on the website.",
     "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.",
     "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.": "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.",
-    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different."
+    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.",
+    "Points of interest are deleted one at a time: select only one.": "Points of interest are deleted one at a time: select only one."
 }

@@ -173,6 +173,10 @@ it('avvisa chi compila di quello che dal form non si capisce', function () {
         ->and($texts['properties->dem_data->round_trip'])->toContain('lo sovrascrive')
         ->and($texts['properties->taxonomy_where'])->toContain('la sovrascrive')
         ->and($texts['forestas_inclusivity_physical'])->toContain('tutti e tre i punteggi');
+
+    // Avviso in un punto, avviso sull'intero sentiero e rischi fissi sono tre cose diverse (oc:9231).
+    expect(ResourceFieldHelp::poiTexts()['legacy_taxonomy_poi_types'])->toContain('«Avvertenze»')
+        ->toContain('in questo punto')->toContain('avvisi generali e rischi fissi vanno nella traccia');
 });
 
 it('lascia senza help una famiglia creata da Nova', function () {

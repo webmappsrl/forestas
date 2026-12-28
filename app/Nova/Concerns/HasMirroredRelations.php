@@ -11,11 +11,11 @@ use Wm\WmPackage\Models\EcTrack as WmEcTrackModel;
 /**
  * I collegamenti fra contenuti non si modificano da Nova (oc:8932).
  *
- * Punti di interesse correlati e percorsi correlati vengono interamente da Drupal, e i percorsi
- * vicini sono calcolati dalla geometria: l'import riscrive gli uni e gli altri a ogni giro con un
- * `sync()`, quindi un collegamento aggiunto o tolto a mano sparirebbe al giro dopo senza che
- * nessuno capisca perche'. Un'interfaccia che permette un'azione destinata a sparire e' peggio di
- * una che non la permette.
+ * I collegamenti fra tracce e POI e fra tracce vicine sono calcolati dalla geometria, e si
+ * ricalcolano a ogni salvataggio che la cambia (`ProximityObserver`, oc:9231): un collegamento
+ * aggiunto o tolto a mano sparirebbe al ricalcolo dopo senza che nessuno capisca perche'. I POI
+ * correlati fra loro vengono da Drupal. Un'interfaccia che permette un'azione destinata a sparire
+ * e' peggio di una che non la permette.
  *
  * Sta in un trait e non in una Resource perche' la regola vale per entrambi i capi del
  * collegamento: implementata sul solo percorso, dalla scheda del punto di interesse si poteva

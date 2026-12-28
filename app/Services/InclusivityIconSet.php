@@ -10,7 +10,8 @@ use Wm\WmPackage\Helpers\GlobalFileHelper;
 use Wm\WmPackage\Services\StorageService;
 
 /**
- * Aggiunge al set di icone dello shard quelle delle due attività dell'inclusività (oc:9216).
+ * Aggiunge al set di icone dello shard quelle delle due attività dell'inclusività (oc:9216) o, se
+ * chi chiama ne passa i nomi, altre disegnate in `resources/icons` (oc:9231).
  *
  * Il set è `<shard>/json/icons.json`, un export di IcoMoon che di solito si carica a mano da
  * `/icons-upload`: lo leggono Nova, il sito e `AppIconsService`, che ne ricava l'`icons.json` di
@@ -36,27 +37,29 @@ class InclusivityIconSet
     public function __construct(private readonly StorageService $storage) {}
 
     /**
+     * @param  list<string>  $names
      * @return list<string>
      *
      * @throws RuntimeException se il set manca o non si può estendere senza rischi
      */
-    public function missing(): array
+    public function missing(array $names = self::ICONS): array
     {
-        return array_values(array_diff(self::ICONS, $this->names($this->read())));
+        return array_values(array_diff($names, $this->names($this->read())));
     }
 
     /**
+     * @param  list<string>  $names
      * @return list<string> le icone aggiunte
      *
      * @throws RuntimeException se il set manca o non si può estendere, o se la scrittura fallisce
      */
-    public function addMissing(): array
+    public function addMissing(array $names = self::ICONS): array
     {
         // Anche senza niente da aggiungere: la cache dura un'ora e un upload non la svuota.
         GlobalFileHelper::clearCache('icons.json');
 
         $set = $this->read();
-        $missing = array_values(array_diff(self::ICONS, $this->names($set)));
+        $missing = array_values(array_diff($names, $this->names($set)));
         if ($missing === []) {
             return [];
         }

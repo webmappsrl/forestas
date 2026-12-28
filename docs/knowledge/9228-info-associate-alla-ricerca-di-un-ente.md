@@ -39,8 +39,8 @@ che li salva senza eventi. Quando e come:
   23/12/2026.
 - La ricerca chiede tutte le parole, non vicine: «Comune di Esterzili» dà anche 2 percorsi del Comune di
   Orroli che citano Esterzili.
-- Un POI o un percorso creato in Nova non ha righe in `ec_poi_ec_track`, che calcola solo l'import: quel
-  POI esce solo per gli enti collegati direttamente.
+- Un POI o un percorso creato in Nova prima di oc:9231 non ha righe in `ec_poi_ec_track` finché non si
+  lancia `forestas:relink-proximity`: fino ad allora quel POI esce solo per gli enti collegati direttamente.
 - In Nova il campo «Nome» dell'ente cambia solo l'italiano: dopo una rinomina, sulla pagina inglese i POI si
   trovano ancora con il nome vecchio.
 

@@ -9,7 +9,8 @@ return [
     |
     | Distanza in metri entro cui due percorsi si considerano vicini e quindi
     | correlati. Lo leggono i blocchi di CalculateNearbyTracksJob
-    | (CalculateNearbyTracksChunkJob) a fine import. Va letto da
+    | (CalculateNearbyTracksChunkJob) a fine import e, a ogni salvataggio,
+    | ProximityLinksService (oc:9231). Va letto da
     | qui e non con env(): con la configurazione in cache
     | (`php artisan optimize`) env() fuori da config/ restituisce null.
     | Oggi il deploy non la mette in cache (oc:9142).
@@ -43,7 +44,8 @@ return [
     | 1 km (decisione del dev del 12/11): in locale 4.283 collegamenti, 5,6 per
     | traccia, contro i 2.452 di Drupal (3,2 per traccia; 300 m ne darebbero
     | altrettanti). Separato dai 50 m dei sentieri correlati fra tracce. Lo usano i
-    | blocchi di CalculatePoiTracksChunkJob, nel batch dei sentieri correlati.
+    | blocchi di CalculatePoiTracksChunkJob, nel batch dei sentieri correlati, e
+    | ProximityLinksService a ogni salvataggio (oc:9231).
     |
     */
 

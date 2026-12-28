@@ -11,14 +11,17 @@ use App\Models\Enteable;
 use App\Models\RegistroCatastaleRow;
 use App\Observers\EnteableObserver;
 use App\Observers\EnteObserver;
+use App\Observers\ProximityObserver;
 use App\Observers\RelatedTrackCardObserver;
 use App\Observers\RelatedTrackMediaObserver;
 use App\Observers\RelatedTrackRouteTypeObserver;
 use App\Observers\TrailRegistryCodeObserver;
+use App\Observers\WarningPoiTypeObserver;
 use App\Policies\EcTrackPolicy;
 use App\Policies\EntePolicy;
 use App\Policies\RegistroCatastaleRowPolicy;
 use App\Search\EnteSearchIndex;
+use App\Services\ForestasGeoJsonService;
 use App\Services\ForestasStorageService;
 use App\Services\Import\Source\SardegnaSentieriDatabaseSource;
 use App\Services\Import\Source\SardegnaSentieriSource;
@@ -50,12 +53,15 @@ use Illuminate\Support\ServiceProvider;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
+use Wm\WmPackage\Models\EcPoi as WmEcPoi;
+use Wm\WmPackage\Models\TaxonomyPoiTypeable;
 use Wm\WmPackage\Models\TaxonomyTermable;
 use Wm\WmPackage\Models\Tile;
 use Wm\WmPackage\Policies\EcPoiPolicy;
 use Wm\WmPackage\Policies\PermissionPolicy;
 use Wm\WmPackage\Policies\RolePolicy;
 use Wm\WmPackage\Policies\TilePolicy;
+use Wm\WmPackage\Services\GeoJsonService;
 use Wm\WmPackage\Services\StorageService;
 use Wm\WmPackage\TrailRegistry\Events\WalkabilityChanged;
 use Wm\WmPackage\TrailRegistry\Schema\ApplicationSchema;
@@ -74,6 +80,9 @@ class AppServiceProvider extends ServiceProvider
         // Gli enti nella ricerca dei POI (oc:9228): si aggiungono quando il package salva pois.geojson.
         $this->app->bind(StorageService::class, ForestasStorageService::class);
 
+        // Gli avvisi puntuali escono rossi e con il triangolo (oc:9231).
+        $this->app->bind(GeoJsonService::class, ForestasGeoJsonService::class);
+
         // oc:8333 — la documentazione vive su /docs/api/sus e non sul default
         // /docs/api: il branch SUS e' una delle integrazioni del Catasto, e il
         // path lascia spazio a documentazioni separate per gli altri partner
@@ -85,6 +94,10 @@ class AppServiceProvider extends ServiceProvider
             ui: 'docs/api/sus',
             document: 'docs/api/sus.json',
         );
+
+        // Un POI creato dalla mappa di una traccia si collega alle tracce vicine come tutti gli altri
+        // (`ProximityObserver`), non per forza a quella di partenza (oc:9231).
+        config(['wm-package.attach_new_poi_to_source_track' => false]);
 
         // Stampa PDF delle schede (oc:8982, R17 e R20): la mappa sta da sola in una pagina A4 al vivo,
         // senza margini, testata né piè di pagina (la pagina 2 della traccia, l'ultima del POI). Il
@@ -177,6 +190,13 @@ class AppServiceProvider extends ServiceProvider
         EcTrack::observe(RelatedTrackCardObserver::class);
         config('media-library.media_model')::observe(RelatedTrackMediaObserver::class);
         TaxonomyTermable::observe(RelatedTrackRouteTypeObserver::class);
+
+        // I collegamenti per vicinanza seguono la posizione di POI e tracce (oc:9231). Anche il modello
+        // del package: da lì nascono i POI convertiti dagli UGC e quelli presi da OSM.
+        EcTrack::observe(ProximityObserver::class);
+        EcPoi::observe(ProximityObserver::class);
+        WmEcPoi::observe(ProximityObserver::class);
+        TaxonomyPoiTypeable::observe(WarningPoiTypeObserver::class);
 
         // Il `ref` della traccia segue il registro del Catasto (oc:9160).
         TrailRegistryClasses::code()::observe(TrailRegistryCodeObserver::class);

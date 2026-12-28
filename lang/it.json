@@ -195,7 +195,7 @@
     "The name of the point of interest. It is the title on website, PDF, app and webapp, and the search finds it.": "Il nome del punto di interesse. È il titolo su sito, PDF, app e webapp, e si trova con la ricerca.",
     "The Nova user who owns the point of interest.": "L'utente di Nova a cui appartiene il punto di interesse.",
     "The position on the map. Municipalities, areas and nearby routes are worked out from it.": "La posizione sulla mappa. Da qui si ricavano comuni, aree e percorsi vicini.",
-    "What is at this point. Shown on website, PDF, app and webapp; with several types the PDF shows only the first one.": "Che cosa c'è in questo punto. Si vede su sito, PDF, app e webapp; con più tipologie il PDF mostra solo la prima.",
+    "What is here: on website, app, webapp and PDF (first only). «Warnings»: a problem at this point; general notices and fixed risks go in the track.": "Che cosa c'è qui: su sito, app, webapp e PDF (solo la prima). «Avvertenze»: un problema in questo punto; avvisi generali e rischi fissi vanno nella traccia.",
     "The activities linked to this point. They are used by the app and webapp filters: not shown on website and PDF.": "Le attività legate a questo punto. Servono ai filtri di app e webapp: non si vedono su sito e PDF.",
     "Blocks with title and text. Shown on app and webapp, not on the website or in the PDF.": "Blocchi con titolo e testo. Si vedono su app e webapp, non sul sito né nel PDF.",
     "The text that introduces the point of interest. Shown on website, app and webapp, not in the PDF.": "Il testo che presenta il punto di interesse. Si vede su sito, app e webapp, non nel PDF.",
@@ -249,5 +249,6 @@
     "What kind of body it is. Shown on the body's page and used to filter the list on the website.": "Che tipo di ente è. Si vede sulla sua pagina e serve a filtrare l'elenco sul sito.",
     "Exception: the code :code is the one on the signs, but the trail lies in sector :sector. It stays this way until the signs are redone.": "Eccezione: il codice :code è quello scritto sui cartelli, ma il sentiero si trova nel settore :sector. Resta così finché non viene rifatta la segnaletica.",
     "The trail code: area and number. Copied from the trail registry, it cannot be edited here. Next to the name on website and PDF, and the search finds it.": "Il codice del sentiero: area e numero. Copiato dal registro del catasto, non si modifica qui. Su sito e PDF sta accanto al nome, e si trova con la ricerca.",
-    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "Il codice arrivato dal vecchio sito: non si modifica qui. Sito e PDF mostrano quello del registro del catasto, che può essere diverso."
+    "The code imported from the old website: it cannot be edited here. Website and PDF show the one in the trail registry, which may be different.": "Il codice arrivato dal vecchio sito: non si modifica qui. Sito e PDF mostrano quello del registro del catasto, che può essere diverso.",
+    "Points of interest are deleted one at a time: select only one.": "I POI si cancellano uno alla volta: selezionane uno solo."
 }

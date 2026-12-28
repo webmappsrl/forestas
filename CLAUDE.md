@@ -115,6 +115,7 @@ Le trappole del dominio Catasto Sentieri stanno nel package: sezione «Trappole�
 | Foto già caricate in Nova | «Add Existing Media» su tracce, POI, enti e immagine dei layer, perché sta in forestas e non nel package, la copia del file con i suoi crediti, nessuna immagine obbligatoria (oc:9183) | [docs/knowledge/9191-foto-gia-caricate-in-nova.md](docs/knowledge/9191-foto-gia-caricate-in-nova.md) |
 | Testi guida nei form di Nova | help sotto ogni campo di tracce, POI ed enti da un elenco solo (`ResourceFieldHelp`), test che fallisce se un campo è senza help, regole per scriverli, dove Nova non li mostra | [docs/knowledge/9162-testi-guida-nei-form-di-nova.md](docs/knowledge/9162-testi-guida-nei-form-di-nova.md) |
 | Ricerca di percorsi e POI per ente | quali enti entrano nella ricerca (solo i gestori per i percorsi, anche i collegati per i POI), `ForestasStorageService` come punto in cui lo shard aggiunge dati a `pois.geojson`, aggiornamento da Nova, cosa non si trova | [docs/knowledge/9228-info-associate-alla-ricerca-di-un-ente.md](docs/knowledge/9228-info-associate-alla-ricerca-di-un-ente.md) |
+| Avvisi puntuali e collegamenti per vicinanza | POI «Avvertenze» come triangolo rosso (`ForestasGeoJsonService`), differenza da avviso e avvertenze della traccia, POI–tracce e tracce vicine ricalcolati al salvataggio (`ProximityObserver`), POI cancellabili uno alla volta anche se collegati | [docs/knowledge/9231-avvisi-puntuali-sulla-mappa.md](docs/knowledge/9231-avvisi-puntuali-sulla-mappa.md) |
 
 Il dominio del Catasto Sentieri — tabelle, stati, service, comando, interfaccia — è documentato nel
 package: `wm-package/docs/resources/TrailRegistry.md`. Le pagine qui coprono solo la
@@ -129,6 +130,7 @@ customizzazione di Forestas.
 | Lanciare a mano l'import da Sardegna Sentieri e rigenerare il `config.json` | [docs/howto/import-sardegna-sentieri-a-mano.md](docs/howto/import-sardegna-sentieri-a-mano.md) |
 | Togliere il codice dai titoli delle tracce e riallineare il `ref` al registro, o tornare indietro | [docs/howto/pulire-i-titoli-delle-tracce.md](docs/howto/pulire-i-titoli-delle-tracce.md) |
 | Rigenerare la ricerca per ente dopo il primo deploy, un ritorno indietro o una modifica agli enti fuori da Nova | [docs/howto/rigenerare-la-ricerca-per-ente.md](docs/howto/rigenerare-la-ricerca-per-ente.md) |
+| Recuperare gli avvisi di GeoHub e rifare i collegamenti fra POI e tracce già presenti | [docs/howto/recuperare-gli-avvisi-di-geohub.md](docs/howto/recuperare-gli-avvisi-di-geohub.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |
 | Sincronizzare o ritrovare la copia di sola lettura del sito Drupal su UAT (drupal.forestas.uat) | [docs/howto/copia-drupal-sardegna-sentieri-uat.md](docs/howto/copia-drupal-sardegna-sentieri-uat.md) |

@@ -8,8 +8,9 @@
 posizione fra le altre rotte dei POI. Il package carica sempre `Wm\WmPackage\Models\EcPoi`
 (`EditorialContentController`), quindi lo shard non ha altro punto in cui aggiungere i suoi dati. Le
 altre rotte (`{id}.geojson`, download, `api/v2/ec/poi/{id}`) e `pois.geojson` restano del package e
-portano il `forestas` salvato; in `pois.geojson` lo shard aggiunge solo gli enti al testo di ricerca, vedi
-[9228-info-associate-alla-ricerca-di-un-ente.md](9228-info-associate-alla-ricerca-di-un-ente.md).
+portano il `forestas` salvato; in `pois.geojson` lo shard aggiunge gli enti al testo di ricerca, vedi
+[9228-info-associate-alla-ricerca-di-un-ente.md](9228-info-associate-alla-ricerca-di-un-ente.md), e il
+colore agli avvisi, vedi [9231-avvisi-puntuali-sulla-mappa.md](9231-avvisi-puntuali-sulla-mappa.md).
 
 La risposta parte da `getGeojson()` del package e aggiunge `name`, `taxonomies` (stessa forma di
 `pois.geojson`) e `properties.forestas` costruito in uscita da `App\Support\ForestasPoiDetail`; toglie
@@ -60,7 +61,8 @@ Le chiavi vuote non escono. Il `properties.forestas` salvato non cambia.
 metri. Ogni blocco riscrive solo i suoi POI in una transazione, perché il dettaglio legge la tabella dal
 vivo; senza eventi, perché l'observer del pivot del package (`EcPoiEcTrackObserver`) aggiungerebbe i POI
 ai layer delle tracce, mentre per questa app i POI dei layer li decide
-`RecalculateSardegnaSentieriLayersJob`. La tabella è la stessa riga vista dai due lati: dà anche i
+`RecalculateSardegnaSentieriLayersJob`. Da oc:9231 gli stessi collegamenti si ricalcolano anche al
+salvataggio in Nova, vedi [9231-avvisi-puntuali-sulla-mappa.md](9231-avvisi-puntuali-sulla-mappa.md). La tabella è la stessa riga vista dai due lati: dà anche i
 `related_pois` del dettaglio delle tracce, che quindi sono i POI entro 1 km, dal più vicino.
 
 ## Perché così
