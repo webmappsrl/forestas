@@ -4,8 +4,12 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Jobs\RepublishLinkedTracksJob;
+use App\Support\WarningPoi;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Throwable;
 use Wm\WmPackage\Models\EcPoi as WmEcPoi;
 
 class EcPoi extends WmEcPoi
@@ -41,10 +45,62 @@ class EcPoi extends WmEcPoi
     }
 
     /**
+     * Sulla mappa della traccia un POI con foto può mostrare la foto al posto dell'icona. Un avviso no:
+     * deve restare il triangolo, e la foto si vede nella scheda (oc:9231).
+     */
+    public function resolveShowImageOnMap(): bool
+    {
+        return ! $this->taxonomyPoiTypes->contains('identifier', WarningPoi::IDENTIFIER) && parent::resolveShowImageOnMap();
+    }
+
+    /**
+     * Cancella il POI anche se è collegato a delle tracce (oc:9231).
+     *
+     * `EcPoiObserver` del package rifiuta un POI collegato, perché altrove il collegamento lo fa una
+     * persona. Qui lo calcola il sistema e da Nova non si toglie: senza questo metodo un avviso
+     * risolto resterebbe sulla mappa. Collegamenti e POI spariscono insieme o restano entrambi, e le
+     * tracce che lo mostravano si ripubblicano.
+     */
+    public function delete()
+    {
+        DB::beginTransaction();
+        try {
+            $links = DB::table('ec_poi_ec_track')->where('ec_poi_id', $this->getKey());
+            $trackIds = (clone $links)->distinct()->pluck('ec_track_id')->map(fn ($id) => (int) $id)->values()->all();
+            $links->delete();
+            $deleted = parent::delete();
+            // Senza chiave esterna verso il POI la riga resterebbe, e il poi type non si potrebbe più cancellare.
+            DB::table('taxonomy_poi_typeables')
+                ->where('taxonomy_poi_typeable_type', $this->getMorphClass())
+                ->where('taxonomy_poi_typeable_id', $this->getKey())
+                ->delete();
+        } catch (Throwable $e) {
+            DB::rollBack();
+
+            throw $e;
+        }
+
+        // Un listener può annullare la cancellazione senza eccezioni.
+        if ($deleted !== true) {
+            DB::rollBack();
+
+            return $deleted;
+        }
+
+        if ($trackIds !== []) {
+            RepublishLinkedTracksJob::dispatch($trackIds)->afterCommit();
+        }
+        DB::commit();
+
+        return true;
+    }
+
+    /**
      * I percorsi collegati al POI in `ec_poi_ec_track`, calcolati per vicinanza entro
-     * `sardegnasentieri.poi_tracks_radius_meters` da `CalculatePoiTracksChunkJob` (oc:8959), dal
-     * più vicino: `distance_from_poi` è la distanza in metri dal tratto più vicino, calcolata nella
-     * query sulle colonne `geography`. Nel dettaglio del POI sono i suoi `nearby_tracks`.
+     * `sardegnasentieri.poi_tracks_radius_meters` dall'import (`CalculatePoiTracksChunkJob`, oc:8959) e a
+     * ogni salvataggio (`ProximityLinksService`, oc:9231), dal più vicino: `distance_from_poi` è la distanza
+     * in metri dal tratto più vicino, calcolata nella query sulle colonne `geography`. Nel dettaglio del POI
+     * sono i suoi `nearby_tracks`.
      */
     public function nearbyTracks(): BelongsToMany
     {

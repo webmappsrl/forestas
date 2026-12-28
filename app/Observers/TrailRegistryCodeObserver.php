@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Observers;
 
+use App\Jobs\RelinkProximityJob;
 use App\Support\TrackPublisher;
 use App\Support\TrackRegistryCode;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,13 @@ class TrailRegistryCodeObserver
     {
         // In `saved` l'originale non è ancora allineato: `isDirty()` dice cosa ha cambiato il salvataggio.
         $this->syncTracksOf($code, $code->isDirty(self::CODE_COLUMNS));
+
+        // Approvando un'istanza il Catasto crea la traccia senza eventi del modello: i suoi
+        // collegamenti per vicinanza si calcolano da qui (oc:9231). Un codice registrato dall'import non ha
+        // istanza: quei collegamenti li calcola l'import alla fine.
+        if ($code->trail_application_id !== null && $code->ec_track_id !== null && $code->isDirty('ec_track_id')) {
+            dispatch(RelinkProximityJob::forTrack((int) $code->ec_track_id))->afterCommit();
+        }
     }
 
     public function deleted(TrailRegistryCode $code): void

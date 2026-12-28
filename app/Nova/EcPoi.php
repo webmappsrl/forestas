@@ -4,18 +4,22 @@ declare(strict_types=1);
 
 namespace App\Nova;
 
+use App\Nova\Actions\UploadPoiFileWithLinks;
 use App\Nova\Concerns\HasForestasMediaFields;
 use App\Nova\Concerns\HasIndexColumns;
 use App\Nova\Concerns\HasMirroredRelations;
 use App\Support\ResourceFieldHelp;
+use Illuminate\Http\Request;
 use Kongulov\NovaTabTranslatable\NovaTabTranslatable;
 use Laravel\Nova\Fields\BelongsToMany;
 use Laravel\Nova\Fields\MorphToMany;
 use Laravel\Nova\Fields\Text;
+use Laravel\Nova\Http\Requests\DeleteResourceRequest;
 use Laravel\Nova\Http\Requests\NovaRequest;
 use Laravel\Nova\Tabs\Tab;
 use Laravel\Nova\Tabs\TabsGroup;
 use Marshmallow\Tiptap\Tiptap;
+use Wm\WmPackage\Nova\Actions\UploadPoiFile;
 use Wm\WmPackage\Nova\Cards\ApiLinksCard\ApiLinksCard;
 use Wm\WmPackage\Nova\EcPoi as WmNovaEcPoi;
 use Wm\WmPackage\Nova\EcTrack;
@@ -53,6 +57,31 @@ class EcPoi extends WmNovaEcPoi
         }
 
         return [$card];
+    }
+
+    /**
+     * I POI si cancellano uno alla volta (oc:9231): un POI collegato si può cancellare, e una
+     * selezione sbagliata nella index porterebbe via molti POI con le loro foto.
+     *
+     * Si ferma l'intera richiesta: Nova scarta in silenzio i record non autorizzati, e il messaggio
+     * lo mostra solo con un 500, come quello di `EcPoiObserver` nel package.
+     */
+    public function authorizedToDelete(Request $request)
+    {
+        if ($request instanceof DeleteResourceRequest && ! $request->isForSingleResource()) {
+            abort(500, __('Points of interest are deleted one at a time: select only one.'));
+        }
+
+        return parent::authorizedToDelete($request);
+    }
+
+    /** L'upload Excel è quello di forestas, che ricalcola i collegamenti dei POI (oc:9231). */
+    public function actions(NovaRequest $request): array
+    {
+        return array_map(
+            fn ($action) => $action instanceof UploadPoiFile ? (new UploadPoiFileWithLinks)->standalone() : $action,
+            parent::actions($request)
+        );
     }
 
     /** @return list<string> */

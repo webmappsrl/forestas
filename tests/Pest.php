@@ -3,7 +3,9 @@
 use App\Console\Commands\ConfigureTaxonomyTermsCommand;
 use App\Http\Clients\SardegnaSentieriClient;
 use App\Jobs\UniqueUpdateEcTrackAwsJob;
+use App\Models\EcPoi;
 use App\Models\EcTrack;
+use App\Services\Import\SardegnaSentieriImportService;
 use App\Services\Import\Source\SardegnaSentieriSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
@@ -17,6 +19,7 @@ use Wm\WmPackage\Jobs\Pbf\DispatcherAppPbfsDebouncedJob;
 use Wm\WmPackage\Jobs\TaxonomyWhere\RegenerateTaxonomyWhereOutputsJob;
 use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 use Wm\WmPackage\Jobs\UpdateAppConfigJob;
+use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
@@ -234,4 +237,59 @@ function trailRegistrySector(string $fullCode, string $polygonWkt): int
          VALUES (?, ?::jsonb, ST_GeomFromText(?, 4326)::geography, now(), now()) RETURNING id',
         [json_encode(['it' => $fullCode]), json_encode(['full_code' => $fullCode, 'source' => 'osm2cai']), $polygonWkt]
     )->id;
+}
+
+/** L'app dei contenuti di prova dei collegamenti per vicinanza (oc:9231). */
+function proximityApp(): App
+{
+    return App::query()->find(SardegnaSentieriImportService::IMPORT_APP_ID)
+        ?? App::factory()->createQuietly(['id' => SardegnaSentieriImportService::IMPORT_APP_ID]);
+}
+
+/**
+ * Una traccia senza eventi (oc:9231).
+ *
+ * @param  string  $line  i vertici in WKT: `9 40.5 0, 9.1 40.5 0`
+ * @param  array<string, mixed>  $attributes
+ */
+function proximityTrack(string $line, array $attributes = []): EcTrack
+{
+    return EcTrack::withoutEvents(fn () => EcTrack::query()->create([
+        'name' => ['it' => 'Traccia'],
+        'app_id' => proximityApp()->id,
+        'properties' => [],
+        'geometry' => DB::raw("ST_GeomFromText('MULTILINESTRING Z(({$line}))', 4326)"),
+        ...$attributes,
+    ]))->fresh();
+}
+
+/**
+ * Un POI senza eventi (oc:9231).
+ *
+ * @param  string  $point  longitudine e latitudine: `9.05 40.499`
+ * @param  array<string, mixed>  $attributes
+ */
+function proximityPoi(string $point, array $attributes = []): EcPoi
+{
+    return EcPoi::withoutEvents(fn () => EcPoi::query()->create([
+        'name' => ['it' => 'POI'],
+        'app_id' => proximityApp()->id,
+        'properties' => [],
+        'geometry' => DB::raw("ST_GeomFromText('POINT Z({$point} 0)', 4326)"),
+        ...$attributes,
+    ]))->fresh();
+}
+
+/** @return list<array{int, int, int}> POI, traccia e distanza di ogni collegamento (oc:9231) */
+function poiTrackPairs(): array
+{
+    return DB::table('ec_poi_ec_track')->orderBy('ec_poi_id')->orderBy('ec_track_id')->get()
+        ->map(fn ($row) => [(int) $row->ec_poi_id, (int) $row->ec_track_id, (int) $row->order])->all();
+}
+
+/** @return list<array{int, int}> (oc:9231) */
+function relatedTrackPairs(): array
+{
+    return DB::table('ec_track_related_tracks')->orderBy('ec_track_id')->orderBy('related_track_id')->get()
+        ->map(fn ($row) => [(int) $row->ec_track_id, (int) $row->related_track_id])->all();
 }

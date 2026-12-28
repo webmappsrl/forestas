@@ -9,13 +9,17 @@ use App\Services\EnteSearchTextService;
 use App\Support\ForestasTrackDetail;
 use App\Support\InclusivityScore;
 use App\Support\TrackRegistryCode;
+use App\Support\WarningPoi;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Wm\WmPackage\Database\Factories\EcTrackFactory;
+use Wm\WmPackage\Models\EcPoi as WmEcPoi;
+use Wm\WmPackage\Models\EcPoiEcTrack;
 use Wm\WmPackage\Models\EcTrack as WmEcTrack;
 use Wm\WmPackage\Models\Layer;
+use Wm\WmPackage\Models\TaxonomyPoiType;
 use Wm\WmPackage\Models\TaxonomyTerm;
 
 /**
@@ -114,6 +118,49 @@ class EcTrack extends WmEcTrack
         'forestas_inclusivity_aids',
         'forestas_inclusivity_digital',
     ];
+
+    /**
+     * I POI correlati con il modello di forestas invece di quello del package, che non saprebbe
+     * trattare gli avvisi (`EcPoi::resolveShowImageOnMap()`, oc:9231). Il resto è la relazione del
+     * package: stesso pivot, stesso ordine.
+     */
+    public function ecPois(): BelongsToMany
+    {
+        return $this->belongsToMany(EcPoi::class, 'ec_poi_ec_track', 'ec_track_id', 'ec_poi_id')
+            ->using(EcPoiEcTrack::class)
+            ->withPivot('order')
+            ->orderByPivot('order');
+    }
+
+    /** La mappa della traccia in Nova, con gli avvisi disegnati come triangoli rossi (oc:9231). */
+    public function getFeatureCollectionMap(): array
+    {
+        $map = parent::getFeatureCollectionMap();
+
+        foreach ($map['features'] as &$feature) {
+            if (WarningPoi::type($feature['properties'] ?? []) !== null) {
+                // Sopra gli altri punti: un avviso sta spesso a pochi metri dal POI di cui parla.
+                $feature['properties']['pointZIndex'] = 1;
+            }
+        }
+
+        return $map;
+    }
+
+    /** Un avviso si disegna come tale anche quando ha altri type. */
+    protected function mapPoiType(WmEcPoi $poi): ?TaxonomyPoiType
+    {
+        /** @var Collection<int, TaxonomyPoiType> $types */
+        $types = $poi->taxonomyPoiTypes;
+
+        return $types->firstWhere('identifier', WarningPoi::IDENTIFIER) ?? parent::mapPoiType($poi);
+    }
+
+    /** Rosso per gli avvisi, come sull'app: vale finché il type «Avvertenze» non ha un `color` suo. */
+    protected function defaultMapPoiColor(?TaxonomyPoiType $type): string
+    {
+        return $type?->identifier === WarningPoi::IDENTIFIER ? WarningPoi::COLOR : parent::defaultMapPoiColor($type);
+    }
 
     /**
      * Il dettaglio pubblico della traccia con il `forestas` costruito in uscita

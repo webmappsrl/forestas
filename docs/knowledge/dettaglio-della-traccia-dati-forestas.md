@@ -65,7 +65,8 @@ uno. L'import non lo accoda: salva le tracce senza eventi, scarica le foto dentr
 `RelatedTrackCards::withoutRefresh()` e a fine giro rigenera tutti i file.
 
 I `related_pois` del dettaglio (chiave del package, da `ec_poi_ec_track`) sono i POI entro 1 km dalla
-traccia, dal più vicino, calcolati a fine import: vedi `dettaglio-del-poi-dati-forestas.md`.
+traccia, dal più vicino, calcolati a fine import e a ogni salvataggio di un POI o di una traccia: vedi
+`dettaglio-del-poi-dati-forestas.md`.
 
 **Il roadbook sta nei Blocchi Dettaglio**, non in `forestas` (oc:8959): `properties.config_detail` (campo
 Nova «Detail Blocks» del package) ha un blocco `info` con una riga per tappa, titolo «Tappa N» e il

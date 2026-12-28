@@ -174,7 +174,7 @@ final class ResourceFieldHelp
             'app' => __('The app the point of interest is published in.'),
             'user' => __('The Nova user who owns the point of interest.'),
             'geometry' => __('The position on the map. Municipalities, areas and nearby routes are worked out from it.'),
-            'legacy_taxonomy_poi_types' => __('What is at this point. Shown on website, PDF, app and webapp; with several types the PDF shows only the first one.'),
+            'legacy_taxonomy_poi_types' => __('What is here: on website, app, webapp and PDF (first only). «Warnings»: a problem at this point; general notices and fixed risks go in the track.'),
             'legacy_taxonomy_activities' => __('The activities linked to this point. They are used by the app and webapp filters: not shown on website and PDF.'),
             'properties->config_detail' => __('Blocks with title and text. Shown on app and webapp, not on the website or in the PDF.'),
             'properties->description' => __('The text that introduces the point of interest. Shown on website, app and webapp, not in the PDF.'),
