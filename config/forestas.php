@@ -36,8 +36,12 @@ return [
     |
     | Base del rimando stampato nel QR code delle schede PDF:
     | `<base>/?wmwp_detail=track|poi&wmwp_id=<id>`, che il plugin del sito
-    | risolve nella pagina di dettaglio. Senza schema né slash finale, es.
+    | risolve nella pagina di dettaglio. Solo schema e dominio, es.
     | `https://www.sardegnasentieri.it`. Vuoto: schede senza QR code.
+    |
+    | È anche l'indirizzo della voce «Scheda completa» fra i link delle tracce
+    | nella app (oc:9240): vuoto toglie anche quella. Sta scritto nei file delle
+    | tracce, che vanno rigenerati quando il dominio cambia.
     |
     */
 
