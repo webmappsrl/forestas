@@ -77,7 +77,8 @@ si scaricano, quindi 2 worker e questi limiti sono quelli del piano, non misurat
   altrimenti LaTeX lo manda alla pagina dopo e la pagina 1 resta bianca. Nelle griglie (`ForestasGriglia`,
   `\ForestasDato`) serve `\leavevmode` in testa alla cella: un `\color` in modo verticale fa scendere la cella di
   una riga.
-- **Rimando al sito**: l'URL è `<forestas.website_url>/?wmwp_detail=track|poi&wmwp_id=<id>` (variabile
+- **Rimando al sito**: l'URL è `<forestas.website_url>/?wmwp_detail=track|poi&wmwp_id=<id>`, costruito da
+  `App\Support\WebsiteDetailUrl` (oc:9240, la stessa del link «Scheda completa» nella app; variabile
   `FORESTAS_WEBSITE_URL`, solo schema e dominio: in produzione `https://www.sardegnasentieri.it`, su dev
   `https://wp.forestas.dev.maphub.it`). Il plugin wp-package lo risolve nella pagina di dettaglio, che porta lo slug:
   l'indirizzo non cambia se l'elemento viene rinominato e c'è anche per gli elementi creati in Nova. Non si usa

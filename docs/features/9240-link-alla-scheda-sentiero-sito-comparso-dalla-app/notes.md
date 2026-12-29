@@ -48,5 +48,4 @@ migration) e i test in gruppi su database di prova dedicati, per farli girare in
 
 ## Follow-up
 
-- Filtro sul sito, in `wp-forestas`: previsto prima della produzione. Come farlo lo decide chi se ne occupa: il modo
-  indicato nei rischi dell'overview non è vincolante.
+- Filtro sul sito, in `wp-forestas`: previsto prima della produzione. Come farlo lo decide chi se ne occupa.

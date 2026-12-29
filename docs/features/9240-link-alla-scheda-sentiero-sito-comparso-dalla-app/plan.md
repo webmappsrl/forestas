@@ -1,5 +1,5 @@
 > Ticket: oc:9240
-> Stato: approvato il 2026-12-29
+> Stato: seguito, con 3 divergenze annotate in notes.md
 
 # Link alla scheda del sentiero sul sito — piano di implementazione
 

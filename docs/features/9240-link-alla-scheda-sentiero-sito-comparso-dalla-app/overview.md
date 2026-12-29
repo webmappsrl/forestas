@@ -1,5 +1,5 @@
 > Ticket: oc:9240
-> Stato: approvata il 2026-12-29
+> Stato: chiusa il 2026-12-29 · approvata il 2026-12-29
 
 # Link alla scheda-sentiero (sito) comparso dalla app
 
@@ -37,29 +37,41 @@ Forestas importa da Drupal e non da Geohub, quindi la voce non è mai arrivata. 
 
 - <a id="r1"></a>**R1** — Il JSON di ogni traccia ha in `related_url` la voce «Scheda completa», con l'indirizzo
   `<sito>/?wmwp_detail=track&wmwp_id=<id>`.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `mette Scheda completa nel file`
 - <a id="r2"></a>**R2** — La voce è identica nei due file, `tracks/<id>.json` e `tracks/v1/<id>.json`: la app e la
   webapp la mostrano prima e dopo il passaggio a `v1`.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `mette Scheda completa nel file` (dataset «senza versione» e «v1»)
 - <a id="r3"></a>**R3** — La voce è la prima di `related_url`; gli altri link della traccia restano, con lo stesso
   testo, lo stesso indirizzo e lo stesso ordine.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `la mette in cima e lascia gli altri link`
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `non rinumera un`
 - <a id="r4"></a>**R4** — La voce è calcolata quando si scrive il file: `related_url` nel DB e il campo «Related
   URL» in Nova non cambiano.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `non scrive la voce nel DB`
 - <a id="r5"></a>**R5** — «Scheda completa» compare una volta sola: se la traccia ha già una voce con quel testo,
   vale l'indirizzo calcolato.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `esce una volta sola`
 - <a id="r6"></a>**R6** — Se `FORESTAS_WEBSITE_URL` manca o non è un indirizzo http(s), la voce non esce e il file si
   scrive lo stesso.
+  - Verifica: [TrackWebsiteLinkTest.php](../../../tests/Feature/EcTrack/TrackWebsiteLinkTest.php) › `senza sito configurato lascia related_url`
+  - Verifica: [WebsiteDetailUrlTest.php](../../../tests/Feature/WebsiteDetailUrlTest.php) › `non dà un indirizzo se il sito non è configurato o non è http(s)`
 - <a id="r7"></a>**R7** — L'indirizzo della pagina si costruisce in un punto solo, usato sia dalla voce sia dal QR
   code; QR code e indirizzo stampati nelle schede PDF non cambiano.
+  - Verifica: [ForestasPrintOverrideTest.php](../../../tests/Feature/Print/ForestasPrintOverrideTest.php) › `rimanda alla pagina del sito per numero dell`
+  - Verifica: [ForestasPrintOverrideTest.php](../../../tests/Feature/Print/ForestasPrintOverrideTest.php) › `non mette il rimando al sito se il dominio non è configurato o non è http(s)`
 - <a id="r8"></a>**R8** — Tutta la modifica sta in forestas: niente in `wm-package`, `wp-forestas` e frontend.
+  - Verifica: a mano — agente, 2026-12-29: `git diff --name-only` del branch non contiene file di `wm-package` e `wp-forestas`
 - <a id="r9"></a>**R9** — Una procedura scritta dice cosa controllare prima del rilascio (`FORESTAS_WEBSITE_URL` e, in
   produzione, il filtro sul sito), come rigenerare i file delle tracce già pubblicate, come controllare il
   risultato e come tornare indietro, che richiede di rigenerarli di nuovo.
+  - Verifica: [link-alla-scheda-sul-sito.md](../../howto/link-alla-scheda-sul-sito.md) › `Tornare indietro`
 
 ## Rischi
 
 - **Finché il sito non ha il filtro, la pagina di ogni traccia mostra un link a sé stessa** sotto
   «Collegamenti». Accettato dal dev il 29/12/2026 per dev e UAT: il filtro lo fa Rubens dopo, in
-  `wp-forestas`, e questo lavoro **non va in produzione prima del filtro**. Il filtro può riconoscere la voce dal
-  parametro `wmwp_detail` dell'indirizzo, in `forestas_related_links()`.
+  `wp-forestas`, e questo lavoro **non va in produzione prima del filtro**. Il controllo è nella procedura di
+  [R9](#r9).
 - **Il codice avanza `develop` → `uat` → `main` in fast-forward**: dopo il merge, nessun altro lavoro arriva in
   produzione senza portarsi dietro anche questo. Finché manca il filtro, un rilascio in produzione porta il
   link superfluo sul sito.
@@ -81,11 +93,13 @@ Forestas importa da Drupal e non da Geohub, quindi la voce non è mai arrivata. 
 
 ## Moduli toccati
 
-Previsti, tutti in forestas:
+Tutti in forestas:
 
 - `app/Models/EcTrack.php` — la voce in `related_url`, nel dettaglio pubblico
-- `app/Support/ForestasPrintSheet.php` — usa l'indirizzo dal punto comune
-- una classe nuova in `app/Support/` — costruisce l'indirizzo della pagina sul sito
-- `tests/Feature/EcTrack/`, `tests/Feature/Print/ForestasPrintOverrideTest.php`
-- `config/forestas.php` — il commento di `website_url`, che oggi parla solo del QR code
-- `docs/howto/`, `docs/knowledge/dettaglio-della-traccia-dati-forestas.md`, `CLAUDE.md`
+- `app/Support/WebsiteDetailUrl.php` — nuova: costruisce l'indirizzo della pagina sul sito
+- `app/Support/ForestasPrintSheet.php` — il QR code usa la classe nuova
+- `config/forestas.php`, `.env-example`, `.env-deploy` — i commenti di `FORESTAS_WEBSITE_URL`
+- `tests/Feature/EcTrack/TrackWebsiteLinkTest.php`, `tests/Feature/WebsiteDetailUrlTest.php` — nuovi
+- `docs/howto/link-alla-scheda-sul-sito.md` (nuova), `docs/howto/deploy-automatico.md`
+- `docs/knowledge/dettaglio-della-traccia-dati-forestas.md`, `docs/knowledge/8982-stampa-delle-schede-pdf.md`,
+  `CLAUDE.md`
