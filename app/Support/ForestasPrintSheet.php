@@ -524,24 +524,18 @@ final class ForestasPrintSheet
     }
 
     /**
-     * Il rimando alla pagina di dettaglio del sito pubblico: l'URL per il QR code (caratteri speciali
-     * escaped per il pacchetto `qrcode`) e lo stesso URL leggibile, con lo schema (escaped per LaTeX): chi lo ricopia a mano deve avere
-     * l'indirizzo completo.
-     *
-     * L'URL è `<forestas.website_url>/?wmwp_detail=track|poi&wmwp_id=<id>`: il plugin del sito lo
-     * risolve nella pagina di dettaglio, che non cambia se l'elemento viene rinominato e c'è anche per
-     * quelli creati in Nova. Non si usa `properties.forestas.url`: è l'indirizzo di Drupal, che resta
-     * per i redirect dal vecchio sito (oc:9018). Null se il dominio non è configurato o non è http(s).
+     * Il rimando alla pagina di dettaglio del sito pubblico (`WebsiteDetailUrl`): l'URL per il QR code
+     * (caratteri speciali escaped per il pacchetto `qrcode`) e lo stesso URL leggibile, con lo schema
+     * (escaped per LaTeX): chi lo ricopia a mano deve avere l'indirizzo completo.
      *
      * @return array{qr: string, text: string}|null
      */
     private static function link(string $detail, mixed $id): ?array
     {
-        $base = rtrim(trim((string) config('forestas.website_url')), '/');
-        if ($id === null || ! preg_match('#^https?://[^\s/$.?\#][^\s/?\#]*$#i', $base)) {
+        $url = WebsiteDetailUrl::for($detail, $id);
+        if ($url === null) {
             return null;
         }
-        $url = $base.'/?'.http_build_query(['wmwp_detail' => $detail, 'wmwp_id' => $id]);
 
         return [
             'qr' => strtr($url, ['\\' => '\\\\', '#' => '\\#', '%' => '\\%', '&' => '\\&', '_' => '\\_', '~' => '\\~', '$' => '\\$', '^' => '\\^', '{' => '\\{', '}' => '\\}']),

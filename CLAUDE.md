@@ -60,6 +60,8 @@ docker exec -it php-forestas php artisan tinker --execute="
 - **Il codice avanza `develop` → `uat` → `main` in fast-forward**, con un push da terminale e mai con
   uno squash, che impedirebbe il fast-forward successivo; un push su `main` avvia il deploy in produzione. Come si rilascia:
   [docs/howto/deploy-automatico.md](docs/howto/deploy-automatico.md).
+- **Non rilasciare in produzione finché `wp-forestas` non ha il filtro previsto per «Scheda completa»**
+  (oc:9240): [docs/howto/link-alla-scheda-sul-sito.md](docs/howto/link-alla-scheda-sul-sito.md).
 - **`sardegnasentieri:import` è deprecato in tutto e per tutto: il suo codice non si modifica, per
   nessun motivo, e `SardegnaSentieriImportService` non si usa per sviluppo nuovo** (oc:9182). Drupal viene dismesso e la sorgente del dato è forestas; una funzionalità nuova va in un
   command a sé. Nemmeno il flusso GeoHub del package è usato qui — vedi le trappole sull'import.
@@ -131,6 +133,7 @@ customizzazione di Forestas.
 | Togliere il codice dai titoli delle tracce e riallineare il `ref` al registro, o tornare indietro | [docs/howto/pulire-i-titoli-delle-tracce.md](docs/howto/pulire-i-titoli-delle-tracce.md) |
 | Rigenerare la ricerca per ente dopo il primo deploy, un ritorno indietro o una modifica agli enti fuori da Nova | [docs/howto/rigenerare-la-ricerca-per-ente.md](docs/howto/rigenerare-la-ricerca-per-ente.md) |
 | Recuperare gli avvisi di GeoHub e rifare i collegamenti fra POI e tracce già presenti | [docs/howto/recuperare-gli-avvisi-di-geohub.md](docs/howto/recuperare-gli-avvisi-di-geohub.md) |
+| Mettere in opera il link «Scheda completa» della app verso il sito, rigenerare i file delle tracce dopo un ritorno indietro o un cambio di dominio | [docs/howto/link-alla-scheda-sul-sito.md](docs/howto/link-alla-scheda-sul-sito.md) |
 | Creare o ruotare il client SUS | [docs/howto/creazione-client-sus.md](docs/howto/creazione-client-sus.md) |
 | Accendere, caricare o raggiungere la copia del DB Drupal | [docs/howto/copia-database-drupal.md](docs/howto/copia-database-drupal.md) |
 | Sincronizzare o ritrovare la copia di sola lettura del sito Drupal su UAT (drupal.forestas.uat) | [docs/howto/copia-drupal-sardegna-sentieri-uat.md](docs/howto/copia-drupal-sardegna-sentieri-uat.md) |

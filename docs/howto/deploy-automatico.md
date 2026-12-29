@@ -135,6 +135,10 @@ dice dopo il deploy.
   reindicizzare i percorsi, riscrivere `pois.geojson` e rinnovare la copia dei POI sul sito, in
   [rigenerare-la-ricerca-per-ente.md](rigenerare-la-ricerca-per-ente.md). Senza, la ricerca di un ente
   dà solo i percorsi salvati in Nova dopo il deploy.
+- **Il primo deploy del link alla scheda sul sito (oc:9240)**, su ogni server: prima del deploy controllare
+  `FORESTAS_WEBSITE_URL`, **in produzione anche il filtro del sito**, e dopo il deploy riscrivere i file delle
+  tracce, in [link-alla-scheda-sul-sito.md](link-alla-scheda-sul-sito.md). Senza, la app mostra il link
+  solo sulle tracce salvate dopo il deploy.
 - **Il primo deploy dell'API degli enti (oc:8965)**, su ogni server, in quest'ordine:
   1. scrivere nel `.env` del server `WP_API_TOKEN` con un valore generato da
      `openssl rand -hex 32`, e passarlo a chi configura il sito WordPress. Lo legge ogni
@@ -177,7 +181,7 @@ se ne accorgerebbero, perché il loro database nasce da zero.
   wm-tiles). Senza, la mappa è il segnaposto.
 - **Prima del deploy**, nel `.env` del server: `FORESTAS_WEBSITE_URL` con il dominio del sito WordPress
   (`https://wp.forestas.dev.maphub.it` su dev, `https://www.sardegnasentieri.it` in produzione). Vuoto: le schede
-  escono senza QR code.
+  escono senza QR code e le tracce senza il link «Scheda completa» nella app (oc:9240).
 - **Dopo il deploy**, in Nova: accendere «Print PDF» nel tab `frontend` dell'App (`properties.ec_pdf_enabled`). Nasce
   spenta e nessuna migration la accende: finché resta spenta il pulsante non compare, `/print/...` risponde 404 e l'action non si
   esegue.

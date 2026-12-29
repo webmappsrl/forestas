@@ -2,9 +2,9 @@
 
 ## Come funziona oggi
 
-Il dettaglio pubblico della traccia (file `tracks/{id}.json` su AWS, che il WordPress legge) ha in
-`properties.forestas` un oggetto costruito in uscita da `App\Support\ForestasTrackDetail`, chiamato
-da `App\Models\EcTrack::getDetailGeojson()`. Le tassonomie stanno invece in
+Il dettaglio pubblico della traccia (file `tracks/{id}.json` e `tracks/v1/{id}.json` su AWS; il WordPress legge
+il secondo) ha in `properties.forestas` un oggetto costruito in uscita da
+`App\Support\ForestasTrackDetail`, chiamato da `App\Models\EcTrack::getDetailGeojson()`. Le tassonomie stanno invece in
 `properties.taxonomies` e le loro etichette in `LABELS` del `config.json`: sono del package, vedi
 `wm-package/docs/knowledge/tassonomie-nel-dettaglio-di-tracce-e-poi.md`.
 
@@ -94,6 +94,14 @@ tipologia la chiave non esce. Il WordPress lo usa come nome del cammino: oggi i 
 tutti in un layer solo, e quando ne avranno uno ciascuno la chiave porterà il nome del cammino
 senza cambiare forma (decisione del dev, oc:8959).
 
+**`properties.related_url` ha sempre in cima «Scheda completa»** (oc:9240), che apre la pagina della traccia sul
+sito; la app la mostra fra i «Link utili». È calcolata (`EcTrack::withWebsiteLink()`): nel DB e nel campo
+«Related URL» di Nova non c'è. Esce in entrambi i file, `tracks/{id}.json` e `tracks/v1/{id}.json`, e non esce se
+`FORESTAS_WEBSITE_URL` manca. L'indirizzo lo costruisce `App\Support\WebsiteDetailUrl`, come per il QR code delle
+schede PDF. Anche il sito legge `related_url`: finché non ha il filtro previsto, ogni pagina di traccia mostra un
+link a sé stessa, e **senza quel filtro non si rilascia in produzione**. Rilascio, rigenerazione dei file e
+cambio di dominio: [link-alla-scheda-sul-sito.md](../howto/link-alla-scheda-sul-sito.md).
+
 L'id del nodo Drupal esce come `forestas.sardegnasentieri_id`, e con lo stesso nome, piatto, nel
 `_source` di ogni traccia dell'indice Elasticsearch (`App\Models\EcTrack::toSearchableArray()`,
 `null` se la traccia non viene da Drupal); fuori da `forestas` non esce. È la chiave stabile della
@@ -110,7 +118,7 @@ se punta a `Wm\WmPackage\Models\EcTrack`, l'override di forestas non viene mai c
 del package è `App\Models\EcTrack`, come su camminiditalia e maphub; la regola è in
 `.claude/rules/deploy-e-configurazione.md`. Le due API di ripiego del package
 (`/api/ec/track/{id}` quando il file manca, `multiple`) usano la classe del package e portano il
-`forestas` salvato.
+`forestas` salvato, senza `layer_name` e senza «Scheda completa».
 
 ## Perché così
 
@@ -151,6 +159,8 @@ del package è `App\Models\EcTrack`, come su camminiditalia e maphub; la regola 
 - **`EC_TRACK_MODEL` al modello di forestas** (oc:8959): è il default del package e degli altri
   shard; con il modello del package anche `geojsonFlatProperties()` e `toSearchableArray()` di
   forestas non arrivavano mai a file e indice.
+- **«Scheda completa» calcolata, non salvata in `related_url`** (oc:9240): dipende solo dall'id e dal dominio, e
+  vale da sola per le tracce create in Nova. Il testo è quello che aveva su Geohub.
 
 ## Come ci siamo arrivati
 
@@ -168,3 +178,7 @@ del package è `App\Models\EcTrack`, come su camminiditalia e maphub; la regola 
 - **`forestas.roadbook`, lista di paragrafi per lingua** (oc:8959, superata): tolto da DB, dettaglio e
   Nova; il roadbook è nei Blocchi Dettaglio (scrum del 2026-11-10). La lista ripeteva in ogni lingua i
   paragrafi delle precedenti, come le vecchie API.
+- **«Scheda completa» salvata nel DB con un comando e un aggancio alla creazione** (oc:9240, scartato): andrebbe
+  riscritta su ogni traccia a ogni cambio di dominio, e un redattore potrebbe cancellarla.
+- **«Scheda completa» solo in `tracks/{id}.json`, per non mostrarla sul sito** (oc:9240, scartato): la webapp passa
+  a `v1` e la perderebbe.

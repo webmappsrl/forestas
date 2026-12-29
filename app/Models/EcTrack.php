@@ -10,6 +10,7 @@ use App\Support\ForestasTrackDetail;
 use App\Support\InclusivityScore;
 use App\Support\TrackRegistryCode;
 use App\Support\WarningPoi;
+use App\Support\WebsiteDetailUrl;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Support\Carbon;
@@ -45,6 +46,12 @@ class EcTrack extends WmEcTrack
      * `stato_validazione`. Si legge con `$track->term(self::VALIDATION_STATUS_TAXONOMY)`.
      */
     public const VALIDATION_STATUS_TAXONOMY = 'validation-status';
+
+    /**
+     * Il testo della voce di `related_url` che porta alla pagina della traccia sul sito (oc:9240): lo
+     * stesso che aveva su Geohub. La app lo mostra così com'è, senza tradurlo.
+     */
+    public const WEBSITE_LINK_LABEL = 'Scheda completa';
 
     /**
      * L'identifier del termine dello stato di validazione, come attributo del modello.
@@ -188,8 +195,46 @@ class EcTrack extends WmEcTrack
         if ($layerName !== null) {
             $geojson['properties']['layer_name'] = $layerName;
         }
+        $relatedUrl = $this->withWebsiteLink($geojson['properties']['related_url'] ?? null);
+        if ($relatedUrl !== null) {
+            $geojson['properties']['related_url'] = $relatedUrl;
+        }
 
         return $geojson;
+    }
+
+    /**
+     * `related_url` con in cima il link alla pagina della traccia sul sito (oc:9240), che app e webapp
+     * mostrano fra i «Link utili».
+     *
+     * È calcolato in uscita e non salvato: dipende solo dall'id e dal dominio del sito, e vale così
+     * anche per le tracce create in Nova. Anche il sito legge `related_url`, e lì la voce è un link alla
+     * pagina stessa: è previsto un filtro in `wp-forestas` (`docs/howto/link-alla-scheda-sul-sito.md`).
+     *
+     * Gli indirizzi senza etichetta (una lista o una stringa) prendono sé stessi come etichetta, come
+     * li mostra già la app; i testi vuoti si scartano. Si unisce con `+` e non con `array_merge()`, che rinumererebbe
+     * un'etichetta di sole cifre.
+     *
+     * @param  mixed  $relatedUrl  `related_url` salvato nella traccia
+     * @return mixed lo stesso valore se il sito non è configurato
+     */
+    private function withWebsiteLink(mixed $relatedUrl): mixed
+    {
+        $url = WebsiteDetailUrl::for('track', $this->getKey());
+        if ($url === null) {
+            return $relatedUrl;
+        }
+
+        $links = is_string($relatedUrl) ? [$relatedUrl] : $relatedUrl;
+        if (! is_array($links)) {
+            $links = [];
+        }
+        if (array_is_list($links)) {
+            $links = array_filter(array_map('trim', array_filter($links, 'is_string')));
+            $links = array_combine($links, $links);
+        }
+
+        return [self::WEBSITE_LINK_LABEL => $url] + $links;
     }
 
     /**
