@@ -1,5 +1,5 @@
 > Ticket: oc:9234
-> Stato: approvato il 2026-12-29
+> Stato: seguito, con 5 task con divergenze annotate in notes.md
 
 # Gestione media library su Laravel — piano di implementazione
 
