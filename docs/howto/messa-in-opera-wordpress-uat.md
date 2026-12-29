@@ -65,6 +65,11 @@ sudo apache2ctl configtest && sudo systemctl reload apache2
 
 Se `WP_PORT` non è `8090`, cambia la porta di `ProxyPass` nel file HTTPS.
 
+Il virtual host HTTPS richiama `/etc/apache2/conf-available/wp-forestas-limits.conf`, le regole della macchina sulle richieste a
+WordPress. Vanno insieme a `wp-forestas-connections.conf`, nella stessa cartella. Il repo è pubblico e non le contiene: file e comandi
+sono nel ticket oc:9239, e su una macchina nuova si rimettono tutti e due da lì. Senza, Apache parte lo stesso, ma se WordPress è
+sovraccarico può fermarsi anche il backend.
+
 ## 5. Verifica
 
 - `https://wp.forestas.uat.maphub.it` risponde con certificato valido e mostra il sito.
