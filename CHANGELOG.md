@@ -1,5 +1,20 @@
 # Changelog
 
+## [1.9.0](https://github.com/webmappsrl/forestas/compare/v1.8.0...v1.9.0) (2026-12-29)
+
+
+### Features
+
+* **oc:9231:** avvisi puntuali sulla mappa e collegamenti automatici fra POI e tracce ([#154](https://github.com/webmappsrl/forestas/issues/154)) ([7e64240](https://github.com/webmappsrl/forestas/commit/7e642402e6e3ce77364bfd3ea827fa0196f2f6f3))
+* **oc:9240:** link alla scheda sul sito fra i link utili della app ([#155](https://github.com/webmappsrl/forestas/issues/155)) ([0c18352](https://github.com/webmappsrl/forestas/commit/0c183520d65022846bb32359b1b106831455d56a))
+
+
+### Miscellaneous Chores
+
+* **oc:9237:** aggiornato wp-forestas a main (icone di attività e avvertenze, pannello dei redattori, statistiche, scala della mappa) ([#152](https://github.com/webmappsrl/forestas/issues/152)) ([4925a9f](https://github.com/webmappsrl/forestas/commit/4925a9f40acb0829232460a76955091b77716da3))
+* **oc:9239:** aggiornato wp-forestas a main (filtri degli elenchi come bottoni) ([#157](https://github.com/webmappsrl/forestas/issues/157)) ([e05ee6d](https://github.com/webmappsrl/forestas/commit/e05ee6dc3af6f61bc90de4df7a7c94306ea1d17f))
+* **oc:9257:** aggiornato wp-forestas a main (descrizione formattata delle aree, link alla pagina stessa tolto dai percorsi) ([#156](https://github.com/webmappsrl/forestas/issues/156)) ([b2449ab](https://github.com/webmappsrl/forestas/commit/b2449abfead1b407f247a5693bbaa8e387dc7b90))
+
 ## [1.8.0](https://github.com/webmappsrl/forestas/compare/v1.7.0...v1.8.0) (2026-12-23)
 
 
