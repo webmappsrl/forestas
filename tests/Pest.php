@@ -5,12 +5,16 @@ use App\Http\Clients\SardegnaSentieriClient;
 use App\Jobs\UniqueUpdateEcTrackAwsJob;
 use App\Models\EcPoi;
 use App\Models\EcTrack;
+use App\Models\Ente;
+use App\Models\User;
+use App\Services\ForestasRolesService;
 use App\Services\Import\SardegnaSentieriImportService;
 use App\Services\Import\Source\SardegnaSentieriSource;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Bus;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Storage;
 use Mockery\MockInterface;
 use Tests\TestCase;
@@ -21,9 +25,12 @@ use Wm\WmPackage\Jobs\Track\UpdateEcTrackAwsJob;
 use Wm\WmPackage\Jobs\UpdateAppConfigJob;
 use Wm\WmPackage\Models\App;
 use Wm\WmPackage\Models\EcTrack as PackageEcTrack;
+use Wm\WmPackage\Models\Layer;
+use Wm\WmPackage\Models\Media;
 use Wm\WmPackage\Models\TaxonomyActivity;
 use Wm\WmPackage\Models\TaxonomyTerm;
 use Wm\WmPackage\Services\IconSvgService;
+use Wm\WmPackage\Services\RolesAndPermissionsService;
 use Wm\WmPackage\Services\StorageService;
 use Wm\WmPackage\TrailRegistry\Enums\TrailCodeStatus;
 use Wm\WmPackage\TrailRegistry\Models\TrailRegistryCode;
@@ -292,4 +299,47 @@ function relatedTrackPairs(): array
 {
     return DB::table('ec_track_related_tracks')->orderBy('ec_track_id')->orderBy('related_track_id')->get()
         ->map(fn ($row) => [(int) $row->ec_track_id, (int) $row->related_track_id])->all();
+}
+
+/**
+ * Storage finto, coda finta e ruoli per i test della pagina «Media» dei contenuti di Nova (oc:9234). Restituisce
+ * l'Editor owner dell'app creata, come Forestas in produzione.
+ */
+function photoLibraryEditor(): User
+{
+    config(['filesystems.disks.s3.region' => 'eu-west-1', 'filesystems.disks.wmfe.region' => 'eu-west-1']);
+    Storage::fake('wmfe');
+    Storage::fake('s3');
+    config(['cache.stores.redis.driver' => 'array', 'database.redis.client' => 'predis']);
+    Queue::fake();
+
+    RolesAndPermissionsService::seedDatabase();
+    ForestasRolesService::seed();
+
+    $editor = User::factory()->create();
+    $editor->assignRole('Editor');
+    App::factory()->createQuietly(['id' => SardegnaSentieriImportService::IMPORT_APP_ID, 'user_id' => $editor->id]);
+
+    return $editor;
+}
+
+/**
+ * Una foto vera su un contenuto (oc:9234). Con $bytes la dimensione cambia: nome e dimensione uguali
+ * sono ciò che rende due foto «la stessa».
+ *
+ * @param  array<string, mixed>  $properties
+ */
+function addPhotoTo(EcTrack|EcPoi|Ente|Layer|App|TaxonomyActivity $content, string $fileName = 'foto.png', array $properties = [], ?int $order = null, string $bytes = '', string $collection = 'default'): Media
+{
+    $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==');
+
+    /** @var Media $media */
+    $media = $content->addMediaFromString($png.$bytes)
+        ->usingFileName($fileName)
+        ->usingName(pathinfo($fileName, PATHINFO_FILENAME))
+        ->withCustomProperties($properties)
+        ->setOrder($order)
+        ->toMediaCollection($collection);
+
+    return $media;
 }

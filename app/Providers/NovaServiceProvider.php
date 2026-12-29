@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\User;
 use App\Nova\App as NovaApp;
 use App\Nova\Dashboards\Main;
+use App\Nova\EcMedia;
 use App\Nova\EcPoi;
 use App\Nova\EcTrack;
 use App\Nova\Ente;
@@ -33,6 +34,7 @@ use Laravel\Nova\NovaApplicationServiceProvider;
 use Laravel\Nova\Tool;
 use Wm\WmPackage\Models\FeatureCollection as FeatureCollectionModel;
 use Wm\WmPackage\Models\Layer as LayerModel;
+use Wm\WmPackage\Models\Media as MediaModel;
 use Wm\WmPackage\Nova\Menu\TaxonomyTermsMenu;
 use Wm\WmPackage\Services\RolesAndPermissionsService;
 
@@ -48,6 +50,10 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
         Nova::style('nova-custom', resource_path('css/nova.css'));
 
         $this->getFooter();
+
+        // Due Resource usano il modello `Media` (oc:9234). Senza questa riga Nova prenderebbe come
+        // predefinita la prima in ordine alfabetico, `EcMedia`, che ha regole e permessi suoi.
+        Nova::$resourcesByModel[MediaModel::class] = NovaMedia::class;
 
         Nova::mainMenu(function (Request $request) {
             return [
@@ -102,6 +108,9 @@ class NovaServiceProvider extends NovaApplicationServiceProvider
                     // promette una pagina che poi risponde 403 (oc:9158).
                     MenuItem::resource(Layer::class)
                         ->canSee(fn (Request $request) => Gate::forUser($request->user())->allows('viewAny', LayerModel::class)),
+                    // Le foto di tracce, POI, enti e layer (oc:9234): la voce segue `EcMediaPolicy`.
+                    MenuItem::resource(EcMedia::class)
+                        ->canSee(fn (Request $request) => EcMedia::authorizedToViewAny($request)),
                     MenuItem::resource(FeatureCollection::class)
                         ->canSee(fn (Request $request) => Gate::forUser($request->user())->allows('viewAny', FeatureCollectionModel::class)),
                 ])->icon('document')
