@@ -1,5 +1,5 @@
 > Ticket: oc:9253
-> Stato: approvata il 2026-12-30
+> Stato: chiusa il 2026-12-30 · approvata il 2026-12-30
 
 # Ricerca: dare priorità ai risultati più attinenti
 
@@ -41,15 +41,25 @@ Misure in produzione del 30/12/2026, sull'API:
 
 - <a id="r2"></a>**R2** — G-100 si trova scrivendo «100», «G-100», «G 100» o «G100», in maiuscolo o
   minuscolo.
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `scrive le varianti con cui si cerca un codice`
+  - Verifica: a mano — agente, 2026-12-30: sull'API in locale «100», «D-100», «D 100» e «d100» trovano D-100, che ha la stessa forma; G-100 in locale non ha il `ref` e va provato su dev
 - <a id="r3"></a>**R3** — La descrizione e l'excerpt non sono più cercabili. Nome, codice (anche quello
   catastale completo), luoghi, attività ed enti gestori lo restano.
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `con i campi del rilascio toglie la descrizione e tiene nome, codice, luoghi e attività`
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `mette il codice completo nell\'indice di ricerca, anche in minuscolo`
+  - Verifica: [EnteSearchTextTest.php](../../../tests/Feature/Entes/EnteSearchTextTest.php) › `aggiunge i gestori al documento di ricerca del percorso senza togliere il resto`
 - <a id="r4"></a>**R4** — Senza testo cercato la risposta dell'API non cambia. Con un testo cercato, a
   parità di percorsi trovati, filtri e conteggi (`aggregations`) non cambiano.
+  - Verifica: a mano — agente, 2026-12-30: in locale, prima e dopo la modifica, senza testo la risposta ha gli stessi 779 percorsi e gli stessi conteggi; controller, filtri e aggregazioni non sono nel diff
 - <a id="r5"></a>**R5** — La modifica sta tutta in forestas: `wm-package` non si tocca e gli altri shard
   non cambiano comportamento.
+  - Verifica: a mano — agente, 2026-12-30: `git diff --stat` del branch su `wm-package` non dà nessuna riga
 - <a id="r6"></a>**R6** — Un codice con la lettera finale si trova anche senza: G-100A con «100A»,
   «G100A», «100» e «G100»; «486» trova B-486 e tutti i B-486 con una lettera finale.
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `aggiunge le varianti del codice al testo cercabile e lascia il resto`
+  - Verifica: a mano — agente, 2026-12-30: sull'API in locale «182A», «B182A», «182» e «B182» trovano B-182A; G-100A e «486» si provano su dev
 - <a id="r7"></a>**R7** — Un percorso senza `ref` si indicizza senza errori e senza varianti.
+  - Verifica: [TrackRegistryCodeTest.php](../../../tests/Feature/TrailRegistry/TrackRegistryCodeTest.php) › `indicizza senza varianti un percorso senza ref`
 
 ## Rischi
 
@@ -65,6 +75,8 @@ Misure in produzione del 30/12/2026, sull'API:
   «oliena» e il nome di un ente gestore.
 - **In app e web app l'ordine resta alfabetico**: con «100» i risultati scendono a 7, ma G-100 non è il
   primo.
+- **Un numero trova anche il percorso con quell'id interno**, come già prima: «100» dà anche F-311. Vedi i
+  [follow-up](notes.md#follow-up).
 
 ## Out of scope
 
@@ -78,8 +90,10 @@ Misure in produzione del 30/12/2026, sull'API:
 
 ## Moduli toccati
 
-Previsti, tutti in forestas:
+Tutti in forestas:
 
-- `app/Models/EcTrack.php` — le varianti del codice in `searchable`
-- `tests/Feature/` — i test delle varianti
-- `docs/knowledge/` e `docs/howto/` — la pagina di conoscenza e i passi del rilascio
+- `app/Support/TrackRegistryCode.php` — le varianti del codice
+- `app/Models/EcTrack.php` — le varianti in `searchable`
+- `tests/Feature/TrailRegistry/TrackRegistryCodeTest.php` — i test
+- `docs/knowledge/catasto-sentieri.md` e `docs/howto/ricerca-dei-percorsi-senza-descrizione.md` — la pagina
+  di conoscenza e i passi del rilascio

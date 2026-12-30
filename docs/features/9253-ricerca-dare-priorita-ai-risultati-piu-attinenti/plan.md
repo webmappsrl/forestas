@@ -1,5 +1,5 @@
 > Ticket: oc:9253
-> Stato: approvato il 2026-12-30
+> Stato: seguito senza divergenze
 
 # Piano oc:9253: ricerca dei percorsi senza descrizione e con le varianti del codice
 

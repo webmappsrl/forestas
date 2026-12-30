@@ -5,11 +5,13 @@
 
 ## Modifiche ai requisiti
 
-Nessuna dopo l'approvazione.
+Nessuna dopo l'approvazione. La versione approvata è quella del commit `4221133`: il commit `bd6337b`
+contiene la bozza portata in review, con un'altra soluzione. Il controllo di chiusura va quindi lanciato
+passando `4221133` come terzo argomento.
 
 ## Divergenze dal piano, task per task
 
-Nessuna finora.
+Nessuna.
 
 ## Bug trovati
 
@@ -37,5 +39,6 @@ UAT e produzione non ce ne sono.
 
 ## Follow-up
 
+- Prova su dev, dopo il deploy, con G-100: sull'API, sul sito e nella web app.
 - Ordine per attinenza in app e web app: il ticket lo apre il reviewer.
 - Togliere l'id interno dai campi cercati, in `wm-package`: da valutare insieme all'ordine per attinenza.
