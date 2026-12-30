@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.10.0](https://github.com/webmappsrl/forestas/compare/v1.9.0...v1.10.0) (2026-12-30)
+
+
+### Features
+
+* **oc:9234:** pagina «Media» in Nova con tutte le foto dei contenuti ([#158](https://github.com/webmappsrl/forestas/issues/158)) ([e796aae](https://github.com/webmappsrl/forestas/commit/e796aaee9b6c6d14d15066922c0ce6923285eb07))
+
+
+### Miscellaneous Chores
+
+* **oc:9263:** aggiornato wp-forestas a main (sentieri gestiti degli enti, accessibilità della home, codice nella ricerca) ([#161](https://github.com/webmappsrl/forestas/issues/161)) ([2baf30f](https://github.com/webmappsrl/forestas/commit/2baf30fb5a287c5e14aeb8edabeab33f21de6315))
+
 ## [1.9.0](https://github.com/webmappsrl/forestas/compare/v1.8.0...v1.9.0) (2026-12-29)
 
 
