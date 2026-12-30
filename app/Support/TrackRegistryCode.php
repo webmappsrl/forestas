@@ -41,6 +41,24 @@ final class TrackRegistryCode
     }
 
     /**
+     * Le altre forme con cui si cerca un `ref` (oc:9253): senza trattino, senza l'area, senza la
+     * lettera finale. `G-100A` dà `G100A`, `G100`, `100A` e `100`. Servono perché Elasticsearch
+     * divide «G-100A» in `g` e `100a`: «G100» e «100» non lo troverebbero.
+     *
+     * @return list<string> vuoto se il `ref` manca o non ha la forma area-numero
+     */
+    public static function searchVariants(?string $ref): array
+    {
+        if (preg_match('/^([A-Z]+)-(\d+)([A-Z]*)$/', mb_strtoupper(trim((string) $ref)), $matches) !== 1) {
+            return [];
+        }
+
+        [, $area, $number, $suffix] = $matches;
+
+        return array_values(array_unique([$area.$number.$suffix, $area.$number, $number.$suffix, $number]));
+    }
+
+    /**
      * Le colonne del registro di un codice completo: l'inverso di `full()`.
      *
      * @return array{region: string, province: string, area: string, sector: string, number: int, variant: string}
