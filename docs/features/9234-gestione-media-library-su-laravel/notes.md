@@ -111,6 +111,10 @@ La Resource è `EcMedia`. `assignPhoto()` controlla prima che il file esista, e 
 
 ## Decisioni
 
+- 2026-12-30: il campo «Contenuto» si chiama «Usata in» nella index e nella detail view, dove sta subito sopra «Stessa foto
+  anche in», e «Usa in» nei form «Crea Media» e «Assegna a…». Osservazione di Giuseppe Bonfanti nello scrum del 30/12/2026: il
+  nome era fuorviante e i due campi dicono la stessa cosa. I nomi li ha scelti il dev; i requisiti non cambiano.
+
 ## Follow-up
 
 - 2026-12-29: aggiunte e cancellazioni da «Media» non compaiono nel log della traccia o del POI, e con più foto nel registro

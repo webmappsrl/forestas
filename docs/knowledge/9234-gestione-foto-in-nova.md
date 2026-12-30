@@ -7,6 +7,8 @@
 - **Che cosa mostra**: le foto della collection `default` di tracce, POI, enti e layer, dalla più recente, con anteprima,
   didascalia e link al contenuto. Restano fuori documenti, loghi, icone e le foto il cui contenuto non
   esiste più. La regola è una sola, `PhotoLibraryService::scopeToPhotos()`.
+- **Dove si trova una foto**: «Usata in» è il contenuto a cui appartiene, «Stessa foto anche in» sono quelli che ne hanno una
+  copia. Nei form il contenuto si sceglie con «Tipo di contenuto» e «Usa in».
 - **Chi la apre**: Administrator ed Editor (`App\Policies\EcMediaPolicy`). L'Editor aggiunge, assegna e cancella solo sui
   contenuti che può già modificare.
 - **La voce «Media» della sezione «Admin» è un'altra cosa** (`App\Nova\Media`): stesso modello, ma con i dati tecnici di tutti i file; nel menu la vedono solo gli Administrator.

@@ -32,7 +32,7 @@ trait HasPhotoContentFields
             Select::make(__('Content type'), 'content_type')
                 ->options(EcMedia::contentTypeLabels())
                 ->rules('required', 'in:'.implode(',', array_keys(PhotoLibraryService::CONTENT_MODELS))),
-            Select::make(__('Content'), 'content_id')
+            Select::make(__('Use in'), 'content_id')
                 ->searchable()
                 // Senza, cambiando tipo Nova selezionerebbe da sola il primo contenuto dell'elenco.
                 ->nullable()

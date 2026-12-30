@@ -103,7 +103,8 @@ class EcMedia extends WmNovaMedia
             Text::make(__('Caption'), fn () => $this->credit(ImageCredits::CAPTION)),
             Text::make(__('Author'), fn () => $this->credit(ImageCredits::AUTHOR))->onlyOnDetail(),
             Text::make(__('Credits'), fn () => $this->credit(ImageCredits::CREDITS))->onlyOnDetail(),
-            Text::make(__('Content'), fn () => $this->contentLink($this->resource))->asHtml(),
+            Text::make(__('Used in'), fn () => $this->contentLink($this->resource))->asHtml(),
+            Text::make(__('Same photo also in'), fn () => $this->samePhotoLinks())->asHtml()->onlyOnDetail(),
             Boolean::make(__('Cover'), fn () => (bool) $this->resource->getAttribute('is_cover')),
             Text::make(__('Before deleting'), fn () => app(PhotoLibraryService::class)->isOnlyPhoto($this->resource)
                 ? __('This is the only photo of the content: if you delete it, the content has no photo left.')
@@ -114,7 +115,6 @@ class EcMedia extends WmNovaMedia
                 ->asHtml()
                 ->onlyOnDetail()
                 ->canSee(fn (Request $request) => $this->canEditContent($request)),
-            Text::make(__('Same photo also in'), fn () => $this->samePhotoLinks())->asHtml()->onlyOnDetail(),
         ];
     }
 

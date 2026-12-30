@@ -162,6 +162,7 @@ it('fa scegliere solo i contenuti che si possono modificare, con il nome e l\'id
 it('il form ha solo i campi utili a chi carica', function () {
     $fields = collect($this->getJson('/nova-api/ec-media/creation-fields?editing=true&editMode=create')->assertOk()->json('fields'));
 
+    expect($fields->firstWhere('attribute', 'content_id')['name'])->toBe('Use in');
     expect($fields->pluck('attribute')->all())->toBe(['content_type', 'content_id', 'photos', 'caption', 'author', 'credits'])
         ->and($fields->firstWhere('attribute', 'photos')['multiple'])->toBeTrue();
 });

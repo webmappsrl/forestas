@@ -120,7 +120,7 @@ it('la index mostra anteprima, didascalia, contenuto e copertina', function () {
     expect($row['Photo'])->toContain('<img')->toContain('cala-luna.png')
         ->and($row['Name'])->toBe('cala-luna')
         ->and($row['Caption'])->toBe('La spiaggia al tramonto')
-        ->and($row['Content'])->toContain('Sentiero di Cala Luna')->toContain("/resources/ec-tracks/{$this->track->id}\"")
+        ->and($row['Used in'])->toContain('Sentiero di Cala Luna')->toContain("/resources/ec-tracks/{$this->track->id}\"")
         ->and($row['Cover'])->toBeTrue();
 
     $row = ($this->byName)($rows[0]['fields']);
@@ -154,7 +154,7 @@ it('nomi e didascalie con HTML escono come testo', function () {
         expect($html)->not->toContain('<script>')
             ->and($html)->not->toContain('<img src=x');
     }
-    expect(($this->byName)($detail)['Content'])->toContain('&lt;script&gt;');
+    expect(($this->byName)($detail)['Used in'])->toContain('&lt;script&gt;');
 });
 
 it('si cerca per didascalia e si filtra per tipo di contenuto', function () {
@@ -183,6 +183,10 @@ it('la detail view elenca gli altri contenuti con la stessa foto', function () {
 
     $this->actingAs($this->editor);
     $detail = ($this->byName)($this->getJson("/nova-api/ec-media/{$photo->id}")->assertOk()->json('resource.fields'));
+
+    // I due campi dicono entrambi dove si trova la foto: stanno uno dopo l'altro.
+    $names = array_keys($detail);
+    expect($names[array_search('Used in', $names, true) + 1])->toBe('Same photo also in');
 
     expect($detail['Same photo also in'])->toContain('Fonte Su Cologone')->toContain("/resources/ec-pois/{$this->poi->id}\"")
         ->and($detail['Same photo also in'])->not->toContain('Sentiero di Cala Luna')
