@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.1](https://github.com/webmappsrl/forestas/compare/v1.10.0...v1.10.1) (2026-12-31)
+
+
+### Miscellaneous Chores
+
+* **oc:9264:** aggiornato wp-forestas a main (ricerca dei contenuti e ultime attività nella bacheca) ([#162](https://github.com/webmappsrl/forestas/issues/162)) ([8cee725](https://github.com/webmappsrl/forestas/commit/8cee725bab2d9194b370c223dc87585af01e509b))
+
 ## [1.10.0](https://github.com/webmappsrl/forestas/compare/v1.9.0...v1.10.0) (2026-12-30)
 
 

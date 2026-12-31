@@ -11,7 +11,7 @@ return [
     |
     */
 
-    'version' => '1.10.0', // x-release-please-version
+    'version' => '1.10.1', // x-release-please-version
     /*
     |--------------------------------------------------------------------------
     | Application Name
