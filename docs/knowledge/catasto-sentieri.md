@@ -17,7 +17,7 @@ Il codice di un sentiero è quello di `trail_registry_codes`. Da lì derivano:
 |---|---|---|
 | `properties.ref` della traccia, cioè l'etichetta accanto al titolo e la colonna «Codice» della index di EC Tracce | area e numero, `G-602E` | scritto da `TrailRegistryCodeObserver` a ogni cambio del codice; in Nova è in sola lettura |
 | «Codice catastale», sul sito e nel PDF | il codice completo, `Z-SS-G-602E` | `ForestasTrackDetail::build()` legge il registro a ogni costruzione |
-| ricerca | tutte e due le forme, anche in minuscolo | `EcTrack::toSearchableArray()`: quella completa in `registry_code`, letta dal registro; quella breve in `searchable`, dal `ref` |
+| ricerca | tutte e due le forme, anche in minuscolo, e le varianti di quella breve: `G602E`, `G602`, `602E`, `602` | `EcTrack::toSearchableArray()`: quella completa in `registry_code`, letta dal registro; quella breve in `searchable`, dal `ref`, con le varianti di `TrackRegistryCode::searchVariants()` (oc:9253) |
 
 Quando un codice si assegna, si sposta, si libera o cambia, la traccia si ripubblica da sola; se la
 pubblicazione fallisce l'assegnazione resta valida e l'errore va nel log. Il titolo non contiene più
@@ -162,9 +162,17 @@ sentiero. (oc:8489)
   shard, e il registro deve continuare a rifiutare un codice con il settore discordante.
 - **Gli indirizzi del sito seguono il titolo** (oc:9160): quelli con il codice rimandano ai nuovi con
   un redirect 301, che il plugin `wp-package` fa da sé (oc:8983).
+- **La descrizione non è cercabile, e il codice si trova anche a pezzi** (oc:9253): cercando «100» i
+  sentieri con quel numero finivano dietro a quelli che lo citano nella descrizione. I campi si scelgono
+  in «Track Search In» dell'App, un valore del database da impostare in ogni ambiente:
+  [ricerca-dei-percorsi-senza-descrizione.md](../howto/ricerca-dei-percorsi-senza-descrizione.md). Il
+  prezzo è che una parola presente solo nella descrizione, come «ginepro», non trova più nulla.
 
 ## Come ci siamo arrivati
 
+- **Ordinare i risultati dell'API per `ref` e poi per nome** (oc:9253, scartata): i codici si ordinano
+  per lettera, e con «100» G-100 finirebbe fra gli ultimi. L'ordine per attinenza in app e web app è rimandato a
+  un ticket a parte; sul sito lo dà `wp-package` (oc:9262).
 - **Il `ref` di Drupal come codice del sentiero** (oc:8489, superata da oc:9160): non seguiva una
   regola — codice completo, area e numero, o solo numero — e una traccia nata da un'istanza restava
   senza. Ora è una copia del registro.

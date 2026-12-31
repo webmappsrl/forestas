@@ -272,7 +272,8 @@ class EcTrack extends WmEcTrack
      * un campo suo, `registry_code`, con la forma minuscola accanto a quella maiuscola perché lì il
      * confronto distingue maiuscole e minuscole.
      *
-     * E in `searchable` i nomi degli enti gestori (oc:9228).
+     * E in `searchable` le varianti del `ref` senza trattino, area o lettera finale (oc:9253) e i nomi
+     * degli enti gestori (oc:9228).
      */
     public function toSearchableArray()
     {
@@ -280,11 +281,12 @@ class EcTrack extends WmEcTrack
         $code = TrackRegistryCode::activeFor((int) $this->id);
         $fullCode = $code === null ? null : TrackRegistryCode::full($code);
         $document = parent::toSearchableArray();
+        $variants = implode(' ', TrackRegistryCode::searchVariants($document['ref'] ?? null));
         $managers = app(EnteSearchTextService::class)->forTrack((int) $this->id);
 
         return array_merge($document, [
             'registry_code' => $fullCode === null ? null : [$fullCode, mb_strtolower($fullCode)],
-            'searchable' => implode(' ', array_filter([trim((string) $document['searchable']), $fullCode, $managers])),
+            'searchable' => implode(' ', array_filter([trim((string) $document['searchable']), $fullCode, $variants, $managers])),
             'sardegnasentieri_id' => $this->properties['sardegnasentieri_id'] ?? null,
             'inclusivity_score' => $inclusivity['score'] ?? null,
             'inclusivity_class' => $inclusivity['class'] ?? null,
